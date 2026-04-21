@@ -1,48 +1,71 @@
-# Environment and secrets (never commit)
+## Secrets / environment (never commit)
 .env
 .env.local
 .env.*.local
+.envrc
 *.pem
 
-# Backups and sensitive data
+## Sensitive documents (never commit)
+OFFICE_STAFF_ACCOUNTS.txt
 backups/
 *.sql
 *.zip
-OFFICE_STAFF_ACCOUNTS.txt
 
-# Python
+## Local runtime data (never commit)
+instance/
+*.db
+.webassets-cache
+
+## Uploads (often include real personal documents/photos)
+app/static/uploads/
+
+## Python bytecode / caches
 __pycache__/
-*.py[cod]
+*.py[codz]
 *$py.class
-*.so
 .Python
+
+## Virtual environments
 venv/
 env/
 .venv/
+ENV/
+env.bak/
+venv.bak/
 
-# Local runtime data (never commit)
-instance/
-*.db
+## Build / distribution
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
 
-# IDE and OS
+## Tests / coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.pytest_cache/
+
+## IDE / OS
 .idea/
 .vscode/
 *.swp
 .DS_Store
 Thumbs.db
 
-# Logs and temp
+## Logs / temp
 *.log
 logs/
 tmp/
 temp/
 *.tmp
 
-# Uploads (optional: exclude if you want to track placeholder only)
-app/static/uploads/
+## Type checker / tooling caches
+.mypy_cache/
+.ruff_cache/
 
-# Testing and coverage
-.coverage
-htmlcov/
-.pytest_cache/
-.tox/
+## Cursor
+.cursorignore
+.cursorindexingignore
