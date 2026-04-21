@@ -1,0 +1,305 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
+<style>
+.appointments-container {
+    min-height: calc(100vh - 200px);
+    padding: 2rem 0;
+}
+
+.appointment-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid #E5E7EB;
+    margin-bottom: 1rem;
+    padding: 1.5rem;
+    transition: all 0.2s;
+}
+
+.appointment-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.appointment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.appointment-number {
+    font-size: 0.875rem;
+    color: #6B7280;
+    font-weight: 600;
+}
+
+.appointment-status {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.appointment-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.info-item i {
+    color: #4A90E2;
+    margin-top: 0.2rem;
+}
+
+.info-label {
+    font-size: 0.75rem;
+    color: #6B7280;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.info-value {
+    font-size: 0.875rem;
+    color: #111827;
+    font-weight: 500;
+}
+
+.appointment-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-action {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-view {
+    background: #E8F4FD;
+    color: #4A90E2;
+}
+
+.btn-view:hover {
+    background: #D1E9F8;
+    color: #357ABD;
+}
+
+.btn-cancel {
+    background: #FEE2E2;
+    color: #EF4444;
+}
+
+.btn-cancel:hover {
+    background: #FECACA;
+    color: #DC2626;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6B7280;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: #D1D5DB;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    font-size: 0.875rem;
+    color: #6B7280;
+}
+
+.btn-book-new {
+    background: #4A90E2;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+}
+
+.btn-book-new:hover {
+    background: #357ABD;
+    color: white;
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="appointments-container">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="page-title">
+                    <i class="bi bi-calendar-check me-2"></i>My Appointments
+                </h1>
+                <p class="page-subtitle">View and manage your scheduled appointments with municipal offices</p>
+            </div>
+            <a href="{{ url_for('public.book_appointment') }}" class="btn-book-new">
+                <i class="bi bi-plus-circle"></i>Book New Appointment
+            </a>
+        </div>
+
+        <!-- Appointments List -->
+        {% if appointments %}
+            {% for appointment in appointments %}
+            <div class="appointment-card">
+                <div class="appointment-header">
+                    <div>
+                        <div class="appointment-number">Appointment #{{ appointment.appointment_number }}</div>
+                        <h5 class="mt-2 mb-0">{{ appointment.office_name }}</h5>
+                        <p class="mb-0 text-muted" style="font-size: 0.875rem;">{{ appointment.service }}</p>
+                    </div>
+                    <span class="badge {{ appointment.get_status_badge_class() }} appointment-status">
+                        {{ appointment.status.replace('_', ' ').title() }}
+                    </span>
+                </div>
+
+                <div class="appointment-info">
+                    <div class="info-item">
+                        <div>
+                            <div class="info-label">
+                                <i class="bi bi-calendar-event"></i> Date
+                            </div>
+                            <div class="info-value">{{ appointment.appointment_date.strftime('%B %d, %Y') }}</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div>
+                            <div class="info-label">
+                                <i class="bi bi-clock"></i> Time
+                            </div>
+                            <div class="info-value">{{ appointment.appointment_time.strftime('%I:%M %p') }}</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div>
+                            <div class="info-label">
+                                <i class="bi bi-hourglass-split"></i> Duration
+                            </div>
+                            <div class="info-value">{{ appointment.duration_minutes }} minutes</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div>
+                            <div class="info-label">
+                                <i class="bi bi-file-text"></i> Purpose
+                            </div>
+                            <div class="info-value">{{ appointment.purpose[:50] }}{% if appointment.purpose|length > 50 %}...{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if appointment.additional_notes %}
+                <div class="mb-2">
+                    <div class="info-label">
+                        <i class="bi bi-sticky"></i> Additional Notes
+                    </div>
+                    <div class="info-value" style="font-size: 0.8rem;">{{ appointment.additional_notes }}</div>
+                </div>
+                {% endif %}
+
+                <div class="appointment-actions">
+                    <a href="{{ url_for('citizen.view_appointment', appointment_id=appointment.id) }}" class="btn-action btn-view">
+                        <i class="bi bi-eye"></i>View Details
+                    </a>
+                    {% if appointment.can_be_cancelled() %}
+                    <button type="button" class="btn-action btn-cancel" onclick="cancelAppointment({{ appointment.id }})">
+                        <i class="bi bi-x-circle"></i>Cancel
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-calendar-x"></i>
+                <h4>No Appointments</h4>
+                <p>You don't have any appointments scheduled yet.</p>
+                <a href="{{ url_for('public.book_appointment') }}" class="btn-book-new mt-3">
+                    <i class="bi bi-plus-circle"></i>Book Your First Appointment
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Cancel Appointment Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancel Appointment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="cancelForm" method="POST">
+                <div class="modal-body">
+                    <p>Are you sure you want to cancel this appointment?</p>
+                    <div class="mb-3">
+                        <label for="cancellation_reason" class="form-label">Reason for Cancellation (Optional)</label>
+                        <textarea class="form-control" id="cancellation_reason" name="cancellation_reason" rows="3" placeholder="Please provide a reason..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Appointment</button>
+                    <button type="submit" class="btn btn-danger">Cancel Appointment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function cancelAppointment(appointmentId) {
+    const form = document.getElementById('cancelForm');
+    form.action = '{{ url_for("citizen.cancel_appointment", appointment_id=0) }}'.replace('0', appointmentId);
+    
+    const modal = new bootstrap.Modal(document.getElementById('cancelModal'));
+    modal.show();
+}
+</script>
+{% endblock %}
+

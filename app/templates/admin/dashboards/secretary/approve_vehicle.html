@@ -1,0 +1,137 @@
+{% extends "admin/layout.html" %}
+{% block title %}Approve Vehicle Request{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="m-0">
+                        <i class="fas fa-check-circle me-2"></i>Approve Vehicle Request #{{ request.id }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Request Details -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">Request Information</h6>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Requester Name</th>
+                                <td>{{ request.requester_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Contact Number</th>
+                                <td>{{ request.contact_number }}</td>
+                            </tr>
+                            <tr>
+                                <th>Vehicle Type</th>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if request.vehicle_type == 'ambulance' else 'info' }}">
+                                        {{ request.vehicle_type.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Destination</th>
+                                <td>{{ request.destination }}</td>
+                            </tr>
+                            <tr>
+                                <th>Requested Date</th>
+                                <td>{{ request.requested_date.strftime('%B %d, %Y') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Requested Time</th>
+                                <td>{{ request.requested_time.strftime('%I:%M %p') }}</td>
+                            </tr>
+                            {% if request.patient_name %}
+                            <tr>
+                                <th>Patient Name</th>
+                                <td>{{ request.patient_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Illness Description</th>
+                                <td>{{ request.illness_description }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <th>Submitted Date</th>
+                                <td>{{ request.submitted_date.strftime('%B %d, %Y %I:%M %p') }}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Uploaded Documents -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">Uploaded Documents</h6>
+                        <div class="row">
+                            {% if request.request_letter_filename %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title"><i class="fas fa-file-alt me-2"></i>Request Letter</h6>
+                                        <a href="{{ url_for('secretary.view_document', request_id=request.id, document_type='request_letter') }}" 
+                                           target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>View Document
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if request.indigency_cert_filename %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title"><i class="fas fa-file-medical me-2"></i>Certificate of Indigency</h6>
+                                        <a href="{{ url_for('secretary.view_document', request_id=request.id, document_type='indigency_cert') }}" 
+                                           target="_blank" class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-eye me-1"></i>View Certificate
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if not request.request_letter_filename and not request.indigency_cert_filename %}
+                            <div class="col-12">
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>No documents uploaded for this request.
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Approval Form -->
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Admin Notes</label>
+                            <textarea name="admin_notes" class="form-control" rows="3" placeholder="Add any notes or instructions..."></textarea>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> Driver and nurse assignment will be handled by MHO staff after approval.
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('secretary.manage_requests') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check me-2"></i>Approve Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

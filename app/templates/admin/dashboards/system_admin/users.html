@@ -1,0 +1,315 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Staff Users{% endblock %}
+{% block page_title %}Staff Users{% endblock %}
+
+{% block extra_css %}
+<style>
+  .staff-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .staff-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .staff-card-h { border-bottom:1px solid #e5e7eb; padding:1rem 1.25rem; }
+  .staff-kpi-label { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:#64748b; }
+  .staff-kpi-val { font-size:1.5rem; font-weight:700; color:#1e293b; }
+  .staff-kpi-sub { font-size:.8rem; color:#94a3b8; }
+  .badge-role-sys { background:#dc2626 !important; }
+  .badge-role-muni { background:#2563eb !important; }
+  .badge-role-sec { background:#16a34a !important; }
+  .badge-role-mho { background:#7c3aed !important; }
+  .badge-role-office { background:#64748b !important; }
+  .staff-table thead th {
+    font-size:.6875rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#64748b;
+    background:#f8fafc; border-bottom:1px solid #e5e7eb; padding:.7rem .75rem; vertical-align:middle; white-space:nowrap;
+  }
+  .staff-table thead th:first-child { padding-left:1.5rem; }
+  .staff-table thead th:last-child { padding-right:1.5rem; }
+  #addUserModal .modal-body, #editUserModal .modal-body { max-height: min(70vh, 32rem); overflow-y: auto; }
+</style>
+{% endblock %}
+
+{% macro page_url(p) %}{{ url_for('system_admin.users', page=p, search=current_search, role=current_role, status=current_status) }}{% endmacro %}
+
+{% block system_admin_content %}
+<div class="staff-page">
+  <div class="staff-card mb-4">
+    <div class="staff-card-h d-flex flex-wrap align-items-start justify-content-between gap-3">
+      <div>
+        <h1 class="h4 mb-1">Staff Users</h1>
+        <p class="text-muted small mb-0">Manage all internal system users and their roles.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-end">
+        <form method="get" action="{{ url_for('system_admin.users') }}" class="d-flex flex-wrap gap-2 align-items-end">
+          <div>
+            <label class="form-label small text-muted mb-0">Search user</label>
+            <input type="search" name="search" class="form-control form-control-sm" value="{{ current_search }}" placeholder="Name, email, username…">
+          </div>
+          <div>
+            <label class="form-label small text-muted mb-0">Role</label>
+            <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="all" {% if current_role == 'all' %}selected{% endif %}>All roles</option>
+              <option value="system_admin" {% if current_role == 'system_admin' %}selected{% endif %}>System Admin</option>
+              <option value="municipal_admin" {% if current_role == 'municipal_admin' %}selected{% endif %}>Municipal Admin</option>
+              <option value="secretary" {% if current_role == 'secretary' %}selected{% endif %}>Secretary</option>
+              <option value="mho_staff" {% if current_role == 'mho_staff' %}selected{% endif %}>MHO Staff</option>
+              <option value="office_staff" {% if current_role == 'office_staff' %}selected{% endif %}>Office Staff</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label small text-muted mb-0">Status</label>
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="all" {% if current_status == 'all' %}selected{% endif %}>All</option>
+              <option value="active" {% if current_status == 'active' %}selected{% endif %}>Active</option>
+              <option value="inactive" {% if current_status == 'inactive' %}selected{% endif %}>Inactive</option>
+              <option value="suspended" {% if current_status == 'suspended' %}selected{% endif %}>Suspended</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+        </form>
+        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal"><i class="bi bi-person-plus me-1"></i>Add user</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="staff-card p-3 h-100">
+        <div class="staff-kpi-label">Total staff</div>
+        <div class="staff-kpi-val">{{ total_staff }}</div>
+        <div class="staff-kpi-sub">Users</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="staff-card p-3 h-100">
+        <div class="staff-kpi-label">Active</div>
+        <div class="staff-kpi-val text-success">{{ active_users }}</div>
+        <div class="staff-kpi-sub">Can sign in</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="staff-card p-3 h-100">
+        <div class="staff-kpi-label">Inactive</div>
+        <div class="staff-kpi-val text-secondary">{{ inactive_users }}</div>
+        <div class="staff-kpi-sub">Deactivated</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="staff-card p-3 h-100">
+        <div class="staff-kpi-label">Suspended</div>
+        <div class="staff-kpi-val text-danger">{{ suspended_users }}</div>
+        <div class="staff-kpi-sub">Policy hold</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="staff-card p-3 h-100">
+        <div class="staff-kpi-label">System admin</div>
+        <div class="staff-kpi-val">{{ system_admin_count }}</div>
+        <div class="staff-kpi-sub">Admins</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="staff-card">
+    <div class="staff-card-h d-flex justify-content-between align-items-center">
+      <h2 class="h6 mb-0">All staff users</h2>
+      <form method="POST" action="{{ url_for('system_admin.create_office_staff_accounts') }}" class="d-inline" onsubmit="return confirm('Create office staff accounts for all municipal offices?');">
+        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-building me-1"></i>Create all office accounts</button>
+      </form>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 staff-table">
+        <thead>
+          <tr>
+            <th scope="col">User ID</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Office</th>
+            <th scope="col">Status</th>
+            <th scope="col">Last login</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if users %}
+            {% for u in users %}
+            <tr>
+              <td class="ps-4 font-monospace small">{{ staff_display_id(u) }}</td>
+              <td>{{ u.get_full_name() }}</td>
+              <td class="small">{{ u.email }}</td>
+              <td>
+                {% if u.role == 'system_admin' %}
+                  <span class="badge text-white badge-role-sys">System Admin</span>
+                {% elif u.role == 'municipal_admin' %}
+                  <span class="badge text-white badge-role-muni">Municipal Admin</span>
+                {% elif u.role == 'secretary' %}
+                  <span class="badge text-white badge-role-sec">Secretary</span>
+                {% elif u.role == 'mho_staff' %}
+                  <span class="badge text-white badge-role-mho">MHO Staff</span>
+                {% elif u.role == 'office_staff' %}
+                  <span class="badge text-white badge-role-office">Office Staff</span>
+                {% else %}
+                  <span class="badge bg-secondary">{{ u.role }}</span>
+                {% endif %}
+              </td>
+              <td class="small">{{ staff_office_label(u.office) if u.role == 'office_staff' else '—' }}</td>
+              <td>
+                {% set st = u.account_status or ('active' if u.is_active else 'inactive') %}
+                {% if st == 'suspended' %}
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Suspended</span>
+                {% elif st == 'inactive' %}
+                  <span class="badge bg-secondary-subtle text-secondary border">Inactive</span>
+                {% else %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                {% endif %}
+              </td>
+              <td class="small text-nowrap">
+                {% if u.last_login %}{{ u.last_login.strftime('%b %d, %Y') }}{% else %}<span class="text-muted">Never</span>{% endif %}
+              </td>
+              <td class="pe-4 text-end text-nowrap">
+                <a href="{{ url_for('system_admin.view_user', user_id=u.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                {% if u.id != current_user.id %}
+                {% set acct_st = u.account_status or ('active' if u.is_active else 'inactive') %}
+                <button type="button" class="btn btn-sm btn-outline-secondary"
+                  data-bs-toggle="modal" data-bs-target="#editUserModal"
+                  data-user-id="{{ u.id }}"
+                  data-username="{{ u.username|e }}"
+                  data-full-name="{{ u.get_full_name()|e }}"
+                  data-email="{{ u.email|e }}"
+                  data-role="{{ u.role|e }}"
+                  data-office="{{ u.office or '' }}"
+                  data-account-status="{{ acct_st|e }}">Edit</button>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-5">No users match your filters.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% if pagination and pagination.pages > 1 %}
+    <div class="d-flex justify-content-between align-items-center px-4 py-3 border-top">
+      <span class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+      <div class="btn-group btn-group-sm">
+        {% if pagination.has_prev %}
+        <a class="btn btn-outline-secondary" href="{{ page_url(pagination.prev_num) }}">Previous</a>
+        {% else %}
+        <button class="btn btn-outline-secondary" disabled>Previous</button>
+        {% endif %}
+        {% if pagination.has_next %}
+        <a class="btn btn-outline-secondary" href="{{ page_url(pagination.next_num) }}">Next</a>
+        {% else %}
+        <button class="btn btn-outline-secondary" disabled>Next</button>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <div>
+          <h2 class="h5 mb-0" id="addUserModalLabel">Add user</h2>
+          <p class="text-muted small mb-0">Username is generated from the email address.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body pt-2">
+        <form method="post" action="{{ url_for('system_admin.create_user') }}" id="addUserForm">
+          <div class="mb-3">
+            <label class="form-label" for="addUserFullName">Full name <span class="text-danger">*</span></label>
+            <input type="text" name="full_name" id="addUserFullName" class="form-control" required placeholder="Juan Dela Cruz" autocomplete="name">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="addUserEmail">Email <span class="text-danger">*</span></label>
+            <input type="email" name="email" id="addUserEmail" class="form-control" required autocomplete="email">
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="addUserPassword">Password <span class="text-danger">*</span></label>
+              <input type="password" name="password" id="addUserPassword" class="form-control" required minlength="8" autocomplete="new-password">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="addUserConfirmPassword">Confirm password <span class="text-danger">*</span></label>
+              <input type="password" name="confirm_password" id="addUserConfirmPassword" class="form-control" required autocomplete="new-password">
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="addUserRole">Role <span class="text-danger">*</span></label>
+              <select class="form-select" name="role" id="addUserRole" required>
+                <option value="">Select role</option>
+                <option value="system_admin">System Admin</option>
+                <option value="municipal_admin">Municipal Admin</option>
+                <option value="secretary">Secretary</option>
+                <option value="mho_staff">MHO Staff</option>
+                <option value="office_staff">Office Staff</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="addUserOffice">Office <span id="addUserOfficeRequired" class="text-danger" style="display:none;">*</span></label>
+              <select class="form-select" name="office" id="addUserOffice">
+                <option value="">Select office</option>
+                {% for key in staff_office_keys %}
+                <option value="{{ key }}">{{ offices[key].name }}</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Required for Office Staff</div>
+            </div>
+          </div>
+          <div class="mb-0">
+            <label class="form-label" for="addUserAccountStatus">Account status</label>
+            <select class="form-select" name="account_status" id="addUserAccountStatus">
+              <option value="active" selected>Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="suspended">Suspended</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0 pt-0 flex-wrap gap-2">
+        <a href="{{ url_for('system_admin.create_user') }}" class="btn btn-link btn-sm text-muted px-0 me-auto">Open full-page form</a>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" form="addUserForm" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Create user</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var modalEl = document.getElementById('addUserModal');
+  var form = document.getElementById('addUserForm');
+  var role = document.getElementById('addUserRole');
+  var office = document.getElementById('addUserOffice');
+  var req = document.getElementById('addUserOfficeRequired');
+  var pwd = document.getElementById('addUserPassword');
+  var confirmPwd = document.getElementById('addUserConfirmPassword');
+  if (!modalEl || !form || !role || !office) return;
+  function syncOffice() {
+    var os = role.value === 'office_staff';
+    office.required = os;
+    if (req) req.style.display = os ? 'inline' : 'none';
+  }
+  role.addEventListener('change', syncOffice);
+  syncOffice();
+  if (confirmPwd && pwd) {
+    confirmPwd.addEventListener('input', function () {
+      confirmPwd.setCustomValidity(pwd.value !== confirmPwd.value ? 'Passwords do not match' : '');
+    });
+    pwd.addEventListener('input', function () {
+      if (confirmPwd.value) confirmPwd.dispatchEvent(new Event('input'));
+    });
+  }
+  modalEl.addEventListener('hidden.bs.modal', function () {
+    form.reset();
+    syncOffice();
+    if (confirmPwd) confirmPwd.setCustomValidity('');
+  });
+})();
+</script>
+
+{% include 'admin/dashboards/system_admin/_edit_user_modal.html' %}
+{% endblock %}

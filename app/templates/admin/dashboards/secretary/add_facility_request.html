@@ -1,0 +1,116 @@
+{% extends "admin/layout.html" %}
+{% block title %}Add Facility Request{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h2 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>Add New Facility Request
+                    </h2>
+                    <p class="mb-0">Create a new facility request on behalf of a citizen</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <!-- Citizen Selection -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="citizen_email" class="form-label">Citizen Email *</label>
+                                <input type="email" class="form-control" id="citizen_email" name="citizen_email" required>
+                                <small class="text-muted">Enter the email address of the citizen</small>
+                            </div>
+                        </div>
+
+                        <!-- Request Details -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="requester_name" class="form-label">Requester Name *</label>
+                                <input type="text" class="form-control" id="requester_name" name="requester_name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contact_number" class="form-label">Contact Number *</label>
+                                <input type="text" class="form-control" id="contact_number" name="contact_number" required>
+                            </div>
+                        </div>
+
+                        <!-- Facility Selection -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="facility_type" class="form-label">Facility Type *</label>
+                                <select class="form-select" id="facility_type" name="facility_type" required>
+                                    <option value="">Select Facility Type</option>
+                                    <option value="covered_court">Covered Court</option>
+                                    <option value="recs_village">RECS Village</option>
+                                    <option value="evacuation_center">Evacuation Center</option>
+                                    <option value="multipurpose_hall">Multipurpose Hall</option>
+                                    <option value="sports_complex">Sports Complex</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="duration_hours" class="form-label">Duration (Hours) *</label>
+                                <input type="number" class="form-control" id="duration_hours" name="duration_hours" value="4" min="1" required>
+                            </div>
+                        </div>
+
+                        <!-- Date and Time -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="requested_date" class="form-label">Requested Date *</label>
+                                <input type="date" class="form-control" id="requested_date" name="requested_date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="requested_time" class="form-label">Requested Time *</label>
+                                <input type="time" class="form-control" id="requested_time" name="requested_time" required>
+                            </div>
+                        </div>
+
+                        <!-- Purpose -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label for="purpose" class="form-label">Purpose *</label>
+                                <textarea class="form-control" id="purpose" name="purpose" rows="3" required></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Request Letter Upload -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label for="request_letter" class="form-label">Request Letter</label>
+                                <input type="file" class="form-control" id="request_letter" name="request_letter" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                <small class="text-muted">Upload request letter (PDF, DOC, DOCX, JPG, PNG)</small>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save me-1"></i>Submit Request
+                                </button>
+                                <a href="{{ url_for('secretary.facility_requests') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-1"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

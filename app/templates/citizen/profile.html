@@ -1,0 +1,707 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}Profile{% endblock %}
+
+{% block citizen_content %}
+<div class="citizen-content">
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="profile-header">
+                <div class="header-content">
+                    <h1 class="page-title">Edit Profile</h1>
+                    <p class="page-subtitle">Update your personal information</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    {% for category, message in messages %}
+                        <div class="alert-message alert-{{ 'danger' if category == 'error' else category }}">
+                            {{ message }}
+                            <button type="button" class="alert-close" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <form method="POST" action="" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        
+        <!-- Personal Information Section -->
+        <div class="form-section">
+            <div class="section-header">
+                <h2 class="section-title">Personal Information</h2>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    {{ form.first_name.label(class="form-label") }}
+                    {{ form.first_name(class="form-input", placeholder="First Name") }}
+                    {% if form.first_name.errors %}
+                        <div class="form-error">
+                            {% for error in form.first_name.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.middle_name.label(class="form-label") }}
+                    {{ form.middle_name(class="form-input", placeholder="Middle Name (Optional)") }}
+                    {% if form.middle_name.errors %}
+                        <div class="form-error">
+                            {% for error in form.middle_name.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.last_name.label(class="form-label") }}
+                    {{ form.last_name(class="form-input", placeholder="Last Name") }}
+                    {% if form.last_name.errors %}
+                        <div class="form-error">
+                            {% for error in form.last_name.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.birth_date.label(class="form-label") }}
+                    {{ form.birth_date(class="form-input", type="date") }}
+                    {% if form.birth_date.errors %}
+                        <div class="form-error">
+                            {% for error in form.birth_date.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.gender.label(class="form-label") }}
+                    {{ form.gender(class="form-select") }}
+                    {% if form.gender.errors %}
+                        <div class="form-error">
+                            {% for error in form.gender.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.civil_status.label(class="form-label") }}
+                    {{ form.civil_status(class="form-select") }}
+                    {% if form.civil_status.errors %}
+                        <div class="form-error">
+                            {% for error in form.civil_status.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group form-group-full">
+                    {{ form.nationality.label(class="form-label") }}
+                    {{ form.nationality(class="form-input", placeholder="Nationality") }}
+                    {% if form.nationality.errors %}
+                        <div class="form-error">
+                            {% for error in form.nationality.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Address Information Section -->
+        <div class="form-section">
+            <div class="section-header">
+                <h2 class="section-title">Address Information</h2>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    {{ form.house_number.label(class="form-label") }}
+                    {{ form.house_number(class="form-input", placeholder="House Number") }}
+                    {% if form.house_number.errors %}
+                        <div class="form-error">
+                            {% for error in form.house_number.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group form-group-span-2">
+                    {{ form.street.label(class="form-label") }}
+                    {{ form.street(class="form-input", placeholder="Street") }}
+                    {% if form.street.errors %}
+                        <div class="form-error">
+                            {% for error in form.street.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.postal_code.label(class="form-label") }}
+                    {{ form.postal_code(class="form-input", placeholder="Postal Code") }}
+                    {% if form.postal_code.errors %}
+                        <div class="form-error">
+                            {% for error in form.postal_code.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group form-group-full">
+                    {{ form.barangay.label(class="form-label") }}
+                    {{ form.barangay(class="form-input", placeholder="Barangay") }}
+                    {% if form.barangay.errors %}
+                        <div class="form-error">
+                            {% for error in form.barangay.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact Information Section -->
+        <div class="form-section">
+            <div class="section-header">
+                <h2 class="section-title">Contact Information</h2>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    {{ form.phone_number.label(class="form-label") }}
+                    {{ form.phone_number(class="form-input", placeholder="Phone Number") }}
+                    {% if form.phone_number.errors %}
+                        <div class="form-error">
+                            {% for error in form.phone_number.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.emergency_contact_name.label(class="form-label") }}
+                    {{ form.emergency_contact_name(class="form-input", placeholder="Emergency Contact Name") }}
+                    {% if form.emergency_contact_name.errors %}
+                        <div class="form-error">
+                            {% for error in form.emergency_contact_name.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.emergency_contact_phone.label(class="form-label") }}
+                    {{ form.emergency_contact_phone(class="form-input", placeholder="Emergency Contact Phone") }}
+                    {% if form.emergency_contact_phone.errors %}
+                        <div class="form-error">
+                            {% for error in form.emergency_contact_phone.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.emergency_contact_relationship.label(class="form-label") }}
+                    {{ form.emergency_contact_relationship(class="form-input", placeholder="Relationship") }}
+                    {% if form.emergency_contact_relationship.errors %}
+                        <div class="form-error">
+                            {% for error in form.emergency_contact_relationship.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Employment Information Section -->
+        <div class="form-section">
+            <div class="section-header">
+                <h2 class="section-title">Employment Information</h2>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    {{ form.occupation.label(class="form-label") }}
+                    {{ form.occupation(class="form-input", placeholder="Occupation") }}
+                    {% if form.occupation.errors %}
+                        <div class="form-error">
+                            {% for error in form.occupation.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.employer.label(class="form-label") }}
+                    {{ form.employer(class="form-input", placeholder="Employer/Company") }}
+                    {% if form.employer.errors %}
+                        <div class="form-error">
+                            {% for error in form.employer.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    {{ form.monthly_income.label(class="form-label") }}
+                    {{ form.monthly_income(class="form-select") }}
+                    {% if form.monthly_income.errors %}
+                        <div class="form-error">
+                            {% for error in form.monthly_income.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Photo Section -->
+        <div class="form-section">
+            <div class="section-header">
+                <h2 class="section-title">Profile Photo</h2>
+            </div>
+            <div class="photo-upload-section">
+                <div class="photo-preview">
+                    <img src="{{ url_for('static', filename='uploads/citizen_photos/' + current_user.photo_filename) if current_user.photo_filename else url_for('static', filename='images/default-avatar.svg') }}" 
+                         alt="Profile Photo" 
+                         class="profile-photo">
+                </div>
+                <div class="photo-upload">
+                    {{ form.photo.label(class="form-label") }}
+                    <div class="file-input-wrapper">
+                        {{ form.photo(class="form-file-input", accept="image/*") }}
+                        <label for="{{ form.photo.id }}" class="file-input-label">
+                            <span class="file-input-text">No file chosen</span>
+                            <span class="file-input-button">Choose File</span>
+                        </label>
+                    </div>
+                    <div class="form-help">
+                        Accepted formats: JPG, JPEG, PNG, GIF, BMP, WEBP, SVG, TIFF. Maximum file size: 5MB.
+                    </div>
+                    {% if form.photo.errors %}
+                        <div class="form-error">
+                            {% for error in form.photo.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="form-actions">
+            {{ form.submit(class="btn-submit") }}
+            <a href="{{ url_for('citizen.dashboard') }}" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+</div>
+
+<style>
+/* Modern Minimalist Profile Form Styles */
+:root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-tertiary: #f1f3f5;
+    --text-primary: #212529;
+    --text-secondary: #6c757d;
+    --text-tertiary: #adb5bd;
+    --border-color: #e9ecef;
+    --border-radius: 12px;
+    --border-radius-sm: 8px;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08);
+    --transition: all 0.2s ease;
+    --primary-color: #212529;
+    --error-color: #dc3545;
+    --success-color: #198754;
+}
+
+/* Page Header */
+.profile-header {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    margin-bottom: 1.5rem;
+}
+
+.header-content {
+    margin-bottom: 0;
+}
+
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin: 0;
+    font-weight: 400;
+}
+
+/* Alert Messages */
+.alert-message {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.alert-message.alert-success {
+    border-left: 4px solid var(--success-color);
+}
+
+.alert-message.alert-danger {
+    border-left: 4px solid var(--error-color);
+}
+
+.alert-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: var(--transition);
+}
+
+.alert-close:hover {
+    color: var(--text-primary);
+}
+
+/* Form Sections */
+.form-section {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    margin-bottom: 1.5rem;
+}
+
+.section-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.section-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+/* Form Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group-full {
+    grid-column: 1 / -1;
+}
+
+.form-group-span-2 {
+    grid-column: span 2;
+}
+
+/* Form Labels */
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+/* Form Inputs */
+.form-input,
+.form-select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    transition: var(--transition);
+    font-family: inherit;
+}
+
+.form-input:focus,
+.form-select:focus {
+    outline: none;
+    border-color: var(--text-primary);
+    box-shadow: 0 0 0 3px rgba(33, 37, 41, 0.1);
+}
+
+.form-input::placeholder {
+    color: var(--text-tertiary);
+}
+
+.form-select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236c757d' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+}
+
+/* Form Errors */
+.form-error {
+    font-size: 0.75rem;
+    color: var(--error-color);
+    margin-top: 0.25rem;
+}
+
+/* Photo Upload Section */
+.photo-upload-section {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.photo-preview {
+    display: flex;
+    justify-content: center;
+}
+
+.profile-photo {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.photo-upload {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* File Input */
+.form-file-input {
+    position: absolute;
+    width: 0.1px;
+    height: 0.1px;
+    opacity: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.file-input-wrapper {
+    position: relative;
+}
+
+.file-input-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+}
+
+.file-input-text {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    flex: 1;
+}
+
+.file-input-button {
+    padding: 0.625rem 1.25rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.file-input-label:hover .file-input-button {
+    background: var(--bg-tertiary);
+    border-color: var(--text-primary);
+}
+
+.form-file-input:focus + .file-input-label .file-input-button {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
+}
+
+.form-help {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    margin-top: 0.25rem;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-submit {
+    padding: 0.75rem 2rem;
+    background: var(--primary-color);
+    color: var(--bg-primary);
+    border: none;
+    border-radius: var(--border-radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-submit:hover {
+    background: var(--text-secondary);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.btn-cancel {
+    padding: 0.75rem 2rem;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-cancel:hover {
+    background: var(--bg-secondary);
+    border-color: var(--text-primary);
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .photo-upload-section {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .photo-preview {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 768px) {
+    .profile-header {
+        padding: 1.5rem;
+    }
+    
+    .form-section {
+        padding: 1.5rem;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-group-span-2 {
+        grid-column: span 1;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn-submit,
+    .btn-cancel {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .profile-header {
+        padding: 1.25rem;
+    }
+    
+    .form-section {
+        padding: 1.25rem;
+    }
+    
+    .page-title {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // File input preview
+    const fileInput = document.querySelector('.form-file-input');
+    const fileText = document.querySelector('.file-input-text');
+    
+    if (fileInput && fileText) {
+        fileInput.addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name || 'No file chosen';
+            fileText.textContent = fileName;
+        });
+    }
+});
+</script>
+{% endblock %}

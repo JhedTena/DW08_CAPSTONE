@@ -1,0 +1,97 @@
+{% extends "admin/layout.html" %}
+{% block title %}Medical Personnel Details{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/mho_staff/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<style>
+    body { font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; }
+    .page-container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    .mho-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); padding: 1rem; }
+    .title { font-size: 1.4rem; font-weight: 900; color: #111827; margin: 0; }
+    .subtitle { color: #6b7280; margin: .25rem 0 0; font-size: .9rem; }
+    .kv { display: grid; grid-template-columns: 190px 1fr; gap: .4rem .75rem; font-size: .92rem; }
+    .kv .k { color: #64748b; font-weight: 900; }
+    .kv .v { color: #334155; }
+    .status-pill { font-size: .75rem; font-weight: 900; padding: .2rem .6rem; border-radius: 999px; display: inline-flex; }
+    .st-available { background: #dcfce7; color: #166534; }
+    .st-assigned { background: #dbeafe; color: #1d4ed8; }
+    .st-unavailable { background: #fee2e2; color: #991b1b; }
+</style>
+
+{% set s_class = 'st-unavailable' %}
+{% if personnel.current_status == 'available' %}
+    {% set s_class = 'st-available' %}
+{% elif personnel.current_status in ['assigned', 'on_duty'] %}
+    {% set s_class = 'st-assigned' %}
+{% endif %}
+
+<div class="page-container">
+    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
+        <div>
+            <h1 class="title">Personnel Details</h1>
+            <p class="subtitle">{{ personnel.employee_id }} • {{ personnel.get_full_name() }}</p>
+        </div>
+        <a href="{{ url_for('mho_staff.assign_personnel') }}" class="btn btn-outline-secondary">Back to Medical Personnel</a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="mho-card">
+                <h5 class="fw-bold mb-3">Personnel Information</h5>
+                <div class="kv">
+                    <div class="k">Personnel ID</div><div class="v">{{ personnel.employee_id }}</div>
+                    <div class="k">Full Name</div><div class="v">{{ personnel.get_full_name() }}</div>
+                    <div class="k">Role</div><div class="v">{{ personnel.role.title() if personnel.role else 'N/A' }}</div>
+                    <div class="k">Contact Number</div><div class="v">{{ personnel.phone_number or 'N/A' }}</div>
+                    <div class="k">Address</div><div class="v">{{ personnel.notes or 'N/A' }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="mho-card">
+                <h5 class="fw-bold mb-3">Status Info</h5>
+                <div class="kv">
+                    <div class="k">Current Status</div><div class="v"><span class="status-pill {{ s_class }}">{{ (personnel.current_status or 'unavailable').replace('_', ' ').title() }}</span></div>
+                    <div class="k">Availability</div><div class="v">{{ 'Available' if personnel.current_status == 'available' else 'Not Available' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-lg-8">
+            <div class="mho-card">
+                <h5 class="fw-bold mb-3">Assignment Tracking</h5>
+                <div class="kv">
+                    <div class="k">Assigned Ambulance</div><div class="v">{{ assigned_ambulance.vehicle_id if assigned_ambulance else 'None' }}</div>
+                    <div class="k">Dispatch Assigned</div><div class="v">{{ personnel.current_assignment or 'None' }}</div>
+                    <div class="k">Schedule Date</div><div class="v">{{ latest_schedule.date.strftime('%B %d, %Y') if latest_schedule else 'None' }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="mho-card">
+                <h5 class="fw-bold mb-3">Availability Management</h5>
+                <div class="d-grid gap-2">
+                    <form method="POST" action="{{ url_for('mho_staff.set_medical_personnel_status', personnel_id=personnel.id) }}">
+                        <input type="hidden" name="status" value="available">
+                        <button type="submit" class="btn btn-outline-success w-100">Set Available</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('mho_staff.set_medical_personnel_status', personnel_id=personnel.id) }}">
+                        <input type="hidden" name="status" value="assigned">
+                        <button type="submit" class="btn btn-outline-primary w-100">Mark as Assigned</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('mho_staff.set_medical_personnel_status', personnel_id=personnel.id) }}">
+                        <input type="hidden" name="status" value="on_leave">
+                        <button type="submit" class="btn btn-outline-danger w-100">Mark as On Leave</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,258 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Vehicle Requests{% endblock %}
+
+{% block page_title %}Vehicle Requests Management{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="bi bi-truck"></i> Vehicle Requests Management
+            </h1>
+            <p class="text-muted">Manage government vehicle and ambulance requests</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Statistics Row -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="text-warning">{{ requests|selectattr('status', 'equalto', 'pending')|list|length }}</h5>
+                    <small class="text-muted">Pending</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="text-success">{{ requests|selectattr('status', 'equalto', 'approved')|list|length }}</h5>
+                    <small class="text-muted">Approved</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="text-info">{{ requests|selectattr('status', 'equalto', 'scheduled')|list|length }}</h5>
+                    <small class="text-muted">Scheduled</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="text-danger">{{ requests|selectattr('status', 'equalto', 'rejected')|list|length }}</h5>
+                    <small class="text-muted">Rejected</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All Statuses</option>
+                        <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+                        <option value="scheduled" {% if current_status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                        <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="vehicle_type" class="form-label">Vehicle Type</label>
+                    <select class="form-select" id="vehicle_type" name="vehicle_type">
+                        <option value="">All Types</option>
+                        <option value="ambulance" {% if current_vehicle_type == 'ambulance' %}selected{% endif %}>Ambulance</option>
+                        <option value="service_vehicle" {% if current_vehicle_type == 'service_vehicle' %}selected{% endif %}>Service Vehicle</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Search</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           placeholder="Search by name, destination..." value="{{ current_search }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i> Filter
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vehicle Requests List -->
+    {% if requests %}
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">All Vehicle Requests</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Citizen</th>
+                            <th>Vehicle Type</th>
+                            <th>Destination</th>
+                            <th>Date/Time</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for request in requests %}
+                        <tr>
+                            <td><strong>#{{ request.id }}</strong></td>
+                            <td>
+                                <div class="d-flex flex-column">
+                                    <span>{{ request.citizen.get_full_name() }}</span>
+                                    <small class="text-muted">{{ request.contact_number }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge {% if request.vehicle_type == 'ambulance' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                                    {{ request.vehicle_type.replace('_', ' ').title() }}
+                                </span>
+                            </td>
+                            <td>{{ request.destination }}</td>
+                            <td>
+                                <div class="d-flex flex-column">
+                                    <span>{{ request.requested_date.strftime('%b %d, %Y') }}</span>
+                                    <small class="text-muted">{{ request.requested_time.strftime('%I:%M %p') }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                {% if request.status == 'pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% elif request.status == 'approved' %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% elif request.status == 'scheduled' %}
+                                    <span class="badge bg-info">Scheduled</span>
+                                {% elif request.status == 'completed' %}
+                                    <span class="badge bg-primary">Completed</span>
+                                {% elif request.status == 'rejected' %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ request.submitted_date.strftime('%b %d, %Y') }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('admin.view_vehicle_request', request_id=request.id) }}" 
+                                       class="btn btn-sm btn-outline-info" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('admin.manage_vehicle_request', request_id=request.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" title="Manage">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <nav aria-label="Vehicle requests pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin.vehicle_requests', page=pagination.prev_num, status=current_status, vehicle_type=current_vehicle_type, search=current_search) }}">Previous</a>
+                </li>
+            {% endif %}
+            
+            {% for page_num in pagination.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num != pagination.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('admin.vehicle_requests', page=page_num, status=current_status, vehicle_type=current_vehicle_type, search=current_search) }}">{{ page_num }}</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                    {% endif %}
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">…</span>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin.vehicle_requests', page=pagination.next_num, status=current_status, vehicle_type=current_vehicle_type, search=current_search) }}">Next</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-truck" style="font-size: 4rem; color: #ccc;"></i>
+            <h4 class="mt-3">No Vehicle Requests Found</h4>
+            <p class="text-muted">Vehicle requests will appear here when citizens submit them.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.btn-group-sm > .btn, .btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.pagination .page-link {
+    color: #007bff;
+    border-color: #dee2e6;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+</style>
+{% endblock %}

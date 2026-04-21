@@ -1,0 +1,891 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}Municipal Services{% endblock %}
+
+{% block citizen_content %}
+<div class="citizen-content">
+<div class="container-fluid mt-4">
+    <!-- Enhanced Page Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="hero-header text-center">
+                <div class="hero-icon mb-4">
+                    <i class="fas fa-cogs fa-4x text-primary"></i>
+                </div>
+                <h1 class="hero-title mb-3">
+                    Municipal Services Directory
+                </h1>
+                <p class="hero-subtitle mb-4">Your complete guide to all municipal services in Nagcarlan</p>
+                <div class="search-bar-container">
+                    <div class="search-bar">
+                        <input type="text" id="serviceSearch" class="form-control form-control-lg" placeholder="Search for services..." onkeyup="searchServices()">
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="quick-nav-container">
+                <h3 class="text-center mb-4">
+                    <i class="fas fa-compass me-2 text-primary"></i>
+                    Quick Navigation
+                </h3>
+                <div class="quick-nav-buttons">
+                    <button class="quick-nav-btn" onclick="scrollToSection('taxes')">
+                        <i class="fas fa-calculator"></i>
+                        <span>Taxes & Fees</span>
+                    </button>
+                    <button class="quick-nav-btn" onclick="scrollToSection('permits')">
+                        <i class="fas fa-file-contract"></i>
+                        <span>Permits</span>
+                    </button>
+                    <button class="quick-nav-btn" onclick="scrollToSection('public')">
+                        <i class="fas fa-tools"></i>
+                        <span>Public Services</span>
+                    </button>
+                    <button class="quick-nav-btn" onclick="scrollToSection('health')">
+                        <i class="fas fa-heartbeat"></i>
+                        <span>Health</span>
+                    </button>
+                    <button class="quick-nav-btn" onclick="scrollToSection('documents')">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Documents</span>
+                    </button>
+                    <button class="quick-nav-btn" onclick="scrollToSection('emergency')">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Emergency</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Categories -->
+    <div class="row g-4" id="servicesContainer">
+        <!-- Taxes & Fees -->
+        <div class="col-lg-6 mb-4" id="taxes">
+            <div class="service-category-card searchable-service">
+                <div class="category-header bg-primary-gradient">
+                    <div class="category-icon">
+                        <i class="fas fa-calculator fa-2x text-white"></i>
+                    </div>
+                    <h3 class="category-title">Taxes & Fees</h3>
+                    <p class="category-description">Municipal taxes and fee collection services</p>
+                </div>
+                <div class="category-content">
+                    <div class="service-item">
+                        <h5><i class="fas fa-home text-primary me-2"></i>Real Estate Tax</h5>
+                        <p>Annual property tax for real estate properties within the municipality.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Treasury</span>
+                            <span class="badge bg-success">Processing: 1-2 days</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-store text-primary me-2"></i>Business Tax</h5>
+                        <p>Tax for businesses operating within Nagcarlan municipality.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Treasury</span>
+                            <span class="badge bg-success">Processing: 3-5 days</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-id-card text-primary me-2"></i>Community Tax</h5>
+                        <p>Annual community tax certificate for residents aged 18 and above.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Treasury</span>
+                            <span class="badge bg-success">Processing: Same day</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Permits & Licenses -->
+        <div class="col-lg-6 mb-4" id="permits">
+            <div class="service-category-card searchable-service">
+                <div class="category-header bg-success-gradient">
+                    <div class="category-icon">
+                        <i class="fas fa-file-contract fa-2x text-white"></i>
+                    </div>
+                    <h3 class="category-title">Permits & Licenses</h3>
+                    <p class="category-description">Business and construction permits and licensing</p>
+                </div>
+                <div class="category-content">
+                    <div class="service-item">
+                        <h5><i class="fas fa-store text-success me-2"></i>Business Permit</h5>
+                        <p>License required for operating businesses in the municipality.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Mayor's Office</span>
+                            <span class="badge bg-success">Processing: 5-7 days</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-hammer text-success me-2"></i>Construction Permit</h5>
+                        <p>Permission for construction, renovation, or demolition projects.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Engineering</span>
+                            <span class="badge bg-success">Processing: 7-10 days</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-map-marker-alt text-success me-2"></i>Barangay Clearance</h5>
+                        <p>Clearance certificate from the barangay for various purposes.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Barangay Hall</span>
+                            <span class="badge bg-success">Processing: 1-2 days</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Public Services -->
+        <div class="col-lg-6 mb-4" id="public">
+            <div class="service-category-card searchable-service">
+                <div class="category-header bg-info-gradient">
+                    <div class="category-icon">
+                        <i class="fas fa-tools fa-2x text-white"></i>
+                    </div>
+                    <h3 class="category-title">Public Services</h3>
+                    <p class="category-description">Infrastructure and maintenance services</p>
+                </div>
+                <div class="category-content">
+                    <div class="service-item">
+                        <h5><i class="fas fa-trash text-info me-2"></i>Garbage Collection</h5>
+                        <p>Regular waste collection services for residential and commercial areas.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Schedule: Mon-Sat</span>
+                            <span class="badge bg-success">Response: 24-48 hours</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-lightbulb text-info me-2"></i>Streetlight Repair</h5>
+                        <p>Maintenance and repair of street lighting infrastructure.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Engineering</span>
+                            <span class="badge bg-success">Response: 24-72 hours</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-road text-info me-2"></i>Road Maintenance</h5>
+                        <p>Repair and maintenance of municipal roads and drainage systems.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Engineering</span>
+                            <span class="badge bg-success">Response: 3-7 days</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Services -->
+        <div class="col-lg-6 mb-4" id="health">
+            <div class="service-category-card searchable-service">
+                <div class="category-header bg-warning-gradient">
+                    <div class="category-icon">
+                        <i class="fas fa-heartbeat fa-2x text-white"></i>
+                    </div>
+                    <h3 class="category-title">Health Services</h3>
+                    <p class="category-description">Medical care and health programs</p>
+                </div>
+                <div class="category-content">
+                    <div class="service-item">
+                        <h5><i class="fas fa-user-md text-warning me-2"></i>Medical Consultation</h5>
+                        <p>Free medical consultation and basic health services.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Health Center</span>
+                            <span class="badge bg-success">Schedule: Mon-Fri</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-syringe text-warning me-2"></i>Vaccination</h5>
+                        <p>Immunization services for children and adults.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Health Center</span>
+                            <span class="badge bg-success">Schedule: Mon-Fri</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-baby text-warning me-2"></i>Maternal Care</h5>
+                        <p>Prenatal and postnatal care for expectant mothers.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Health Center</span>
+                            <span class="badge bg-success">Schedule: Mon-Fri</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Services -->
+        <div class="col-lg-6 mb-4" id="documents">
+            <div class="service-category-card searchable-service">
+                <div class="category-header bg-danger-gradient">
+                    <div class="category-icon">
+                        <i class="fas fa-file-alt fa-2x text-white"></i>
+                    </div>
+                    <h3 class="category-title">Document Services</h3>
+                    <p class="category-description">Official documents and certificates</p>
+                </div>
+                <div class="category-content">
+                    <div class="service-item">
+                        <h5><i class="fas fa-birthday-cake text-danger me-2"></i>Birth Certificate</h5>
+                        <p>Official birth certificate for various legal purposes.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Civil Registry</span>
+                            <span class="badge bg-success">Processing: 3-5 days</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-heart text-danger me-2"></i>Marriage License</h5>
+                        <p>License required for marriage ceremonies.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Civil Registry</span>
+                            <span class="badge bg-success">Processing: 10 days</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-map-marker-alt text-danger me-2"></i>Certificate of Residency</h5>
+                        <p>Proof of residence within the municipality.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Mayor's Office</span>
+                            <span class="badge bg-success">Processing: 1-2 days</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-certificate text-danger me-2"></i>Mayor's Clearance</h5>
+                        <p>Official clearance certificate from the Office of the Municipal Mayor. Required documents: Police Clearance, Barangay Clearance, and Official Receipt (₱50).</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Office: Mayor's Office</span>
+                            <span class="badge bg-success">Processing: 25 Minutes</span>
+                            <span class="badge bg-warning">Fee: ₱50.00</span>
+                        </div>
+                        <div class="mt-2">
+                            <a href="{{ url_for('public.mayors_clearance') }}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-file-upload me-1"></i>Request Online
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Services -->
+        <div class="col-lg-6 mb-4" id="emergency">
+            <div class="service-category-card searchable-service">
+                <div class="category-header bg-danger-gradient">
+                    <div class="category-icon">
+                        <i class="fas fa-exclamation-triangle fa-2x text-white"></i>
+                    </div>
+                    <h3 class="category-title">Emergency Services</h3>
+                    <p class="category-description">24/7 emergency response services</p>
+                </div>
+                <div class="category-content">
+                    <div class="service-item">
+                        <h5><i class="fas fa-fire text-purple me-2"></i>Fire Department</h5>
+                        <p>Emergency fire response and fire safety inspections.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Contact: 911</span>
+                            <span class="badge bg-success">Response: Immediate</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-shield-alt text-purple me-2"></i>Police Services</h5>
+                        <p>Law enforcement and public safety services.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Contact: 911</span>
+                            <span class="badge bg-success">Response: Immediate</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <h5><i class="fas fa-ambulance text-purple me-2"></i>Emergency Medical</h5>
+                        <p>Emergency medical response and ambulance services.</p>
+                        <div class="service-details">
+                            <span class="badge bg-info">Contact: 911</span>
+                            <span class="badge bg-success">Response: Immediate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Information -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="contact-section">
+                <h2 class="section-title text-center mb-4">
+                    <i class="fas fa-phone me-3 text-primary"></i>
+                    Contact Information
+                </h2>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="contact-card">
+                            <div class="contact-icon bg-primary">
+                                <i class="fas fa-building fa-2x text-white"></i>
+                            </div>
+                            <h5>Municipal Hall</h5>
+                            <p><i class="fas fa-map-marker-alt me-2"></i>Poblacion, Nagcarlan, Laguna</p>
+                            <p><i class="fas fa-phone me-2"></i>(049) XXX-XXXX</p>
+                            <p><i class="fas fa-clock me-2"></i>Mon-Fri: 8:00 AM - 5:00 PM</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="contact-card">
+                            <div class="contact-icon bg-success">
+                                <i class="fas fa-heartbeat fa-2x text-white"></i>
+                            </div>
+                            <h5>Health Center</h5>
+                            <p><i class="fas fa-map-marker-alt me-2"></i>Poblacion, Nagcarlan, Laguna</p>
+                            <p><i class="fas fa-phone me-2"></i>(049) XXX-XXXX</p>
+                            <p><i class="fas fa-clock me-2"></i>Mon-Fri: 8:00 AM - 5:00 PM</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="contact-card">
+                            <div class="contact-icon bg-warning">
+                                <i class="fas fa-exclamation-triangle fa-2x text-white"></i>
+                            </div>
+                            <h5>Emergency Hotline</h5>
+                            <p><i class="fas fa-phone me-2"></i>911</p>
+                            <p><i class="fas fa-phone me-2"></i>(049) XXX-XXXX</p>
+                            <p><i class="fas fa-clock me-2"></i>24/7 Available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<style>
+/* Enhanced Hero Header */
+.hero-header {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+    padding: 4rem 2rem;
+    border-radius: 20px;
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.03) 0%, transparent 70%);
+    animation: float 8s ease-in-out infinite;
+}
+
+.hero-icon {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-title {
+    font-weight: 800;
+    color: var(--gray-900);
+    font-size: 3rem;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-subtitle {
+    font-size: 1.3rem;
+    color: var(--gray-600);
+    font-weight: 500;
+    position: relative;
+    z-index: 2;
+}
+
+/* Search Bar */
+.search-bar-container {
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.search-bar {
+    position: relative;
+}
+
+.search-bar input {
+    padding-left: 3rem;
+    border-radius: 50px;
+    border: 2px solid var(--primary-color);
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.1);
+    transition: all 0.3s ease;
+}
+
+.search-bar input:focus {
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.2);
+    border-color: var(--primary-color);
+}
+
+.search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary-color);
+    font-size: 1.2rem;
+}
+
+/* Quick Navigation */
+.quick-nav-container {
+    background: white;
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 3rem;
+}
+
+.quick-nav-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.quick-nav-btn {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    color: white;
+    border: none;
+    padding: 1rem 1.5rem;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    min-width: 120px;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
+}
+
+.quick-nav-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+}
+
+.quick-nav-btn i {
+    font-size: 1.5rem;
+}
+
+.quick-nav-btn span {
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Service Category Cards */
+.service-category-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--gray-200);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+    position: relative;
+}
+
+.service-category-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.category-header {
+    padding: 2.5rem 2rem;
+    text-align: center;
+    color: white;
+    position: relative;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+}
+
+.category-header.bg-success-gradient {
+    background: linear-gradient(135deg, #10b981, #34d399);
+}
+
+.category-header.bg-info-gradient {
+    background: linear-gradient(135deg, #06b6d4, #22d3ee);
+}
+
+.category-header.bg-warning-gradient {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+}
+
+.category-header.bg-danger-gradient {
+    background: linear-gradient(135deg, #ef4444, #f87171);
+}
+
+.category-icon {
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.category-title {
+    margin: 0 0 0.5rem 0;
+    font-weight: 700;
+    font-size: 1.6rem;
+}
+
+.category-description {
+    margin: 0;
+    font-size: 1rem;
+    opacity: 0.9;
+    font-weight: 400;
+}
+
+.category-content {
+    padding: 2rem;
+}
+
+.service-item {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.service-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.service-item h5 {
+    color: var(--gray-800);
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+}
+
+.service-item p {
+    color: var(--gray-600);
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.service-details {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* Contact Section */
+.contact-section {
+    background: var(--gray-50);
+    padding: 3rem;
+    border-radius: var(--border-radius-lg);
+    margin-top: 3rem;
+}
+
+.section-title {
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-bottom: 2rem;
+}
+
+.contact-card {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--border-radius-lg);
+    text-align: center;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-200);
+    transition: var(--transition);
+    height: 100%;
+}
+
+.contact-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.contact-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+}
+
+.contact-card h5 {
+    color: var(--gray-800);
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.contact-card p {
+    color: var(--gray-600);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.contact-card p:last-child {
+    margin-bottom: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .category-content {
+        padding: 1.5rem;
+    }
+    
+    .contact-section {
+        padding: 2rem 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-title {
+        font-size: 1.75rem;
+    }
+    
+    .category-header {
+        padding: 1.5rem;
+    }
+    
+    .category-content {
+        padding: 1rem;
+    }
+    
+    .contact-card {
+        padding: 1.5rem;
+    }
+}
+
+/* Service Items Enhancement */
+.service-item {
+    background: var(--gray-50);
+    padding: 1.5rem;
+    border-radius: 15px;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.service-item:hover {
+    background: white;
+    border-left-color: var(--primary-color);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transform: translateX(5px);
+}
+
+.service-item:last-child {
+    margin-bottom: 0;
+}
+
+.service-details .badge {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+}
+
+/* Contact Cards Enhancement */
+.contact-card {
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.contact-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.contact-icon {
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive Enhancements */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-header {
+        padding: 3rem 1.5rem;
+    }
+    
+    .quick-nav-btn {
+        min-width: 100px;
+        padding: 0.8rem 1rem;
+    }
+    
+    .quick-nav-btn span {
+        font-size: 0.8rem;
+    }
+    
+    .category-header {
+        padding: 2rem 1.5rem;
+    }
+    
+    .category-content {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .quick-nav-buttons {
+        gap: 0.5rem;
+    }
+    
+    .quick-nav-btn {
+        min-width: 90px;
+        padding: 0.7rem 0.8rem;
+    }
+}
+
+/* Animation for filtered results */
+.service-hidden {
+    display: none !important;
+}
+
+.service-highlight {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(16, 185, 129, 0.1));
+    border-color: var(--primary-color);
+}
+</style>
+
+<script>
+// Search functionality
+function searchServices() {
+    const searchTerm = document.getElementById('serviceSearch').value.toLowerCase();
+    const serviceCards = document.querySelectorAll('.searchable-service');
+    const servicesContainer = document.getElementById('servicesContainer');
+    let hasResults = false;
+
+    serviceCards.forEach(card => {
+        const cardText = card.textContent.toLowerCase();
+        const parentCol = card.closest('.col-lg-6');
+        
+        if (cardText.includes(searchTerm)) {
+            parentCol.classList.remove('service-hidden');
+            if (searchTerm.length > 0) {
+                card.classList.add('service-highlight');
+            } else {
+                card.classList.remove('service-highlight');
+            }
+            hasResults = true;
+        } else {
+            parentCol.classList.add('service-hidden');
+            card.classList.remove('service-highlight');
+        }
+    });
+
+    // Show "no results" message if needed
+    let noResultsMsg = document.getElementById('noResultsMessage');
+    if (!hasResults && searchTerm.length > 0) {
+        if (!noResultsMsg) {
+            noResultsMsg = document.createElement('div');
+            noResultsMsg.id = 'noResultsMessage';
+            noResultsMsg.className = 'col-12 text-center py-5';
+            noResultsMsg.innerHTML = `
+                <div class="text-muted">
+                    <i class="fas fa-search fa-3x mb-3"></i>
+                    <h4>No services found</h4>
+                    <p>Try searching with different keywords</p>
+                </div>
+            `;
+            servicesContainer.appendChild(noResultsMsg);
+        }
+    } else if (noResultsMsg) {
+        noResultsMsg.remove();
+    }
+}
+
+// Smooth scroll to sections
+function scrollToSection(sectionId) {
+    const element = document.getElementById(sectionId);
+    if (element) {
+        const headerOffset = 100;
+        const elementPosition = element.offsetTop;
+        const offsetPosition = elementPosition - headerOffset;
+
+        window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+        });
+
+        // Add highlight effect
+        element.classList.add('service-highlight');
+        setTimeout(() => {
+            element.classList.remove('service-highlight');
+        }, 2000);
+    }
+}
+
+// Add loading animation
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate service cards on load
+    const cards = document.querySelectorAll('.service-category-card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.6s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+
+    // Add click animation to nav buttons
+    const navButtons = document.querySelectorAll('.quick-nav-btn');
+    navButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 150);
+        });
+    });
+});
+
+// Add search suggestions
+const searchSuggestions = [
+    'tax', 'permit', 'certificate', 'health', 'emergency', 
+    'business', 'construction', 'birth', 'marriage', 'fire'
+];
+
+function showSearchSuggestions(input) {
+    // This can be enhanced to show dropdown suggestions
+    console.log('Search suggestions for:', input);
+}
+
+// Clear search
+function clearSearch() {
+    document.getElementById('serviceSearch').value = '';
+    searchServices();
+}
+</script>
+{% endblock %}

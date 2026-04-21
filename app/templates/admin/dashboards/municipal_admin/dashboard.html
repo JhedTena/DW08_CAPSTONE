@@ -1,0 +1,321 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid px-3 px-md-4 py-4" style="background: var(--ma-bg);">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-1" style="color: var(--ma-primary);"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h2>
+            <p class="text-muted mb-0">Quick monitoring of municipal service requests</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards (clean professional) -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl col-md-6">
+            <div class="ma-stat-card d-flex align-items-center">
+                <div class="ma-stat-icon me-3" style="background: #FFF7ED; color: #EA580C;"><i class="bi bi-inbox"></i></div>
+                <div>
+                    <div class="ma-stat-label">Pending Approvals</div>
+                    <div class="ma-stat-value">{{ pending_approvals }} Requests</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl col-md-6">
+            <div class="ma-stat-card d-flex align-items-center">
+                <div class="ma-stat-icon me-3" style="background: #F5F3FF; color: #7C3AED;"><i class="bi bi-file-earmark-check"></i></div>
+                <div>
+                    <div class="ma-stat-label">Mayor's Clearance</div>
+                    <div class="ma-stat-value">{{ pending_clearances }} Pending</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl col-md-6">
+            <div class="ma-stat-card d-flex align-items-center">
+                <div class="ma-stat-icon me-3" style="background: #F5F3FF; color: #7C3AED;"><i class="bi bi-heart"></i></div>
+                <div>
+                    <div class="ma-stat-label">Marriage Applications</div>
+                    <div class="ma-stat-value">{{ pending_marriages }} Pending</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl col-md-6">
+            <div class="ma-stat-card d-flex align-items-center">
+                <div class="ma-stat-icon me-3" style="background: #EFF6FF; color: #2563EB;"><i class="bi bi-building"></i></div>
+                <div>
+                    <div class="ma-stat-label">Facility Requests</div>
+                    <div class="ma-stat-value">{{ pending_facility_requests }} Pending</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl col-md-6">
+            <div class="ma-stat-card d-flex align-items-center">
+                <div class="ma-stat-icon me-3" style="background: #ECFEFF; color: #0D9488;"><i class="bi bi-truck"></i></div>
+                <div>
+                    <div class="ma-stat-label">Vehicle Requests</div>
+                    <div class="ma-stat-value">{{ pending_vehicle_requests }} Pending</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row (professional) -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="ma-chart-card">
+                <div class="ma-chart-header">
+                    <h3 class="ma-chart-title">Service Request Distribution</h3>
+                </div>
+                <div class="ma-chart-body">
+                    <canvas id="serviceDonutChart" width="240" height="240"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="ma-chart-card">
+                <div class="ma-chart-header">
+                    <h3 class="ma-chart-title">Monthly Request Activity</h3>
+                </div>
+                <div class="ma-chart-body">
+                    <canvas id="monthlyLineChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="ma-chart-card">
+                <div class="ma-chart-header">
+                    <h3 class="ma-chart-title">Approval Status</h3>
+                </div>
+                <div class="ma-chart-body">
+                    <canvas id="approvalStatusChart" width="200" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Service Requests (table card) -->
+    <div class="table-card">
+        <div class="mb-3">
+            <h6 class="m-0 fw-bold" style="color: var(--ma-text);">Latest Service Requests</h6>
+        </div>
+        <div class="table-responsive">
+            <table class="ma-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>ID / Requester</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for kind, submitted_date, req, clearance_or_marriage in recent_requests %}
+                    {% set status_val = (req.status if req else (clearance_or_marriage.status if clearance_or_marriage else '')) %}
+                    {% set status_slug = (status_val|replace(' ', '_')|lower) if status_val else 'pending' %}
+                    {% if status_slug == 'rejected' %}{% set status_class = 'status-rejected' %}
+                    {% elif status_slug == 'solemnized' %}{% set status_class = 'status-solemnized' %}
+                    {% elif status_slug in ['completed', 'approved', 'released'] %}{% set status_class = 'status-completed' %}
+                    {% elif status_slug == 'scheduled' %}{% set status_class = 'status-scheduled' %}
+                    {% elif status_slug in ['submitted', 'verified'] %}{% set status_class = 'status-submitted' %}
+                    {% elif status_slug == 'under_review' %}{% set status_class = 'status-under-review' %}
+                    {% elif status_slug == 'payment_pending' %}{% set status_class = 'status-payment-pending' %}
+                    {% else %}{% set status_class = 'status-pending' %}{% endif %}
+                    <tr>
+                        <td>
+                            {% if kind == 'facility' %}<i class="bi bi-building me-1" style="color: #6B7280;"></i> Facility
+                            {% elif kind == 'marriage' %}<i class="bi bi-heart me-1" style="color: #6B7280;"></i> Marriage
+                            {% elif kind == 'vehicle' %}<i class="bi bi-truck me-1" style="color: #6B7280;"></i> Vehicle
+                            {% elif kind == 'clearance' %}<i class="bi bi-file-earmark-text me-1" style="color: #6B7280;"></i> Clearance
+                            {% else %}{{ kind|title }}{% endif %}
+                        </td>
+                        <td>
+                            {% if kind == 'vehicle' and req %}
+                                #{{ req.id }} — {{ req.requester_name }}
+                            {% elif kind == 'facility' and req %}
+                                #{{ req.id }} — {{ req.requester_name or (req.citizen.get_full_name() if req.citizen else 'N/A') }}
+                            {% elif kind == 'clearance' and clearance_or_marriage %}
+                                {{ clearance_or_marriage.request_id }} — {{ clearance_or_marriage.requester_name or (clearance_or_marriage.citizen.get_full_name() if clearance_or_marriage.citizen else 'N/A') }}
+                            {% elif kind == 'marriage' and clearance_or_marriage %}
+                                {{ clearance_or_marriage.request_id }} — {{ clearance_or_marriage.groom_name }} & {{ clearance_or_marriage.bride_name }}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>{{ submitted_date.strftime('%b %d, %Y') if submitted_date else '—' }}</td>
+                        <td>
+                            {% if status_val %}
+                            <span class="status-badge {{ status_class }}">{{ status_val|replace('_', ' ')|title }}</span>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>
+                            {% if kind == 'vehicle' and req %}
+                                <a href="{{ url_for('municipal_admin.view_all_documents', request_id=req.id) }}" class="ma-btn-view btn btn-sm">View</a>
+                            {% elif kind == 'facility' and req %}
+                                <a href="{{ url_for('municipal_admin.facility_requests') }}" class="ma-btn-view btn btn-sm">View</a>
+                            {% elif kind == 'clearance' and clearance_or_marriage %}
+                                <a href="{{ url_for('municipal_admin.view_mayors_clearance', clearance_id=clearance_or_marriage.id) }}" class="ma-btn-view btn btn-sm">View</a>
+                            {% elif kind == 'marriage' and clearance_or_marriage %}
+                                <a href="{{ url_for('municipal_admin.marriage_applications_list') }}" class="ma-btn-view btn btn-sm">View</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No recent requests.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if recent_pagination and recent_pagination.pages > 1 %}
+        <nav class="ma-pagination" aria-label="Latest service requests pagination">
+            <a href="{{ url_for('municipal_admin.dashboard', recent_page=recent_pagination.prev_num) }}" class="{% if not recent_pagination.has_prev %}disabled{% endif %}">← Previous</a>
+            <span class="ma-pagination-page">Page {{ recent_pagination.page }} of {{ recent_pagination.pages }}</span>
+            <a href="{{ url_for('municipal_admin.dashboard', recent_page=recent_pagination.next_num) }}" class="{% if not recent_pagination.has_next %}disabled{% endif %}">Next →</a>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<div id="dashboard-chart-data" data-config="{{ chart_data_json|e }}" style="display: none;" aria-hidden="true"></div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var primary = '#2563EB';
+    var pending = '#F59E0B';
+    var approved = '#16A34A';
+    var rejected = '#DC2626';
+    var dataEl = document.getElementById('dashboard-chart-data');
+    var data = {};
+    if (dataEl && dataEl.getAttribute('data-config')) {
+        try {
+            data = JSON.parse(dataEl.getAttribute('data-config'));
+        } catch (e) {}
+    }
+    var months = data.chart_months || [];
+    var serviceDist = data.service_distribution || {};
+    var monthlyActivity = data.monthly_activity || [];
+    var totalApproved = data.total_approved || 0;
+    var totalRejected = data.total_rejected || 0;
+
+    // 1. Service Request Distribution (Donut) with percentage
+    var serviceData = [serviceDist.mayors_clearance || 0, serviceDist.marriage || 0, serviceDist.facility || 0, serviceDist.vehicle || 0];
+    var serviceTotal = serviceData.reduce(function(a, b) { return a + b; }, 0);
+    var donutCtx = document.getElementById('serviceDonutChart').getContext('2d');
+    new Chart(donutCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Mayor\'s Clearance', 'Marriage Applications', 'Facility Requests', 'Vehicle Requests'],
+            datasets: [{
+                data: serviceData,
+                backgroundColor: ['#2563EB', '#10B981', '#7C3AED', '#F59E0B'],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            cutout: '60%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        generateLabels: function(chart) {
+                            var data = chart.data;
+                            var ds = data.datasets[0];
+                            var total = ds.data.reduce(function(a, b) { return a + b; }, 0);
+                            return data.labels.map(function(label, i) {
+                                var value = ds.data[i];
+                                var pct = total ? ((value / total) * 100).toFixed(1) : 0;
+                                return { text: label + ' (' + pct + '%)', fillStyle: ds.backgroundColor[i], index: i };
+                            });
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            var total = context.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+                            var pct = total ? ((context.raw / total) * 100).toFixed(1) : 0;
+                            return context.label + ': ' + context.raw + ' (' + pct + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // 2. Monthly Request Activity (Line)
+    var lineCtx = document.getElementById('monthlyLineChart').getContext('2d');
+    new Chart(lineCtx, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Total Requests',
+                data: monthlyActivity,
+                borderColor: primary,
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+
+    // 3. Approval Status (Approved vs Rejected) with percentage
+    var approvalTotal = totalApproved + totalRejected;
+    var approvalCtx = document.getElementById('approvalStatusChart').getContext('2d');
+    new Chart(approvalCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Approved', 'Rejected'],
+            datasets: [{
+                data: [totalApproved, totalRejected],
+                backgroundColor: [approved, rejected],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            cutout: '55%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        generateLabels: function(chart) {
+                            var data = chart.data;
+                            var ds = data.datasets[0];
+                            var total = ds.data.reduce(function(a, b) { return a + b; }, 0);
+                            return data.labels.map(function(label, i) {
+                                var value = ds.data[i];
+                                var pct = total ? ((value / total) * 100).toFixed(1) : 0;
+                                return { text: label + ' (' + pct + '%)', fillStyle: ds.backgroundColor[i], index: i };
+                            });
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            var total = context.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+                            var pct = total ? ((context.raw / total) * 100).toFixed(1) : 0;
+                            return context.label + ': ' + context.raw + ' (' + pct + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

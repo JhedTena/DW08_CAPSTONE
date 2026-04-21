@@ -1,0 +1,163 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Citizen details{% endblock %}
+{% block page_title %}Citizen{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cd-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .cd-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .cd-card-h { border-bottom:1px solid #e5e7eb; padding:1rem 1.25rem; }
+  .cd-thumb { max-height:160px; max-width:100%; border-radius:8px; border:1px solid #e5e7eb; }
+</style>
+{% endblock %}
+
+{% block system_admin_content %}
+{% set v = citizen_verification_value(citizen) %}
+{% set a = citizen_account_value(citizen) %}
+<div class="cd-page">
+  <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <a href="{{ url_for('system_admin.citizens') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to citizens</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="cd-card mb-4">
+        <div class="cd-card-h">
+          <h1 class="h5 mb-0">{{ citizen.get_full_name() }}</h1>
+          <p class="text-muted small mb-0 font-monospace">{{ citizen_display_id(citizen) }} · {{ citizen.email }}</p>
+        </div>
+        <div class="p-4">
+          <dl class="row small mb-0">
+            <dt class="col-sm-4 text-muted">Citizen ID</dt><dd class="col-sm-8 font-monospace">{{ citizen_display_id(citizen) }}</dd>
+            <dt class="col-sm-4 text-muted">Full name</dt><dd class="col-sm-8">{{ citizen.get_full_name() }}</dd>
+            <dt class="col-sm-4 text-muted">Email</dt><dd class="col-sm-8">{{ citizen.email }}</dd>
+            <dt class="col-sm-4 text-muted">Contact</dt><dd class="col-sm-8">{{ citizen.phone_number or '—' }}</dd>
+            <dt class="col-sm-4 text-muted">Address</dt>
+            <dd class="col-sm-8">
+              {% if citizen.house_number or citizen.street or citizen.barangay %}
+                {{ citizen.house_number or '' }} {{ citizen.street or '' }}, Brgy. {{ citizen.barangay or '—' }}, {{ citizen.municipality or '' }}
+              {% else %}—{% endif %}
+            </dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="cd-card mb-4">
+        <div class="cd-card-h"><h2 class="h6 mb-0">Verification</h2></div>
+        <div class="p-4">
+          <p class="small mb-2">
+            {% if v == 'verified' %}<span class="badge bg-success-subtle text-success border">Verified</span>
+            {% elif v == 'rejected' %}<span class="badge bg-danger-subtle text-danger border">Rejected</span>
+            {% else %}<span class="badge bg-warning-subtle text-warning border">Pending</span>{% endif %}
+            {% if citizen.valid_id_type %}<span class="text-muted ms-2">ID type: {{ citizen.valid_id_type.replace('_',' ') }}</span>{% endif %}
+          </p>
+          {% if citizen.verification_date %}
+          <p class="small text-muted mb-0">Verified on {{ citizen.verification_date.strftime('%b %d, %Y %H:%M') }}</p>
+          {% endif %}
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            {% if v != 'verified' %}
+            <form method="post" action="{{ url_for('system_admin.verify_citizen', citizen_id=citizen.id) }}" class="d-flex flex-wrap align-items-center gap-2">
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="notify" value="1" id="notifyVerify" checked>
+                <label class="form-check-label small" for="notifyVerify">Notify citizen</label>
+              </div>
+              <button type="submit" class="btn btn-sm btn-success">Verify citizen</button>
+            </form>
+            {% endif %}
+            {% if v != 'rejected' %}
+            <form method="post" action="{{ url_for('system_admin.reject_citizen_verification', citizen_id=citizen.id) }}" class="d-flex flex-wrap gap-2 align-items-center" onsubmit="return confirm('Reject this citizen’s verification?');">
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="notify" value="1" id="notifyReject" checked>
+                <label class="form-check-label small" for="notifyReject">Notify</label>
+              </div>
+              <input type="text" name="reason" class="form-control form-control-sm" style="min-width:200px;" placeholder="Reason (optional)">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Reject verification</button>
+            </form>
+            {% endif %}
+          </div>
+          <p class="small text-muted mt-2 mb-0">Notifications to the citizen are sent when verify/reject is used (in-app).</p>
+        </div>
+      </div>
+
+      <div class="cd-card">
+        <div class="cd-card-h"><h2 class="h6 mb-0">Documents</h2></div>
+        <div class="p-4 row g-3">
+          <div class="col-md-6">
+            <div class="small text-muted mb-1">Valid ID</div>
+            {% if valid_id_url %}
+            <a href="{{ valid_id_url }}" target="_blank" rel="noopener"><img src="{{ valid_id_url }}" alt="Valid ID" class="cd-thumb"></a>
+            <div class="mt-1"><a href="{{ valid_id_url }}" target="_blank" class="small">Open file</a></div>
+            {% else %}
+            <p class="small text-muted mb-0">No file uploaded.</p>
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <div class="small text-muted mb-1">Profile photo</div>
+            {% if photo_url %}
+            <a href="{{ photo_url }}" target="_blank" rel="noopener"><img src="{{ photo_url }}" alt="Photo" class="cd-thumb"></a>
+            {% else %}
+            <p class="small text-muted mb-0">No photo.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="cd-card mb-4">
+        <div class="cd-card-h"><h2 class="h6 mb-0">Account info</h2></div>
+        <div class="p-4">
+          <dl class="row small mb-3">
+            <dt class="col-5 text-muted">Status</dt>
+            <dd class="col-7">
+              {% if a == 'suspended' %}<span class="badge bg-danger-subtle text-danger border">Suspended</span>
+              {% elif a == 'inactive' %}<span class="badge bg-secondary-subtle text-secondary border">Inactive</span>
+              {% else %}<span class="badge bg-success-subtle text-success border">Active</span>{% endif %}
+            </dd>
+            <dt class="col-5 text-muted">Registered</dt>
+            <dd class="col-7">{% if citizen.created_at %}{{ citizen.created_at.strftime('%b %d, %Y') }}{% else %}—{% endif %}</dd>
+            <dt class="col-5 text-muted">Last login</dt>
+            <dd class="col-7">{% if citizen.last_login %}{{ citizen.last_login.strftime('%b %d, %Y') }}{% else %}<span class="text-muted">Never</span>{% endif %}</dd>
+          </dl>
+          <div class="small text-muted mb-2">Account status</div>
+          <div class="d-flex flex-wrap gap-2">
+            <form method="post" action="{{ url_for('system_admin.set_citizen_account_status', citizen_id=citizen.id) }}">
+              <input type="hidden" name="status" value="active">
+              <button type="submit" class="btn btn-sm btn-success" {% if a == 'active' %}disabled{% endif %}>Activate</button>
+            </form>
+            <form method="post" action="{{ url_for('system_admin.set_citizen_account_status', citizen_id=citizen.id) }}">
+              <input type="hidden" name="status" value="inactive">
+              <button type="submit" class="btn btn-sm btn-outline-secondary" {% if a == 'inactive' %}disabled{% endif %}>Deactivate</button>
+            </form>
+            <form method="post" action="{{ url_for('system_admin.set_citizen_account_status', citizen_id=citizen.id) }}" onsubmit="return confirm('Suspend this account?');">
+              <input type="hidden" name="status" value="suspended">
+              <button type="submit" class="btn btn-sm btn-outline-danger" {% if a == 'suspended' %}disabled{% endif %}>Suspend</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="cd-card mb-4">
+        <div class="cd-card-h"><h2 class="h6 mb-0">Service usage</h2></div>
+        <div class="p-4">
+          <ul class="list-unstyled small mb-0">
+            <li class="mb-2"><strong>Requests submitted:</strong> {{ usage.requests }} <span class="text-muted">(facilities, vehicles, clearances, marriage, complaints)</span></li>
+            <li class="mb-2"><strong>Appointments:</strong> {{ usage.appointments }}</li>
+            <li><strong>Completed items:</strong> {{ usage.completed }} <span class="text-muted">(requests + appointments marked completed)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cd-card">
+        <div class="cd-card-h"><h2 class="h6 mb-0">Password</h2></div>
+        <div class="p-4">
+          <form method="post" action="{{ url_for('system_admin.reset_citizen_password', citizen_id=citizen.id) }}">
+            <button type="submit" class="btn btn-sm btn-outline-primary">Send reset email</button>
+            <p class="small text-muted mt-2 mb-0">Sends a reset code to the citizen’s email.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

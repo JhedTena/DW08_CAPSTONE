@@ -1,0 +1,222 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Add FAQ{% endblock %}
+
+{% block page_title %}Add FAQ{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="bi bi-plus-circle me-2 text-primary"></i>
+                Add New FAQ
+            </h1>
+            <p class="text-muted mb-0">Create a new frequently asked question</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.faqs') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to FAQs
+            </a>
+        </div>
+    </div>
+
+    <!-- Add FAQ Form -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-question-circle me-2"></i>
+                        FAQ Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" novalidate>
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Question Field -->
+                        <div class="mb-4">
+                            {{ form.question.label(class="form-label fw-bold") }}
+                            {{ form.question(class="form-control" + (" is-invalid" if form.question.errors else ""), 
+                                           rows="3", placeholder="Enter the frequently asked question...") }}
+                            {% if form.question.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.question.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Be specific and clear. This will help citizens find the right information.
+                            </div>
+                        </div>
+
+                        <!-- Answer Field -->
+                        <div class="mb-4">
+                            {{ form.answer.label(class="form-label fw-bold") }}
+                            {{ form.answer(class="form-control" + (" is-invalid" if form.answer.errors else ""), 
+                                         rows="6", placeholder="Provide a detailed and helpful answer...") }}
+                            {% if form.answer.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.answer.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Include step-by-step instructions or relevant contact information when applicable.
+                            </div>
+                        </div>
+
+                        <!-- Category Field -->
+                        <div class="mb-4">
+                            {{ form.category.label(class="form-label fw-bold") }}
+                            {{ form.category(class="form-select" + (" is-invalid" if form.category.errors else "")) }}
+                            {% if form.category.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.category.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Choose the most appropriate category to help citizens find this FAQ.
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex gap-2">
+                            {{ form.submit(class="btn btn-primary") }}
+                            <a href="{{ url_for('admin.faqs') }}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Panel -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightbulb me-2"></i>
+                        Tips for Creating FAQs
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="fw-bold text-primary">Writing Effective Questions:</h6>
+                    <ul class="list-unstyled small">
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Use clear, simple language</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Be specific and direct</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Think like a citizen would ask</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Avoid technical jargon</li>
+                    </ul>
+
+                    <h6 class="fw-bold text-primary mt-3">Writing Helpful Answers:</h6>
+                    <ul class="list-unstyled small">
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Provide step-by-step instructions</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Include relevant contact information</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Mention required documents or fees</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Add processing times when applicable</li>
+                    </ul>
+
+                    <h6 class="fw-bold text-primary mt-3">Category Guidelines:</h6>
+                    <ul class="list-unstyled small">
+                        <li><strong>General:</strong> Basic municipal information</li>
+                        <li><strong>Municipal Services:</strong> Service requests, maintenance</li>
+                        <li><strong>Permits & Licenses:</strong> Business permits, building permits</li>
+                        <li><strong>Taxes & Fees:</strong> Payment procedures, deadlines</li>
+                        <li><strong>Complaints & Concerns:</strong> How to report issues</li>
+                        <li><strong>Other:</strong> Miscellaneous topics</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="bi bi-bar-chart me-2"></i>
+                        FAQ Statistics
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h4 class="text-primary mb-0">0</h4>
+                                <small class="text-muted">Total FAQs</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success mb-0">0</h4>
+                            <small class="text-muted">Active FAQs</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-resize textareas
+    const textareas = document.querySelectorAll('textarea');
+    textareas.forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    });
+
+    // Form validation
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const question = document.getElementById('question');
+            const answer = document.getElementById('answer');
+            const category = document.getElementById('category');
+            
+            let isValid = true;
+            
+            // Clear previous validation
+            [question, answer, category].forEach(field => {
+                field.classList.remove('is-invalid');
+            });
+            
+            // Validate question
+            if (!question.value.trim()) {
+                question.classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            // Validate answer
+            if (!answer.value.trim()) {
+                answer.classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            // Validate category
+            if (!category.value) {
+                category.classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fill in all required fields.');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

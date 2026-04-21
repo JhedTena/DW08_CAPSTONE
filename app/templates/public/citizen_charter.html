@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/citizen_charter.css') }}">
+<style>
+.charter-sidebar {
+    display: block !important;
+    position: sticky !important;
+    top: 80px !important; /* Account for fixed navbar */
+    height: calc(100vh - 80px) !important; /* Full height minus navbar */
+    overflow-y: auto !important;
+    z-index: 100 !important;
+    align-self: flex-start !important; /* Ensure it sticks at the top */
+    /* Smooth scrolling for sidebar */
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+.charter-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.charter-sidebar::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+.charter-sidebar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.charter-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.charter-main {
+    padding: 20px;
+}
+
+.office-intro {
+    background: white;
+    border: 1px solid #e5e7eb;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.office-intro h2 {
+    color: #111827;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.office-intro p {
+    color: #374151;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (max-width: 768px) {
+    .charter-sidebar {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="citizen-charter-container">
+    <div class="charter-wrapper">
+        {% include 'components/citizen_charter_sidebar.html' %}
+
+        <!-- Main Content -->
+        <main class="charter-main">
+            <!-- Header -->
+            <div class="charter-header">
+                <h1><i class="bi bi-file-earmark-text"></i></h1>
+                <h1>Citizen Charter</h1>
+                <p class="lead">Municipal Government of Nagcarlan</p>
+                <p class="charter-subtitle">Your guide to municipal services, requirements, and procedures</p>
+            </div>
+
+            <!-- Introduction Section -->
+            <div class="office-intro">
+                <h2>Welcome to the Citizen Charter</h2>
+                <p>
+                    The Citizen Charter is a document that outlines the services provided by the Municipal Government of Nagcarlan, 
+                    including the requirements, procedures, fees, and processing times for each service. This charter serves as a 
+                    commitment to provide quality public service and ensures transparency in government transactions.
+                </p>
+                <p>
+                    Use the sidebar to navigate to specific municipal offices and view their complete service catalog. Each office 
+                    provides detailed information about their services, including step-by-step procedures, required documents, 
+                    applicable fees, and expected processing times.
+                </p>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

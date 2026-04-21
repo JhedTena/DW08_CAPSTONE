@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <style>
+      .title-main { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 38px; font-weight: 700; fill: #0B3D91; letter-spacing: 0.5px; }
+      .subtitle-main { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 18px; fill: #6B7280; }
+      .section-title { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 18px; font-weight: 700; fill: #0B3D91; }
+      .description { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 14px; fill: #4B5563; }
+      .step-text { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 12px; fill: #1F2937; }
+      .step-label { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 10px; font-weight: 700; fill: #0B3D91; text-transform: uppercase; letter-spacing: 0.5px; }
+      .requirement { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 11px; fill: #374151; }
+      .requirement-label { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 10px; font-weight: 600; fill: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; }
+      .total { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 14px; font-weight: 700; fill: #0B3D91; }
+      .footer-text { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 13px; fill: #6B7280; }
+      .footer-title { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 14px; font-weight: 600; fill: #4B5563; }
+      .card-bg { fill: #FFFFFF; stroke: #D1D5DB; stroke-width: 1.5; }
+      .step-card { fill: #FFFFFF; stroke: #E5E7EB; stroke-width: 1; }
+      .step-number { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .icon-gradient { fill: url(#iconGradient); }
+      .header-gradient { fill: url(#headerGradient); }
+      .total-gradient { fill: url(#totalGradient); }
+    </style>
+    
+    <!-- Gradients -->
+    <linearGradient id="iconGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#0B3D91;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1E5AA8;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="headerGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#F9FAFB;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#F3F4F6;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="totalGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#E6F2FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#D6E8FF;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Drop shadow filter -->
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+      <feOffset dx="0" dy="2" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.3"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1920" height="1080" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <rect x="40" y="40" width="1840" height="110" rx="10" class="header-gradient card-bg" filter="url(#shadow)"/>
+  <text x="960" y="90" class="title-main" text-anchor="middle">BUSINESS PERMITS &amp; LICENSING OFFICE</text>
+  <text x="960" y="120" class="subtitle-main" text-anchor="middle">Municipal Government of Nagcarlan</text>
+
+  <!-- Section 1: Business Permit -->
+  <rect x="40" y="180" width="440" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  
+  <!-- Icon -->
+  <circle cx="260" cy="250" r="32" class="icon-gradient"/>
+  <rect x="235" y="235" width="50" height="30" rx="4" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <rect x="240" y="240" width="40" height="20" rx="2" fill="#FFFFFF" opacity="0.8"/>
+  <line x1="250" y1="250" x2="270" y2="250" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <line x1="260" y1="245" x2="260" y2="255" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  
+  <text x="260" y="310" class="section-title" text-anchor="middle">REGULAR BUSINESS PERMIT</text>
+  <text x="260" y="330" class="section-title" text-anchor="middle" font-size="16px">SPECIAL MAYOR'S PERMIT</text>
+  <text x="260" y="350" class="section-title" text-anchor="middle" font-size="16px">TRICYCLE PERMIT</text>
+  <text x="260" y="375" class="description" text-anchor="middle">Business registration &amp; licensing</text>
+  
+  <!-- Requirements -->
+  <rect x="60" y="395" width="400" height="120" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="70" y="420" class="requirement-label">Key Requirements</text>
+  <circle cx="75" cy="440" r="2.5" fill="#0B3D91"/>
+  <text x="85" y="445" class="requirement">Barangay Business Permit</text>
+  <circle cx="75" cy="460" r="2.5" fill="#0B3D91"/>
+  <text x="85" y="465" class="requirement">Community Tax Certificate</text>
+  <circle cx="75" cy="480" r="2.5" fill="#0B3D91"/>
+  <text x="85" y="485" class="requirement">Sanitary &amp; Health Permit</text>
+  <circle cx="75" cy="500" r="2.5" fill="#0B3D91"/>
+  <text x="85" y="505" class="requirement">DTI/SEC/CDA Registration</text>
+  
+  <!-- Steps -->
+  <rect x="60" y="535" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="85" cy="565" r="12" class="icon-gradient"/>
+  <text x="85" y="570" class="step-number" text-anchor="middle">1</text>
+  <text x="105" y="560" class="step-label">Step 1</text>
+  <text x="105" y="580" class="step-text">Submit application form → Verify &amp; assess</text>
+  <text x="440" y="580" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">15 min</text>
+  
+  <rect x="60" y="605" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="85" cy="635" r="12" class="icon-gradient"/>
+  <text x="85" y="640" class="step-number" text-anchor="middle">2</text>
+  <text x="105" y="625" class="step-label">Step 2</text>
+  <text x="105" y="645" class="step-text">Pay fees at Treasurer → Issue OR</text>
+  <text x="440" y="645" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">Variable • 15 min</text>
+  
+  <rect x="60" y="675" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="85" cy="705" r="12" class="icon-gradient"/>
+  <text x="85" y="710" class="step-number" text-anchor="middle">3</text>
+  <text x="105" y="695" class="step-label">Step 3</text>
+  <text x="105" y="715" class="step-text">Review &amp; release Business License</text>
+  <text x="440" y="715" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">₱35 • 20 min</text>
+  
+  <!-- Total -->
+  <rect x="60" y="755" width="400" height="50" rx="8" class="total-gradient card-bg"/>
+  <text x="260" y="785" class="total" text-anchor="middle">Total: Variable • 50 minutes</text>
+
+  <!-- Section 2: Occupational Permit -->
+  <rect x="500" y="180" width="440" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  
+  <!-- Icon -->
+  <circle cx="720" cy="250" r="32" class="icon-gradient"/>
+  <rect x="700" y="230" width="40" height="40" rx="6" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <circle cx="710" cy="245" r="3" fill="#FFFFFF"/>
+  <circle cx="730" cy="245" r="3" fill="#FFFFFF"/>
+  <path d="M 705 255 Q 720 260 735 255" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  
+  <text x="720" y="310" class="section-title" text-anchor="middle">OCCUPATIONAL PERMIT</text>
+  <text x="720" y="335" class="description" text-anchor="middle">For occupations not requiring</text>
+  <text x="720" y="350" class="description" text-anchor="middle">government examination</text>
+  
+  <!-- Requirements -->
+  <rect x="520" y="375" width="400" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="530" y="400" class="requirement-label">Requirements</text>
+  <circle cx="535" cy="420" r="2.5" fill="#0B3D91"/>
+  <text x="545" y="425" class="requirement">Barangay Clearance</text>
+  <circle cx="535" cy="440" r="2.5" fill="#0B3D91"/>
+  <text x="545" y="445" class="requirement">Business Permit</text>
+  <circle cx="535" cy="460" r="2.5" fill="#0B3D91"/>
+  <text x="545" y="465" class="requirement">Community Tax Certificate</text>
+  
+  <!-- Steps -->
+  <rect x="520" y="495" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="545" cy="525" r="12" class="icon-gradient"/>
+  <text x="545" y="530" class="step-number" text-anchor="middle">1</text>
+  <text x="565" y="520" class="step-label">Step 1</text>
+  <text x="565" y="540" class="step-text">Submit requirements → Verify</text>
+  <text x="900" y="540" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">3 min</text>
+  
+  <rect x="520" y="565" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="545" cy="595" r="12" class="icon-gradient"/>
+  <text x="545" y="600" class="step-number" text-anchor="middle">2</text>
+  <text x="565" y="590" class="step-label">Step 2</text>
+  <text x="565" y="610" class="step-text">Pay Occupational Permit fee → Issue OR</text>
+  <text x="900" y="610" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">₱165 • 3 min</text>
+  
+  <rect x="520" y="635" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="545" cy="665" r="12" class="icon-gradient"/>
+  <text x="545" y="670" class="step-number" text-anchor="middle">3</text>
+  <text x="565" y="660" class="step-label">Step 3</text>
+  <text x="565" y="680" class="step-text">Verify payment → Release permit</text>
+  <text x="900" y="680" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">5 min</text>
+  
+  <!-- Total -->
+  <rect x="520" y="715" width="400" height="50" rx="8" class="total-gradient card-bg"/>
+  <text x="720" y="745" class="total" text-anchor="middle">Total: ₱165.00 • 11 minutes</text>
+
+  <!-- Section 3: Business-related Certifications -->
+  <rect x="960" y="180" width="440" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  
+  <!-- Icon -->
+  <circle cx="1180" cy="250" r="32" class="icon-gradient"/>
+  <rect x="1165" y="235" width="30" height="30" rx="4" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <path d="M 1170 240 L 1190 240 L 1190 260 L 1170 260 Z" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+  <line x1="1175" y1="245" x2="1185" y2="245" stroke="#FFFFFF" stroke-width="1.5"/>
+  <line x1="1175" y1="250" x2="1185" y2="250" stroke="#FFFFFF" stroke-width="1.5"/>
+  <line x1="1175" y1="255" x2="1185" y2="255" stroke="#FFFFFF" stroke-width="1.5"/>
+  
+  <text x="1180" y="310" class="section-title" text-anchor="middle">BUSINESS-RELATED</text>
+  <text x="1180" y="330" class="section-title" text-anchor="middle">CERTIFICATIONS</text>
+  <text x="1180" y="355" class="description" text-anchor="middle">Business certification services</text>
+  
+  <!-- Requirements -->
+  <rect x="980" y="375" width="400" height="80" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="990" y="400" class="requirement-label">Requirements</text>
+  <circle cx="995" cy="420" r="2.5" fill="#0B3D91"/>
+  <text x="1005" y="425" class="requirement">Letter request from client</text>
+  
+  <!-- Steps -->
+  <rect x="980" y="475" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="1005" cy="505" r="12" class="icon-gradient"/>
+  <text x="1005" y="510" class="step-number" text-anchor="middle">1</text>
+  <text x="1025" y="500" class="step-label">Step 1</text>
+  <text x="1025" y="520" class="step-text">Present request letter → Verify documents</text>
+  <text x="1360" y="520" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">5 min</text>
+  
+  <rect x="980" y="545" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="1005" cy="575" r="12" class="icon-gradient"/>
+  <text x="1005" y="580" class="step-number" text-anchor="middle">2</text>
+  <text x="1025" y="570" class="step-label">Step 2</text>
+  <text x="1025" y="590" class="step-text">Pay certification fee → Issue OR</text>
+  <text x="1360" y="590" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">₱50 • 5 min</text>
+  
+  <rect x="980" y="615" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="1005" cy="645" r="12" class="icon-gradient"/>
+  <text x="1005" y="650" class="step-number" text-anchor="middle">3</text>
+  <text x="1025" y="640" class="step-label">Step 3</text>
+  <text x="1025" y="660" class="step-text">Verify payment → Approve &amp; release</text>
+  <text x="1360" y="660" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">2 min</text>
+  
+  <!-- Total -->
+  <rect x="980" y="695" width="400" height="50" rx="8" class="total-gradient card-bg"/>
+  <text x="1180" y="725" class="total" text-anchor="middle">Total: ₱50.00 • 12 minutes</text>
+
+  <!-- Section 4: Documentation of Large Cattle -->
+  <rect x="1420" y="180" width="440" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  
+  <!-- Icon -->
+  <circle cx="1640" cy="250" r="32" class="icon-gradient"/>
+  <ellipse cx="1640" cy="245" rx="20" ry="15" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <circle cx="1635" cy="240" r="2" fill="#FFFFFF"/>
+  <circle cx="1645" cy="240" r="2" fill="#FFFFFF"/>
+  <path d="M 1630 250 Q 1640 255 1650 250" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M 1625 260 L 1655 260" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  
+  <text x="1640" y="310" class="section-title" text-anchor="middle">DOCUMENTATION OF</text>
+  <text x="1640" y="330" class="section-title" text-anchor="middle">LARGE CATTLE &amp; ANIMALS</text>
+  <text x="1640" y="355" class="description" text-anchor="middle">Cattle registration service</text>
+  
+  <!-- Requirements -->
+  <rect x="1440" y="375" width="400" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="1450" y="400" class="requirement-label">Requirements</text>
+  <circle cx="1455" cy="420" r="2.5" fill="#0B3D91"/>
+  <text x="1465" y="425" class="requirement">Letter request from Barangay</text>
+  <circle cx="1455" cy="440" r="2.5" fill="#0B3D91"/>
+  <text x="1465" y="445" class="requirement">Accountable Form No. 51</text>
+  
+  <!-- Steps -->
+  <rect x="1440" y="495" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="1465" cy="525" r="12" class="icon-gradient"/>
+  <text x="1465" y="530" class="step-number" text-anchor="middle">1</text>
+  <text x="1485" y="520" class="step-label">Step 1</text>
+  <text x="1485" y="540" class="step-text">Present request letter → Verify</text>
+  <text x="1820" y="540" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">3 min</text>
+  
+  <rect x="1440" y="565" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="1465" cy="595" r="12" class="icon-gradient"/>
+  <text x="1465" y="600" class="step-number" text-anchor="middle">2</text>
+  <text x="1485" y="590" class="step-label">Step 2</text>
+  <text x="1485" y="610" class="step-text">Mark &amp; document animals</text>
+  <text x="1820" y="610" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">5 min/animal</text>
+  
+  <rect x="1440" y="635" width="400" height="60" rx="8" class="step-card"/>
+  <circle cx="1465" cy="665" r="12" class="icon-gradient"/>
+  <text x="1465" y="670" class="step-number" text-anchor="middle">3</text>
+  <text x="1485" y="660" class="step-label">Step 3</text>
+  <text x="1485" y="680" class="step-text">Pay documentation fees → Issue OR</text>
+  <text x="1820" y="680" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">₱105 • 3 min</text>
+  
+  <rect x="1440" y="705" width="400" height="50" rx="8" class="step-card"/>
+  <circle cx="1465" cy="730" r="12" class="icon-gradient"/>
+  <text x="1465" y="735" class="step-number" text-anchor="middle">4</text>
+  <text x="1485" y="725" class="step-label">Step 4-5</text>
+  <text x="1485" y="745" class="step-text">Process signing → Release certificate</text>
+  <text x="1820" y="745" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">18 min</text>
+  
+  <!-- Total -->
+  <rect x="1440" y="775" width="400" height="50" rx="8" class="total-gradient card-bg"/>
+  <text x="1640" y="805" class="total" text-anchor="middle">Total: ₱105.00 • 29 minutes</text>
+
+  <!-- Footer -->
+  <rect x="40" y="940" width="1840" height="100" rx="10" class="header-gradient card-bg" filter="url(#shadow)"/>
+  <text x="960" y="975" class="footer-title" text-anchor="middle">Office Hours</text>
+  <text x="960" y="995" class="footer-text" text-anchor="middle">Monday - Friday, 8:00 AM - 5:00 PM</text>
+  <text x="960" y="1015" class="footer-text" text-anchor="middle">Business Permits &amp; Licensing Office | Municipal Government of Nagcarlan</text>
+  <text x="960" y="1035" class="footer-text" text-anchor="middle" font-size="12px" fill="#9CA3AF">For inquiries and assistance, please visit the office or contact us during office hours</text>
+</svg>

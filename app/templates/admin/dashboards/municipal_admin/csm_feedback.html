@@ -1,0 +1,198 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+{% block title %}CSM Feedback Monitoring{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid px-3 px-md-4 py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);">
+                <div class="card-body p-4">
+                    <h2 class="mb-2 text-white">
+                        <i class="fas fa-star me-2"></i>CSM Feedback Monitoring
+                    </h2>
+                    <p class="mb-0 text-white-50">View and monitor Citizen Service Management ratings and feedback</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Feedback</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_feedback }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Avg Service Rating</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ avg_service_rating }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Avg Staff Rating</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ avg_staff_rating }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Overall Rating</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ avg_overall }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-white">Filter Feedback</h6>
+        </div>
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="service_type" class="form-label">Service Type</label>
+                    <select class="form-select" id="service_type" name="service_type">
+                        <option value="all" {% if current_service_type == 'all' %}selected{% endif %}>All Services</option>
+                        <option value="facility_request" {% if current_service_type == 'facility_request' %}selected{% endif %}>Facility Request</option>
+                        <option value="vehicle_request" {% if current_service_type == 'vehicle_request' %}selected{% endif %}>Vehicle Request</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="date" class="form-label">Date</label>
+                    <input type="date" class="form-control" id="date" name="date" value="{{ current_date or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Feedback List -->
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-white">
+                <i class="fas fa-list me-2"></i>CSM Ratings Table
+            </h6>
+        </div>
+        <div class="card-body">
+            {% if all_feedback %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Service Type</th>
+                            <th>Request ID</th>
+                            <th>Citizen</th>
+                            <th>Service Rating</th>
+                            <th>Staff Rating</th>
+                            <th>Timeliness Rating</th>
+                            <th>Overall Rating</th>
+                            <th>Comments</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for feedback in all_feedback %}
+                        <tr>
+                            <td>
+                                <span class="text-info fw-bold">
+                                    {{ feedback.request_type.replace('_request', '').title() }}
+                                </span>
+                            </td>
+                            <td>#{{ feedback.request_id }}</td>
+                            <td>
+                                {% if feedback.citizen %}
+                                    {{ feedback.citizen.get_full_name() }}
+                                {% else %}
+                                    <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="text-warning me-1">
+                                        {% for i in range(feedback.service_rating or 0) %}
+                                            <i class="fas fa-star small"></i>
+                                        {% endfor %}
+                                    </span>
+                                    <span class="text-muted small">({{ feedback.service_rating }}/5)</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="text-warning me-1">
+                                        {% for i in range(feedback.staff_rating or 0) %}
+                                            <i class="fas fa-star small"></i>
+                                        {% endfor %}
+                                    </span>
+                                    <span class="text-muted small">({{ feedback.staff_rating }}/5)</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="text-warning me-1">
+                                        {% for i in range(feedback.timeliness_rating or 0) %}
+                                            <i class="fas fa-star small"></i>
+                                        {% endfor %}
+                                    </span>
+                                    <span class="text-muted small">({{ feedback.timeliness_rating }}/5)</span>
+                                </div>
+                            </td>
+                            <td>
+                                <strong class="text-primary">{{ "%.1f"|format(feedback.overall_rating) }}/5.0</strong>
+                            </td>
+                            <td class="small text-muted">
+                                {% if feedback.comments %}
+                                    <span title="{{ feedback.comments }}">
+                                        {{ feedback.comments[:50] }}{{ '...' if feedback.comments|length > 50 else '' }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">No comments</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted small">{{ feedback.created_at.strftime('%m/%d/%Y %I:%M %p') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Export Button -->
+            <div class="mt-3">
+                <a href="#" class="btn btn-primary" onclick="exportFeedbackReport()">
+                    <i class="fas fa-download me-1"></i>Export Feedback Report
+                </a>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No feedback found</h5>
+                <p class="text-muted">No feedback matches your current filter criteria.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function exportFeedbackReport() {
+    // TODO: Implement export functionality
+    alert('Export functionality will be implemented soon.');
+}
+</script>
+{% endblock %}
+

@@ -1,0 +1,135 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{% if service %}Edit service{% else %}Add service{% endif %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .msvc-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .msvc-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .msvc-card-h { border-bottom:1px solid #e5e7eb; padding:1rem 1.25rem; }
+  .msvc-section-label { font-size:.65rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#94a3b8; margin-bottom:.35rem; }
+</style>
+{% endblock %}
+
+{% block system_admin_content %}
+<div class="msvc-page">
+  <div class="msvc-card mb-4">
+    <div class="msvc-card-h d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <p class="msvc-section-label mb-1">④ {% if service %}Edit{% else %}Add{% endif %} service</p>
+        <h1 class="h4 mb-0">{% if service %}Edit municipal service{% else %}Add municipal service{% endif %}</h1>
+        {% if service %}
+        <p class="text-muted small mb-0 font-monospace mt-1">{{ service_display_id(service) }}</p>
+        {% endif %}
+      </div>
+      <a href="{{ url_for('admin.municipal_services') }}" class="btn btn-sm btn-outline-secondary">Back to list</a>
+    </div>
+    <div class="p-4">
+      <form method="post">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="service_name">Service name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="service_name" name="service_name" required
+                   value="{{ service.service_name if service else '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="category">Category <span class="text-danger">*</span></label>
+            <select class="form-select" id="category" name="category" required>
+              <option value="">Select category</option>
+              <option value="clearance" {% if service and service.category == 'clearance' %}selected{% endif %}>Clearance</option>
+              <option value="marriage" {% if service and service.category == 'marriage' %}selected{% endif %}>Marriage</option>
+              <option value="facility" {% if service and service.category == 'facility' %}selected{% endif %}>Facility</option>
+              <option value="vehicle" {% if service and service.category == 'vehicle' %}selected{% endif %}>Vehicle</option>
+              <option value="taxes" {% if service and service.category == 'taxes' %}selected{% endif %}>Taxes</option>
+              <option value="permits" {% if service and service.category == 'permits' %}selected{% endif %}>Permits &amp; licensing</option>
+              <option value="utilities" {% if service and service.category == 'utilities' %}selected{% endif %}>Utilities</option>
+              <option value="health" {% if service and service.category == 'health' %}selected{% endif %}>Health services</option>
+              <option value="education" {% if service and service.category == 'education' %}selected{% endif %}>Education</option>
+              <option value="transportation" {% if service and service.category == 'transportation' %}selected{% endif %}>Transportation</option>
+              <option value="environment" {% if service and service.category == 'environment' %}selected{% endif %}>Environment</option>
+              <option value="safety" {% if service and service.category == 'safety' %}selected{% endif %}>Public safety</option>
+              <option value="other" {% if service and service.category == 'other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="description">Description <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="description" name="description" rows="4" required>{{ service.description if service else '' }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="processing_time">Processing time</label>
+            <input type="text" class="form-control" id="processing_time" name="processing_time"
+                   placeholder="e.g. 25 mins, 2 hrs, 3–5 days"
+                   value="{{ service.processing_time if service else '' }}">
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <input type="hidden" name="is_active" value="0">
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="is_active" value="1" id="is_active"
+                     {% if service is none or service.is_active %}checked{% endif %}>
+              <label class="form-check-label" for="is_active">Service is active (visible to citizens)</label>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+        <p class="msvc-section-label">Requirements (checklist)</p>
+        <p class="small text-muted mb-2">Tick common items and add any others (one per line) below.</p>
+        <div class="row g-2 mb-3">
+          {% for p in requirement_presets %}
+          <div class="col-auto">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="req_preset" value="{{ p }}" id="req_{{ loop.index }}"
+                     {% if p in req_preset_checked %}checked{% endif %}>
+              <label class="form-check-label small" for="req_{{ loop.index }}">{{ p }}</label>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <label class="form-label small" for="requirements_extra">Additional requirements (one per line)</label>
+        <textarea class="form-control form-control-sm" id="requirements_extra" name="requirements_extra" rows="3" placeholder="e.g. Valid ID&#10;Proof of residence">{{ requirements_extra_initial }}</textarea>
+
+        <div class="collapse mt-4" id="msvcMoreFields">
+          <hr>
+          <p class="msvc-section-label">Office &amp; contact (optional)</p>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="office_responsible">Office responsible</label>
+              <input type="text" class="form-control" id="office_responsible" name="office_responsible"
+                     placeholder="e.g. Mayor's Office, Treasury"
+                     value="{{ service.office_responsible if service else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="office_hours">Office hours</label>
+              <input type="text" class="form-control" id="office_hours" name="office_hours"
+                     value="{{ service.office_hours if service else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="contact_number">Contact number</label>
+              <input type="tel" class="form-control" id="contact_number" name="contact_number"
+                     value="{{ service.contact_number if service else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="email">Email</label>
+              <input type="email" class="form-control" id="email" name="email"
+                     value="{{ service.email if service else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="fees">Fees &amp; charges</label>
+              <textarea class="form-control" id="fees" name="fees" rows="2">{{ service.fees if service else '' }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-link btn-sm px-0 mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#msvcMoreFields" aria-expanded="false">
+          Show optional office, contact &amp; fees
+        </button>
+
+        <div class="d-flex gap-2 justify-content-end mt-4">
+          <a href="{{ url_for('admin.municipal_services') }}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">{% if service %}Save changes{% else %}Create service{% endif %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

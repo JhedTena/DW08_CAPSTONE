@@ -1,0 +1,323 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Database Administration - System Administrator{% endblock %}
+
+{% block system_admin_content %}
+<div class="container-fluid">
+    <!-- Database Admin Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-0">
+                                <i class="fas fa-database me-2"></i>Database Administration
+                            </h2>
+                            <p class="mb-0">Manage database operations and monitor performance</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <span class="badge bg-success fs-6">
+                                <i class="fas fa-check-circle me-1"></i>Database Connected
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Database Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Users
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ db_stats.total_users }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Total Citizens
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ db_stats.total_citizens }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Vehicle Requests
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ db_stats.total_vehicle_requests }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-truck fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Complaints
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ db_stats.total_complaints }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Database Operations -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-tools me-2"></i>Database Operations
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <button class="btn btn-success w-100" onclick="backupDatabase()">
+                                <i class="fas fa-download me-2"></i>Backup Database
+                            </button>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <button class="btn btn-info w-100" onclick="optimizeDatabase()">
+                                <i class="fas fa-cogs me-2"></i>Optimize Database
+                            </button>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <button class="btn btn-warning w-100" onclick="checkIntegrity()">
+                                <i class="fas fa-check-circle me-2"></i>Check Integrity
+                            </button>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <button class="btn btn-danger w-100" onclick="cleanupDatabase()">
+                                <i class="fas fa-broom me-2"></i>Cleanup Database
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <!-- Recent Vehicle Requests -->
+        <div class="col-xl-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-truck me-2"></i>Recent Vehicle Requests
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_vehicle_requests %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Citizen</th>
+                                        <th>Purpose</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for request in recent_vehicle_requests %}
+                                    <tr>
+                                        <td>{{ request.id }}</td>
+                                        <td>{{ request.citizen.get_full_name() }}</td>
+                                        <td>{{ request.purpose[:30] }}...</td>
+                                        <td>{{ request.submitted_date.strftime('%Y-%m-%d') }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if request.status == 'approved' else 'warning' if request.status == 'pending' else 'danger' }}">
+                                                {{ request.status.title() }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-truck fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No vehicle requests found</h6>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Citizens -->
+        <div class="col-xl-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="fas fa-users me-2"></i>Recent Citizens
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_citizens %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for citizen in recent_citizens %}
+                                    <tr>
+                                        <td>{{ citizen.id }}</td>
+                                        <td>{{ citizen.get_full_name() }}</td>
+                                        <td>{{ citizen.email }}</td>
+                                        <td>{{ citizen.created_at.strftime('%Y-%m-%d') }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if citizen.is_active else 'warning' }}">
+                                                {{ 'Active' if citizen.is_active else 'Pending' }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No citizens found</h6>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Database Maintenance -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="fas fa-wrench me-2"></i>Database Maintenance
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-primary">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-download fa-2x text-primary mb-2"></i>
+                                    <h6 class="text-primary">Backup</h6>
+                                    <p class="text-muted">Create database backup</p>
+                                    <button class="btn btn-primary btn-sm" onclick="backupDatabase()">
+                                        Create Backup
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-cogs fa-2x text-success mb-2"></i>
+                                    <h6 class="text-success">Optimize</h6>
+                                    <p class="text-muted">Optimize database performance</p>
+                                    <button class="btn btn-success btn-sm" onclick="optimizeDatabase()">
+                                        Optimize Now
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-warning">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-check-circle fa-2x text-warning mb-2"></i>
+                                    <h6 class="text-warning">Integrity</h6>
+                                    <p class="text-muted">Check database integrity</p>
+                                    <button class="btn btn-warning btn-sm" onclick="checkIntegrity()">
+                                        Check Now
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function backupDatabase() {
+    if (confirm('Are you sure you want to create a database backup?')) {
+        // Add backup functionality here
+        alert('Database backup initiated. This may take a few minutes.');
+    }
+}
+
+function optimizeDatabase() {
+    if (confirm('Are you sure you want to optimize the database?')) {
+        // Add optimization functionality here
+        alert('Database optimization initiated. This may take a few minutes.');
+    }
+}
+
+function checkIntegrity() {
+    if (confirm('Are you sure you want to check database integrity?')) {
+        // Add integrity check functionality here
+        alert('Database integrity check initiated.');
+    }
+}
+
+function cleanupDatabase() {
+    if (confirm('Are you sure you want to cleanup the database? This will remove old logs and temporary data.')) {
+        // Add cleanup functionality here
+        alert('Database cleanup initiated.');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,110 @@
+<!-- Final Municipal Administrator Sidebar -->
+<nav class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/Nagcarlan-512px.png') }}" alt="iNagcarlan Logo" class="logo-img">
+            <div class="logo-text">
+                <h5 class="municipality-name">E-mayor and Citizen Services</h5>
+                <p class="system-admin-text">Municipal Administrator</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-menu">
+        <!-- Dashboard -->
+        <div class="menu-section">
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="{{ url_for('municipal_admin.dashboard') }}" class="menu-link {% if request.endpoint == 'municipal_admin.dashboard' %}active{% endif %}">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Approvals -->
+        <div class="menu-section">
+            <h6 class="menu-section-title">Approvals</h6>
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="{{ url_for('municipal_admin.mayors_clearance_list') }}" class="menu-link {% if request.endpoint == 'municipal_admin.mayors_clearance_list' or request.endpoint == 'municipal_admin.view_mayors_clearance' %}active{% endif %}">
+                        <i class="bi bi-file-earmark-check"></i>
+                        <span>Mayor's Clearance</span>
+                        {% if pending_clearances and pending_clearances > 0 %}
+                            <span class="badge bg-warning ms-auto">{{ pending_clearances }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('municipal_admin.marriage_applications_list') }}" class="menu-link {% if request.endpoint == 'municipal_admin.marriage_applications_list' or request.endpoint == 'municipal_admin.view_marriage_application' %}active{% endif %}">
+                        <i class="bi bi-heart-fill"></i>
+                        <span>Marriage Applications</span>
+                        {% if pending_marriages and pending_marriages > 0 %}
+                            <span class="badge bg-warning ms-auto">{{ pending_marriages }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('municipal_admin.facility_requests') }}" class="menu-link {% if request.endpoint == 'municipal_admin.facility_requests' %}active{% endif %}">
+                        <i class="bi bi-building"></i>
+                        <span>Facility Requests</span>
+                        {% if pending_facility_requests and pending_facility_requests > 0 %}
+                            <span class="badge bg-warning ms-auto">{{ pending_facility_requests }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('municipal_admin.vehicle_requests') }}" class="menu-link {% if request.endpoint == 'municipal_admin.vehicle_requests' %}active{% endif %}">
+                        <i class="bi bi-truck"></i>
+                        <span>Vehicle Requests</span>
+                        {% if pending_vehicle_requests and pending_vehicle_requests > 0 %}
+                            <span class="badge bg-warning ms-auto">{{ pending_vehicle_requests }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Reports (Reports, Notifications) -->
+        <div class="menu-section">
+            <h6 class="menu-section-title">Reports</h6>
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="{{ url_for('municipal_admin.reports') }}" class="menu-link {% if request.endpoint == 'municipal_admin.reports' %}active{% endif %}">
+                        <i class="bi bi-bar-chart-fill"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('municipal_admin.notifications') }}" class="menu-link {% if request.endpoint == 'municipal_admin.notifications' %}active{% endif %}">
+                        <i class="bi bi-bell"></i>
+                        <span>Notifications</span>
+                        {% if unread_notifications_count and unread_notifications_count > 0 %}
+                            <span class="badge bg-danger ms-auto">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Account -->
+        <div class="menu-section">
+            <h6 class="menu-section-title">Account</h6>
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="{{ url_for('users.profile') }}" class="menu-link {% if request.endpoint == 'users.profile' %}active{% endif %}">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('auth.logout') }}" class="menu-link">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,363 @@
+{% extends "admin/layout.html" %}
+{% block title %}MHO Dashboard{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/mho_staff/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+{% set pending_count = workflow_counts.pending if workflow_counts and workflow_counts.pending is defined else (pending_scheduling or 6) %}
+{% set dispatched_count = workflow_counts.scheduled if workflow_counts and workflow_counts.scheduled is defined else 3 %}
+{% set completed_count = completed_today or (workflow_counts.completed_today if workflow_counts and workflow_counts.completed_today is defined else 19) %}
+{% set available_ambulance_count = available_ambulances or 4 %}
+{% set total_requests = pending_count + dispatched_count + completed_count %}
+{% set in_use_ambulance_count = dispatched_count %}
+{% set maintenance_ambulance_count = 1 %}
+{% set available_personnel_count = available_staff or ((available_drivers or 3) + (available_nurses or 3)) %}
+{% set assigned_personnel_count = 4 %}
+
+<style>
+    /* Full-width, left-aligned dashboard (not centered in main area) */
+    .mho-dashboard {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: clamp(1rem, 2vw, 1.75rem) clamp(0.75rem, 2vw, 1.5rem) 2rem;
+        color: #1f2937;
+        text-align: left;
+        box-sizing: border-box;
+    }
+    .mho-dashboard .row { text-align: left; }
+    .mho-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
+    .mho-section-title { font-size: 1rem; font-weight: 700; margin: 0 0 1rem 0; color: #111827; text-align: left; }
+    .header-wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem 1.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+        width: 100%;
+    }
+    .header-wrap > div:first-child { flex: 1 1 220px; min-width: 0; }
+    .header-title { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.8rem); font-weight: 800; color: #0f172a; text-align: left; }
+    .header-subtitle { margin: .35rem 0 0; color: #6b7280; font-size: .95rem; text-align: left; max-width: 52rem; }
+    .header-controls {
+        display: flex;
+        gap: .65rem;
+        align-items: center;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+    .badge-date { display: inline-flex; align-items: center; padding: .45rem .7rem; border-radius: 8px; background: #f3f4f6; color: #374151; font-size: .85rem; font-weight: 600; }
+    .btn-refresh { border: 1px solid #d1d5db; background: #fff; color: #1f2937; border-radius: 8px; padding: .45rem .85rem; font-size: .85rem; font-weight: 600; }
+    .btn-refresh:hover { background: #f9fafb; }
+
+    /* KPI: responsive columns — fills row, wraps naturally */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+        gap: .9rem;
+        margin-bottom: 1.25rem;
+        width: 100%;
+    }
+    .kpi-card { padding: 1rem; text-align: left; }
+    .kpi-label { color: #6b7280; font-size: .8rem; margin-bottom: .35rem; font-weight: 600; }
+    .kpi-value { font-size: 1.45rem; font-weight: 800; color: #111827; line-height: 1.1; }
+    .kpi-sub { margin-top: .25rem; color: #6b7280; font-size: .76rem; }
+
+    .quick-actions { padding: 1rem; margin-bottom: 1.25rem; text-align: left; }
+    .quick-actions .btn { font-weight: 600; font-size: .9rem; border-radius: 9px; }
+
+    .status-alerts-row { margin-bottom: 1.25rem; }
+    .status-box, .alerts-box, .chart-box, .table-box, .panel-box { padding: 1rem; text-align: left; }
+    .status-item { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 0; border-bottom: 1px dashed #e5e7eb; font-size: .9rem; }
+    .status-item:last-child { border-bottom: 0; }
+    .status-number { font-weight: 700; flex-shrink: 0; }
+    .alert-list { margin: 0; padding-left: 1.1rem; color: #374151; font-size: .9rem; text-align: left; }
+    .alert-list li { margin-bottom: .55rem; }
+
+    .chart-wrap { height: clamp(200px, 28vw, 260px); min-height: 200px; position: relative; width: 100%; }
+
+    .dispatch-table-wrap { border: 1px solid #eef2f7; border-radius: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .dispatch-table { margin: 0; width: 100%; min-width: 640px; }
+    .dispatch-table thead th {
+        font-size: .76rem;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: .45px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e5e7eb;
+        padding: .75rem .85rem;
+        white-space: nowrap;
+    }
+    .dispatch-table tbody td {
+        padding: .8rem .85rem;
+        font-size: .875rem;
+        color: #334155;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    .dispatch-table tbody tr:hover { background: #f8fbff; }
+    .dispatch-id {
+        font-weight: 700;
+        color: #0f172a;
+        background: #eef2ff;
+        border-radius: 999px;
+        padding: .2rem .6rem;
+        display: inline-block;
+        font-size: .78rem;
+    }
+    .dest-cell {
+        max-width: min(420px, 40vw);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #475569;
+    }
+    .badge-status { border-radius: 999px; padding: .25rem .6rem; font-size: .74rem; font-weight: 700; }
+    .badge-dispatched { background: #dbeafe; color: #1d4ed8; }
+    .badge-ongoing { background: #fef3c7; color: #b45309; }
+    .badge-completed { background: #dcfce7; color: #166534; }
+
+    .panel-list { margin: .4rem 0 0; padding-left: 1rem; font-size: .9rem; text-align: left; }
+    .panel-list li { margin-bottom: .45rem; }
+
+    @media (max-width: 576px) {
+        .header-wrap { flex-direction: column; align-items: stretch; }
+        .header-controls { width: 100%; justify-content: flex-start; }
+        .dest-cell { max-width: 220px; }
+    }
+</style>
+
+<div class="mho-dashboard">
+    <div class="header-wrap">
+        <div>
+            <h1 class="header-title">MHO Dashboard</h1>
+            <p class="header-subtitle">Monitor ambulance operations, dispatch status, and medical personnel activity.</p>
+        </div>
+        <div class="header-controls">
+            <span class="badge-date"><i class="fas fa-calendar-day me-2"></i>Date Today</span>
+            <button class="btn-refresh" onclick="window.location.reload()"><i class="fas fa-rotate-right me-1"></i>Refresh Data</button>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="mho-card kpi-card">
+            <div class="kpi-label">Total Vehicle Requests</div>
+            <div class="kpi-value">{{ total_requests }}</div>
+            <div class="kpi-sub">Requests</div>
+        </div>
+        <div class="mho-card kpi-card">
+            <div class="kpi-label">Pending Requests</div>
+            <div class="kpi-value">{{ pending_count }}</div>
+            <div class="kpi-sub">Pending</div>
+        </div>
+        <div class="mho-card kpi-card">
+            <div class="kpi-label">Active Dispatch</div>
+            <div class="kpi-value">{{ dispatched_count }}</div>
+            <div class="kpi-sub">Ongoing</div>
+        </div>
+        <div class="mho-card kpi-card">
+            <div class="kpi-label">Completed Dispatch</div>
+            <div class="kpi-value">{{ completed_count }}</div>
+            <div class="kpi-sub">Completed</div>
+        </div>
+        <div class="mho-card kpi-card">
+            <div class="kpi-label">Available Ambulances</div>
+            <div class="kpi-value">{{ available_ambulance_count }}</div>
+            <div class="kpi-sub">Available</div>
+        </div>
+    </div>
+
+    <div class="mho-card quick-actions">
+        <h3 class="mho-section-title mb-3">Quick Actions</h3>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('mho_staff.mho_scheduling') }}" class="btn btn-outline-primary">View Vehicle Requests</a>
+            <a href="{{ url_for('mho_staff.dispatch_monitoring') }}" class="btn btn-primary">Dispatch Ambulance</a>
+            <a href="{{ url_for('mho_staff.assign_personnel') }}" class="btn btn-outline-success">Assign Personnel</a>
+        </div>
+    </div>
+
+    <div class="row g-3 status-alerts-row">
+        <div class="col-lg-6">
+            <div class="mho-card status-box h-100">
+                <h3 class="mho-section-title">Dispatch Status Summary</h3>
+                <div class="status-item"><span>Pending</span><span class="status-number">{{ pending_count }}</span></div>
+                <div class="status-item"><span>Dispatched</span><span class="status-number">{{ dispatched_count }}</span></div>
+                <div class="status-item"><span>Completed</span><span class="status-number">{{ completed_count }}</span></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="mho-card alerts-box h-100">
+                <h3 class="mho-section-title">Alerts / Notifications</h3>
+                <ul class="alert-list">
+                    <li>2 Emergency Requests</li>
+                    <li>{{ maintenance_ambulance_count }} Ambulance Unavailable</li>
+                    <li>3 Personnel Not Assigned</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+            <div class="mho-card chart-box">
+                <h3 class="mho-section-title">Ambulance Utilization</h3>
+                <div class="chart-wrap">
+                    <canvas
+                        id="utilizationDonut"
+                        data-in-use="{{ in_use_ambulance_count }}"
+                        data-available="{{ available_ambulance_count }}"
+                        data-maintenance="{{ maintenance_ambulance_count }}">
+                    </canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="mho-card chart-box">
+                <h3 class="mho-section-title">Dispatch Activity</h3>
+                <div class="chart-wrap"><canvas id="dispatchLine"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mho-card table-box mb-3">
+        <h3 class="mho-section-title">Active Dispatch Table</h3>
+        <div class="dispatch-table-wrap table-responsive">
+            <table class="table dispatch-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Dispatch ID</th>
+                        <th>Patient</th>
+                        <th>Location</th>
+                        <th>Destination</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if scheduled_requests or in_transit_requests %}
+                        {% for req in (scheduled_requests or [])[:2] %}
+                        <tr>
+                            <td><span class="dispatch-id">D-{{ '%03d'|format(req.id) }}</span></td>
+                            <td>{{ req.patient_name or req.requester_name or 'N/A' }}</td>
+                            <td>{{ req.pickup_location or req.address or 'N/A' }}</td>
+                            <td class="dest-cell" title="{{ req.destination or 'N/A' }}">{{ req.destination or 'N/A' }}</td>
+                            <td><span class="badge-status badge-dispatched">Dispatched</span></td>
+                        </tr>
+                        {% endfor %}
+                        {% for req in (in_transit_requests or [])[:2] %}
+                        <tr>
+                            <td><span class="dispatch-id">D-{{ '%03d'|format(req.id) }}</span></td>
+                            <td>{{ req.patient_name or req.requester_name or 'N/A' }}</td>
+                            <td>{{ req.pickup_location or req.address or 'N/A' }}</td>
+                            <td class="dest-cell" title="{{ req.destination or 'N/A' }}">{{ req.destination or 'N/A' }}</td>
+                            <td><span class="badge-status badge-ongoing">Ongoing</span></td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td><span class="dispatch-id">D-028</span></td>
+                            <td>test</td>
+                            <td>N/A</td>
+                            <td class="dest-cell" title="Pagsanjan Medical Clinic and General Hospital, J. P. Rizal Street, Sampaloc, Pagsanjan, Laguna, Calabarzon, 4008, Philippines">Pagsanjan Medical Clinic and General Hospital, J. P. Rizal Street, Sampaloc, Pagsanjan, Laguna, Calabarzon, 4008, Philippines</td>
+                            <td><span class="badge-status badge-dispatched">Dispatched</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="dispatch-id">D-001</span></td>
+                            <td>Juan Dela Cruz</td>
+                            <td>Brgy. A</td>
+                            <td class="dest-cell" title="Hospital">Hospital</td>
+                            <td><span class="badge-status badge-dispatched">Dispatched</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="dispatch-id">D-002</span></td>
+                            <td>Maria Santos</td>
+                            <td>Brgy. B</td>
+                            <td class="dest-cell" title="Clinic">Clinic</td>
+                            <td><span class="badge-status badge-ongoing">Ongoing</span></td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="mho-card panel-box h-100">
+                <h3 class="mho-section-title">Personnel Availability Panel</h3>
+                <div class="status-item"><span>Available Personnel</span><span class="status-number">{{ available_personnel_count }}</span></div>
+                <div class="status-item"><span>Assigned Personnel</span><span class="status-number">{{ assigned_personnel_count }}</span></div>
+                <ul class="panel-list">
+                    <li>Nurse - Available</li>
+                    <li>Driver - Assigned</li>
+                    <li>Doctor - Available</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="mho-card panel-box h-100">
+                <h3 class="mho-section-title">Today's Schedule</h3>
+                <ul class="panel-list">
+                    <li>10:00 AM - Ambulance Dispatch (Brgy. A)</li>
+                    <li>1:00 PM - Patient Transfer</li>
+                    <li>3:00 PM - Emergency Standby</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const donutCtx = document.getElementById('utilizationDonut');
+        if (donutCtx) {
+            const inUse = Number(donutCtx.dataset.inUse || 0);
+            const available = Number(donutCtx.dataset.available || 0);
+            const maintenance = Number(donutCtx.dataset.maintenance || 0);
+            new Chart(donutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['In Use', 'Available', 'Under Maintenance'],
+                    datasets: [{
+                        data: [inUse, available, maintenance],
+                        backgroundColor: ['#2563eb', '#10b981', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        const lineCtx = document.getElementById('dispatchLine');
+        if (lineCtx) {
+            new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                    datasets: [{
+                        label: 'Dispatches',
+                        data: [5, 7, 4, 6, 8],
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

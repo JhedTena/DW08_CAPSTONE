@@ -1,0 +1,940 @@
+{% extends layout_template|default('layout.html') %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
+<style>
+:root {
+    --primary: #4A90E2;
+    --primary-light: #E8F4FD;
+    --primary-hover: #357ABD;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --success: #10B981;
+    --error: #EF4444;
+}
+
+.marriage-application-container {
+    min-height: calc(100vh - 200px);
+    padding: 1rem 0;
+}
+
+/* Landscape Header */
+.header-icon-landscape {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: 1.5px solid var(--primary);
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.6rem;
+    flex-shrink: 0;
+}
+
+.header-icon-landscape i {
+    font-size: 1rem;
+    color: var(--primary);
+}
+
+.page-title-landscape {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 0.1rem;
+    display: inline-flex;
+    align-items: center;
+}
+
+.page-subtitle-landscape {
+    font-size: 0.75rem;
+    color: var(--gray-600);
+    margin-bottom: 0;
+}
+
+/* Landscape Form Card */
+.form-card-landscape {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 1rem;
+    max-width: 640px;
+}
+
+.form-header-inside {
+    padding: 0.5rem 1rem 0.35rem 1rem;
+    border-bottom: 2px solid var(--gray-200);
+    margin-bottom: 0.4rem;
+}
+
+.form-section-landscape {
+    padding: 0 1rem 0.6rem 1rem;
+}
+
+.form-content-wrapper {
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Form Category Sections */
+.form-category-section {
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.form-category-section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.form-category-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+}
+
+.form-category-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0;
+}
+
+.form-category-icon {
+    font-size: 0.95rem;
+    color: var(--gray-600);
+}
+
+/* Multi-step Form Styles */
+.form-step {
+    display: none;
+}
+
+.form-step.active {
+    display: block;
+}
+
+/* Progress Bar Infographic */
+.progress-infographic {
+    background: white;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--gray-200);
+}
+
+.progress-steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    margin: 0 1rem;
+}
+
+.progress-steps::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--gray-200);
+    z-index: 0;
+    transform: translateY(-50%);
+}
+
+.progress-steps .progress-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 2px;
+    background: var(--primary);
+    z-index: 1;
+    transform: translateY(-50%);
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.progress-step {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.progress-step-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    transition: all 0.3s ease;
+    margin-bottom: 0.3rem;
+}
+
+.progress-step.active .progress-step-circle {
+    background: var(--primary);
+    border-color: var(--primary);
+    transform: scale(1.05);
+}
+
+.progress-step.completed .progress-step-circle {
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.progress-step-circle i {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    transition: all 0.3s ease;
+}
+
+.progress-step.active .progress-step-circle i,
+.progress-step.completed .progress-step-circle i {
+    color: white;
+}
+
+.progress-step-label {
+    font-size: 0.55rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: all 0.3s ease;
+    line-height: 1.2;
+}
+
+.progress-step.active .progress-step-label {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.progress-step.completed .progress-step-label {
+    color: var(--success);
+}
+
+.step-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.btn-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    min-width: 120px;
+    justify-content: center;
+}
+
+.btn-step-back {
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    color: var(--gray-700);
+}
+
+.btn-step-back:hover {
+    border-color: var(--gray-400);
+    color: var(--gray-900);
+    text-decoration: none;
+}
+
+.btn-step-next {
+    background: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+    box-shadow: 0 1px 2px rgba(74, 144, 226, 0.15);
+}
+
+.btn-step-next:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: white;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+}
+
+.btn-step-next:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Landscape Form Labels */
+.form-label-landscape {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 0.25rem;
+}
+
+/* Landscape Form Inputs */
+.form-input-landscape,
+.form-select-landscape {
+    width: 100%;
+    padding: 0.45rem 0.65rem;
+    border: 2px solid var(--gray-200);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.form-input-landscape:focus,
+.form-select-landscape:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+.form-input-landscape.is-invalid,
+.form-select-landscape.is-invalid {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.hint-text-landscape {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--gray-600);
+    margin-top: 0.2rem;
+}
+
+.error-message-landscape {
+    color: var(--error);
+    font-size: 0.7rem;
+    margin-top: 0.2rem;
+}
+
+/* Minimalist File Upload */
+.file-upload-wrapper-landscape {
+    position: relative;
+}
+
+.form-file-landscape {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.file-upload-label-landscape {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.875rem;
+    background: white;
+    border: 1.5px dashed var(--gray-300);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    justify-content: center;
+}
+
+.file-upload-label-landscape:hover {
+    background: var(--gray-50);
+    border-color: var(--primary);
+}
+
+.file-upload-label-landscape i {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    transition: color 0.2s;
+}
+
+.file-upload-label-landscape:hover i {
+    color: var(--primary);
+}
+
+.file-upload-label-landscape span {
+    color: var(--gray-600);
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+
+/* Landscape Buttons */
+.form-actions-landscape {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.btn-cancel-landscape {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.5rem;
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 8px;
+    color: var(--gray-700);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    min-width: 120px;
+}
+
+.btn-cancel-landscape:hover {
+    border-color: var(--gray-400);
+    color: var(--gray-900);
+    text-decoration: none;
+}
+
+.btn-submit-landscape {
+    padding: 0.6rem 1.5rem;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 1px 2px rgba(74, 144, 226, 0.15);
+    min-width: 120px;
+}
+
+.btn-submit-landscape:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+}
+
+.btn-submit-landscape:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Availability Status */
+.availability-status-landscape {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.availability-status-landscape.available {
+    background: #D1FAE5;
+    color: #065F46;
+    border: 1px solid #10B981;
+}
+
+.availability-status-landscape.unavailable {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #EF4444;
+}
+
+.availability-status-landscape.checking {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #F59E0B;
+}
+
+.availability-status-landscape i {
+    font-size: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .progress-infographic {
+        padding: 0.625rem 0.875rem;
+    }
+    
+    .progress-steps {
+        margin: 0 0.75rem;
+    }
+    
+    .progress-step-circle {
+        width: 26px;
+        height: 26px;
+    }
+    
+    .progress-step-circle i {
+        font-size: 0.7rem;
+    }
+    
+    .progress-step-label {
+        font-size: 0.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .progress-infographic {
+        padding: 0.5rem 0.5rem;
+    }
+    
+    .progress-steps {
+        margin: 0 0.5rem;
+    }
+    
+    .progress-step-circle {
+        width: 24px;
+        height: 24px;
+    }
+    
+    .progress-step-circle i {
+        font-size: 0.65rem;
+    }
+    
+    .progress-step-label {
+        font-size: 0.45rem;
+    }
+    
+    .step-navigation {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .btn-step {
+        width: 100%;
+    }
+    
+    .form-actions-landscape {
+        flex-direction: column;
+    }
+    
+    .btn-cancel-landscape,
+    .btn-submit-landscape {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="marriage-application-container emayor-form-container">
+    <div class="container-fluid px-3">
+        <div class="form-card-landscape" style="margin: 0 auto;">
+            <form method="POST" action="{{ url_for('public.marriage_application') }}" enctype="multipart/form-data" id="marriageApplicationForm">
+                {{ form.hidden_tag() }}
+                {% if request.args.get('embed') %}<input type="hidden" name="embed" value="1">{% endif %}
+                
+                <div class="form-header-inside form-header-with-close">
+                    <button type="button" class="form-close-btn-inside" onclick="if(window.parent!==window){window.parent.postMessage('closeServiceModal','*');}else{window.location.href='{{ url_for('public.citizen_services') }}';}" aria-label="Close">&times;</button>
+                    <div>
+                        <h1 class="page-title-landscape">
+                            <div class="header-icon-landscape">
+                                <i class="bi bi-heart-fill"></i>
+                            </div>
+                            Application for Solemnization of Marriage
+                        </h1>
+                        <p class="page-subtitle-landscape">Complete the form below to submit your marriage application</p>
+                    </div>
+                </div>
+                
+                <!-- Progress Infographic -->
+                <div class="progress-infographic">
+                    <div class="progress-steps">
+                        <div class="progress-line" id="progressLine" style="width: 0%;"></div>
+                        <div class="progress-step active" id="progressStep1">
+                            <div class="progress-step-circle">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            <div class="progress-step-label">Personal Information</div>
+                        </div>
+                        <div class="progress-step" id="progressStep2">
+                            <div class="progress-step-circle">
+                                <i class="bi bi-calendar-event"></i>
+                            </div>
+                            <div class="progress-step-label">Schedule & Documents</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section-landscape">
+                    <!-- Step 1: Personal Information -->
+                    <div class="form-step active" id="step1">
+                        <div class="row g-2 justify-content-center">
+                            <div class="col-12 form-content-wrapper">
+                                <div class="form-category-section">
+                                    <div class="form-category-header">
+                                        <i class="bi bi-heart form-category-icon"></i>
+                                        <h6 class="form-category-title">Couple Information</h6>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <label class="form-label-landscape">Groom's Full Name <span class="text-danger">*</span></label>
+                                            {{ form.groom_name(class="form-input-landscape", placeholder="Enter groom's full name", id="groomName") }}
+                                            {% if form.groom_name.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.groom_name.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-landscape">Bride's Full Name <span class="text-danger">*</span></label>
+                                            {{ form.bride_name(class="form-input-landscape", placeholder="Enter bride's full name", id="brideName") }}
+                                            {% if form.bride_name.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.bride_name.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-landscape">Groom's Address <span class="text-danger">*</span></label>
+                                            {{ form.groom_address(class="form-input-landscape", placeholder="Enter groom's complete address", id="groomAddress") }}
+                                            {% if form.groom_address.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.groom_address.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-landscape">Bride's Address <span class="text-danger">*</span></label>
+                                            {{ form.bride_address(class="form-input-landscape", placeholder="Enter bride's complete address", id="brideAddress") }}
+                                            {% if form.bride_address.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.bride_address.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label-landscape">Contact Number <span class="text-danger">*</span></label>
+                                            {{ form.contact_number(class="form-input-landscape", placeholder="09123456789", id="contactNumber") }}
+                                            {% if form.contact_number.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.contact_number.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                            <small class="hint-text-landscape">11-digit mobile number starting with 09</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step-navigation">
+                                    <div></div>
+                                    <button type="button" class="btn-step btn-step-next" id="nextStep1">
+                                        Next
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Schedule & Documents -->
+                    <div class="form-step" id="step2">
+                        <div class="row g-2 justify-content-center">
+                            <div class="col-12 form-content-wrapper">
+                                <div class="form-category-section">
+                                    <div class="form-category-header">
+                                        <i class="bi bi-calendar-event form-category-icon"></i>
+                                        <h6 class="form-category-title">Schedule</h6>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label class="form-label-landscape">Preferred Wedding Date <span class="text-danger">*</span></label>
+                                            {{ form.preferred_wedding_date(class="form-input-landscape", id="preferredWeddingDate") }}
+                                            {% if form.preferred_wedding_date.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.preferred_wedding_date.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                            <small class="hint-text-landscape">Select your preferred wedding date</small>
+                                            
+                                            <div id="availabilitySection" style="display: none; margin-top: 0.5rem;">
+                                                <div id="availabilityStatus" class="availability-status-landscape"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-category-section">
+                                    <div class="form-category-header">
+                                        <i class="bi bi-paperclip form-category-icon"></i>
+                                        <h6 class="form-category-title">Required Documents</h6>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-md-4">
+                                            <label class="form-label-landscape">Marriage License <span class="text-danger">*</span></label>
+                                            <div class="file-upload-wrapper-landscape">
+                                                {{ form.marriage_license(class="form-file-landscape", id="marriageLicenseFile", accept=".pdf,.jpg,.jpeg,.png") }}
+                                                <label for="marriageLicenseFile" class="file-upload-label-landscape">
+                                                    <i class="bi bi-paperclip"></i>
+                                                    <span id="licenseLabel">Choose file</span>
+                                                </label>
+                                            </div>
+                                            {% if form.marriage_license.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.marriage_license.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                            <small class="hint-text-landscape">PDF or Image file</small>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label-landscape">List of Sponsors <span class="text-danger">*</span></label>
+                                            <div class="file-upload-wrapper-landscape">
+                                                {{ form.sponsors_list(class="form-file-landscape", id="sponsorsListFile", accept=".pdf,.jpg,.jpeg,.png") }}
+                                                <label for="sponsorsListFile" class="file-upload-label-landscape">
+                                                    <i class="bi bi-paperclip"></i>
+                                                    <span id="sponsorsLabel">Choose file</span>
+                                                </label>
+                                            </div>
+                                            {% if form.sponsors_list.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.sponsors_list.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                            <small class="hint-text-landscape">Complete list of sponsors</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-2">
+                                    <div class="col-12">
+                                        <div class="alert alert-info" style="padding: 0.5rem 0.75rem; font-size: 0.75rem; border-radius: 6px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;">
+                                            <i class="bi bi-info-circle me-2"></i>
+                                            After your wedding date is scheduled, you will be notified to pay the fee (₱1,600 – Filing + Solemnization) and upload your Official Receipt in the notification / application details page.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step-navigation">
+                                    <button type="button" class="btn-step btn-step-back" id="backStep2">
+                                        <i class="fas fa-arrow-left"></i>
+                                        Back
+                                    </button>
+                                    <div class="form-actions-landscape" style="border: none; padding: 0; margin: 0;">
+                                        {{ form.submit(class="btn-submit-landscape") }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const contactNumber = document.getElementById('contactNumber');
+    if (contactNumber) {
+        contactNumber.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').slice(0, 11);
+        });
+    }
+    
+    setupMultiStepForm();
+    setupAvailabilityChecking();
+    setupFileUploads();
+});
+
+function setupFileUploads() {
+    const licenseFile = document.getElementById('marriageLicenseFile');
+    const licenseLabel = document.getElementById('licenseLabel');
+    const sponsorsFile = document.getElementById('sponsorsListFile');
+    const sponsorsLabel = document.getElementById('sponsorsLabel');
+    if (licenseFile && licenseLabel) {
+        licenseFile.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                licenseLabel.textContent = this.files[0].name;
+            } else {
+                licenseLabel.textContent = 'Choose file';
+            }
+        });
+    }
+    
+    if (sponsorsFile && sponsorsLabel) {
+        sponsorsFile.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                sponsorsLabel.textContent = this.files[0].name;
+            } else {
+                sponsorsLabel.textContent = 'Choose file';
+            }
+        });
+    }
+    
+}
+
+function setupMultiStepForm() {
+    const nextStep1 = document.getElementById('nextStep1');
+    const backStep2 = document.getElementById('backStep2');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    
+    if (!nextStep1 || !backStep2 || !step1 || !step2) return;
+    
+    nextStep1.addEventListener('click', function() {
+        const groomName = document.getElementById('groomName');
+        const brideName = document.getElementById('brideName');
+        const groomAddress = document.getElementById('groomAddress');
+        const brideAddress = document.getElementById('brideAddress');
+        const contactNumber = document.getElementById('contactNumber');
+        
+        let isValid = true;
+        
+        [groomName, brideName, groomAddress, brideAddress, contactNumber].forEach(field => {
+            if (field) field.classList.remove('is-invalid');
+        });
+        
+        if (!groomName.value || groomName.value.trim() === '') {
+            if (groomName) groomName.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        if (!brideName.value || brideName.value.trim() === '') {
+            if (brideName) brideName.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        if (!groomAddress.value || groomAddress.value.trim() === '') {
+            if (groomAddress) groomAddress.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        if (!brideAddress.value || brideAddress.value.trim() === '') {
+            if (brideAddress) brideAddress.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        if (!contactNumber.value || contactNumber.value.length !== 11 || !contactNumber.value.startsWith('09')) {
+            if (contactNumber) contactNumber.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        if (isValid) {
+            step1.classList.remove('active');
+            step2.classList.add('active');
+            updateProgressIndicator(2);
+        } else {
+            alert('Please fill in all required fields correctly before proceeding.');
+        }
+    });
+    
+    backStep2.addEventListener('click', function() {
+        step2.classList.remove('active');
+        step1.classList.add('active');
+        updateProgressIndicator(1);
+    });
+}
+
+function updateProgressIndicator(activeStep) {
+    const progressStep1 = document.getElementById('progressStep1');
+    const progressStep2 = document.getElementById('progressStep2');
+    const progressLine = document.getElementById('progressLine');
+    
+    if (activeStep === 1) {
+        progressStep1.classList.add('active');
+        progressStep1.classList.remove('completed');
+        progressStep2.classList.remove('active');
+        progressStep2.classList.remove('completed');
+        if (progressLine) progressLine.style.width = '0%';
+    } else if (activeStep === 2) {
+        progressStep1.classList.add('active');
+        progressStep1.classList.remove('completed');
+        progressStep2.classList.add('active');
+        progressStep2.classList.remove('completed');
+        if (progressLine) progressLine.style.width = '100%';
+    }
+}
+
+function setupAvailabilityChecking() {
+    const preferredDate = document.getElementById('preferredWeddingDate');
+    const availabilitySection = document.getElementById('availabilitySection');
+    const availabilityStatus = document.getElementById('availabilityStatus');
+    
+    let checkTimeout;
+    
+    function checkMayorAvailability() {
+        if (!preferredDate.value) {
+            availabilitySection.style.display = 'none';
+            return;
+        }
+        
+        availabilitySection.style.display = 'block';
+        availabilityStatus.className = 'availability-status-landscape checking';
+        availabilityStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking mayor availability...';
+        
+        clearTimeout(checkTimeout);
+        checkTimeout = setTimeout(() => {
+            fetch('/api/check-mayor-availability', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    preferred_date: preferredDate.value
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.available) {
+                    availabilityStatus.className = 'availability-status-landscape available';
+                    let message = data.message;
+                    if (data.available_slots && data.available_slots.length > 0) {
+                        message += ' Suggested times: ' + data.available_slots.join(', ');
+                    }
+                    availabilityStatus.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+                } else {
+                    availabilityStatus.className = 'availability-status-landscape unavailable';
+                    availabilityStatus.innerHTML = '<i class="fas fa-times-circle"></i> ' + data.message;
+                }
+            })
+            .catch(error => {
+                availabilityStatus.className = 'availability-status-landscape unavailable';
+                availabilityStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error checking availability';
+            });
+        }, 500);
+    }
+    
+    if (preferredDate) {
+        preferredDate.addEventListener('change', checkMayorAvailability);
+    }
+}
+
+// When opened in modal after submit: parent shows same success panel as other E-mayor services
+(function() {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('embed') === '1' && params.get('submitted') === '1' && window.parent !== window) {
+        window.parent.postMessage({
+            type: 'eMayorSubmitted',
+            body: 'Your marriage application has been received. You will be notified once it is reviewed.'
+        }, '*');
+    }
+})();
+</script>
+{% endblock %}

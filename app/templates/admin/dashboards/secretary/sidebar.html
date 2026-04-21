@@ -1,0 +1,95 @@
+<!-- Secretary Sidebar -->
+<nav class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/Nagcarlan-512px.png') }}" alt="iNagcarlan Logo" class="logo-img">
+            <div class="logo-text">
+                <h5 class="municipality-name">E-mayor and Citizen Services</h5>
+                <p class="system-admin-text">Secretary / Clerk</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="sidebar-menu">
+        <!-- Dashboard Section -->
+        <div class="menu-section">
+            <h6 class="menu-section-title">Dashboard</h6>
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="{{ url_for('secretary.dashboard') }}" class="menu-link {% if request.endpoint == 'secretary.dashboard' %}active{% endif %}">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard Overview</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Verification Center (Secretary main job) -->
+        <div class="menu-section">
+            <h6 class="menu-section-title">Verification Center</h6>
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="{{ url_for('secretary.mayors_clearance_list') }}" class="menu-link {% if request.endpoint == 'secretary.mayors_clearance_list' or request.endpoint == 'secretary.view_mayors_clearance' or request.endpoint == 'secretary.approved_mayors_clearance' %}active{% endif %}">
+                        <i class="bi bi-file-earmark-check"></i>
+                        <span>Mayor's Clearance</span>
+                        {% if (pending_clearances|default(0)) > 0 %}
+                            <span class="badge bg-warning">{{ pending_clearances }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('secretary.manage_requests', status='pending', type='facility') }}" class="menu-link {% if request.endpoint == 'secretary.manage_requests' and request.args.get('type') == 'facility' %}active{% endif %}">
+                        <i class="bi bi-building"></i>
+                        <span>Facility Requests</span>
+                        {% if (pending_facility_requests|default(0)) > 0 %}
+                            <span class="badge bg-warning">{{ pending_facility_requests }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('secretary.manage_requests', status='submitted', type='vehicle') }}" class="menu-link {% if request.endpoint == 'secretary.manage_requests' and request.args.get('type') == 'vehicle' %}active{% endif %}">
+                        <i class="bi bi-truck"></i>
+                        <span>Vehicle Requests</span>
+                        {% if (pending_vehicle_requests|default(0)) > 0 %}
+                            <span class="badge bg-warning">{{ pending_vehicle_requests }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('secretary.marriage_applications_list') }}" class="menu-link {% if request.endpoint == 'secretary.marriage_applications_list' %}active{% endif %}">
+                        <i class="bi bi-heart-fill"></i>
+                        <span>Marriage Application Requests</span>
+                        {% if (pending_marriages|default(0)) > 0 %}
+                            <span class="badge bg-danger">{{ pending_marriages }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('secretary.reports') }}" class="menu-link {% if request.endpoint == 'secretary.reports' %}active{% endif %}">
+                        <i class="bi bi-bar-chart-fill"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Account Section -->
+        <div class="menu-section">
+            <h6 class="menu-section-title">Account</h6>
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="{{ url_for('secretary.profile') }}" class="menu-link {% if request.endpoint == 'secretary.profile' %}active{% endif %}">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('auth.logout') }}" class="menu-link menu-link-logout">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

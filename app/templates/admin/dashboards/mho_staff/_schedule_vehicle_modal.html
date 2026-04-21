@@ -1,0 +1,17 @@
+{# Shared Bootstrap modal for scheduling (loaded via ?ajax=true). Include once per page inside admin_content. #}
+<div class="modal fade" id="scheduleVehicleModal" tabindex="-1" aria-labelledby="scheduleVehicleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 14px; border: 1px solid #e5e7eb; overflow: hidden;">
+            <div class="modal-header border-0 text-white py-3" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);">
+                <h5 class="modal-title fw-bold text-white mb-0" id="scheduleVehicleModalLabel">Schedule request</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" id="scheduleVehicleModalBody">
+                <div class="text-center py-5 px-3">
+                    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading…</span></div>
+                    <p class="mt-2 small text-muted mb-0">Loading schedule form…</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,258 @@
+{% extends "layout.html" %}
+{% block title %}Office of the Municipal Assessor - Citizen Charter{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/citizen_charter.css') }}">
+<style>
+.charter-sidebar {
+    display: block !important;
+    position: sticky !important;
+    top: 80px !important;
+    height: calc(100vh - 80px) !important;
+    overflow-y: auto !important;
+    z-index: 100 !important;
+    align-self: flex-start !important;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+.charter-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.charter-sidebar::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+.charter-sidebar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.charter-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+@media (max-width: 768px) {
+    .charter-sidebar {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="citizen-charter-container">
+    <div class="charter-wrapper">
+        {% include 'components/citizen_charter_sidebar.html' %}
+        <!-- Main Content -->
+        <main class="charter-main">
+            <!-- Header -->
+            <div class="charter-header charter-header-compact">
+                <div class="office-info">
+                    <h1>Office of the Municipal Assessor</h1>
+                    <p class="lead">Municipal Government of Nagcarlan</p>
+                    <p class="charter-subtitle">Citizen Charter</p>
+                </div>
+            </div>
+
+            <!-- Horizontal Infographic Section -->
+            <div class="horizontal-infographic-section">
+                <div class="horizontal-infographic-header">
+                    <h2><i class="bi bi-diagram-3 me-2"></i>Office of the Municipal Assessor Citizen Charter Overview</h2>
+                    <p class="horizontal-infographic-subtitle">Complete process flow for all services in one view</p>
+                </div>
+                
+                <div class="horizontal-infographic-container">
+                    <div class="horizontal-infographic-wrapper">
+                        <img src="{{ url_for('static', filename='images/infographics/assessor_citizen_charter.svg') }}" 
+                             alt="Office of the Municipal Assessor Citizen Charter Infographic" 
+                             class="horizontal-infographic-image">
+                    </div>
+                    
+                    <div class="horizontal-infographic-actions">
+                        <a href="{{ url_for('static', filename='images/infographics/assessor_citizen_charter.svg') }}" 
+                           target="_blank" 
+                           class="btn-horizontal-view">
+                            <i class="bi bi-arrows-fullscreen me-2"></i>View Full Size
+                        </a>
+                        <a href="{{ url_for('static', filename='images/infographics/assessor_citizen_charter.svg') }}" 
+                           download="assessor_citizen_charter.svg" 
+                           class="btn-horizontal-download">
+                            <i class="bi bi-download me-2"></i>Download Infographic
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 1: Certificate of No Improvement -->
+            <div class="service-section">
+                <div class="service-header">
+                    <h3>1. CERTIFICATE OF NO IMPROVEMENT</h3>
+                </div>
+                
+                <div class="service-description">
+                    <p>Certificate of No Improvement is issued to individuals needing this document which states that there is no building erected on his/her land.</p>
+                </div>
+
+                <div class="service-details">
+                    <div class="detail-row">
+                        <div class="detail-label">Office or Division:</div>
+                        <div class="detail-value">Office of the Municipal Assessor</div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-label">Classification:</div>
+                        <div class="detail-value">Complex</div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-label">Type of Transaction:</div>
+                        <div class="detail-value">G2C – Government to Citizen</div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-label">Who may avail:</div>
+                        <div class="detail-value">Declared Property Owner / Authorized Representative</div>
+                    </div>
+                </div>
+
+                <div class="requirements-section">
+                    <h4>Checklist of Requirements</h4>
+                    <div class="requirements-table">
+                        <div class="requirements-header">
+                            <div class="req-item">Requirements</div>
+                            <div class="req-source">Where to Secure</div>
+                        </div>
+                        
+                        <div class="requirements-row">
+                            <div class="req-item">
+                                <span class="req-number">1.</span>
+                                Duly accomplished request form and/or written request
+                            </div>
+                            <div class="req-source">Office of the Assessor/Client</div>
+                        </div>
+                        
+                        <div class="requirements-row">
+                            <div class="req-item">
+                                <span class="req-number">2.</span>
+                                Photocopy of government issued I.D. with picture of the owner as indicated on the records
+                            </div>
+                            <div class="req-source">Client</div>
+                        </div>
+                        
+                        <div class="requirements-row">
+                            <div class="req-item">
+                                <span class="req-number">3.</span>
+                                Special Power of Attorney or Authorization Letter with photocopy of valid I.D. of the owner bearing his/her signature and of the authorized representative, if the applicant is not the owner. Signature must be the same with signature in the ID of the owner.
+                            </div>
+                            <div class="req-source">Client</div>
+                        </div>
+                        
+                        <div class="requirements-row">
+                            <div class="req-item">
+                                <span class="req-number">4.</span>
+                                Proof of transfer - photocopy of the duly notarized Deed of Conveyance indicating the transfer of real property from one person to another (if the one requesting is the transferee or his/her authorized representative).
+                            </div>
+                            <div class="req-source">Client</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="process-section">
+                    <h4>Client Steps and Agency Action</h4>
+                    <div class="process-table">
+                        <div class="process-header">
+                            <div class="process-step">CLIENT STEPS</div>
+                            <div class="process-action">AGENCY ACTION</div>
+                            <div class="process-fees">FEES TO BE PAID</div>
+                            <div class="process-time">PROCESSING TIME</div>
+                            <div class="process-person">PERSON RESPONSIBLE</div>
+                        </div>
+                        
+                        <div class="process-row">
+                            <div class="process-step">
+                                <strong>STEP 1</strong><br>
+                                Present the requirements
+                            </div>
+                            <div class="process-action">
+                                Verify the requirements presented. Check the records on file
+                            </div>
+                            <div class="process-fees">None</div>
+                            <div class="process-time">30 minutes</div>
+                            <div class="process-person">Clerk</div>
+                        </div>
+                        
+                        <div class="process-row">
+                            <div class="process-step">
+                                <strong>STEP 2</strong><br>
+                                Wait for ocular inspection
+                            </div>
+                            <div class="process-action">
+                                Make an ocular inspection of the lot when necessary (for schedule)
+                            </div>
+                            <div class="process-fees">None</div>
+                            <div class="process-time">120 minutes</div>
+                            <div class="process-person">Tax mapping Aide</div>
+                        </div>
+                        
+                        <div class="process-row">
+                            <div class="process-step">
+                                <strong>STEP 3</strong><br>
+                                Pay the necessary fee to the Office of the Municipal Treasurer
+                            </div>
+                            <div class="process-action">
+                                Process payment
+                            </div>
+                            <div class="process-fees">P50.00 for certification<br>P30.00 for documentary stamp</div>
+                            <div class="process-time">30 minutes</div>
+                            <div class="process-person">Revenue Collection Clerk at MTO</div>
+                        </div>
+                        
+                        <div class="process-row">
+                            <div class="process-step">
+                                <strong>STEP 4</strong><br>
+                                Present the Official receipt to the Assessor's Office
+                            </div>
+                            <div class="process-action">
+                                Print the Certification requested
+                            </div>
+                            <div class="process-fees">None</div>
+                            <div class="process-time">10 minutes</div>
+                            <div class="process-person">Clerk</div>
+                        </div>
+                        
+                        <div class="process-row">
+                            <div class="process-step">
+                                <strong>STEP 5</strong><br>
+                                Receive the document<br>
+                                Fill up Client Satisfaction Survey Form
+                            </div>
+                            <div class="process-action">
+                                Approval/Issuance of Certification
+                            </div>
+                            <div class="process-fees">None</div>
+                            <div class="process-time">10 minutes</div>
+                            <div class="process-person">Municipal Assessor/Clerk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="total-section">
+                    <div class="total-row">
+                        <div class="total-label"><strong>TOTAL:</strong></div>
+                        <div class="total-value">P80.00</div>
+                        <div class="total-time">200 minutes</div>
+                        <div class="total-person">Municipal Assessor/Clerk</div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}
+<!-- Footer removed for office pages to prevent button interference -->
+{% endblock %}

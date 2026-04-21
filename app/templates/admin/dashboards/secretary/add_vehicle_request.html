@@ -1,0 +1,164 @@
+{% extends "admin/layout.html" %}
+{% block title %}Add Vehicle Request{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h2 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>Add New Vehicle / Ambulance Request
+                    </h2>
+                    <p class="mb-0">Create a new vehicle or ambulance request on behalf of a citizen</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <!-- Citizen Selection -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="citizen_email" class="form-label">Citizen Email *</label>
+                                <input type="email" class="form-control" id="citizen_email" name="citizen_email" required>
+                                <small class="text-muted">Enter the email address of the citizen</small>
+                            </div>
+                        </div>
+
+                        <!-- Request Details -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="requester_name" class="form-label">Requester Name *</label>
+                                <input type="text" class="form-control" id="requester_name" name="requester_name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contact_number" class="form-label">Contact Number *</label>
+                                <input type="text" class="form-control" id="contact_number" name="contact_number" required>
+                            </div>
+                        </div>
+
+                        <!-- Vehicle Type -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="vehicle_type" class="form-label">Vehicle Type *</label>
+                                <select class="form-select" id="vehicle_type" name="vehicle_type" required onchange="togglePatientDetails()">
+                                    <option value="">Select Vehicle Type</option>
+                                    <option value="ambulance">Ambulance</option>
+                                    <option value="service_vehicle">Service Vehicle</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="destination" class="form-label">Destination *</label>
+                                <input type="text" class="form-control" id="destination" name="destination" required>
+                            </div>
+                        </div>
+
+                        <!-- Patient Details (for Ambulance) -->
+                        <div id="patientDetails" style="display: none;">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="patient_name" class="form-label">Patient Name *</label>
+                                    <input type="text" class="form-control" id="patient_name" name="patient_name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="illness_description" class="form-label">Illness Description *</label>
+                                    <textarea class="form-control" id="illness_description" name="illness_description" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Purpose (for Service Vehicle) -->
+                        <div id="purposeDetails" style="display: none;">
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <label for="purpose" class="form-label">Purpose *</label>
+                                    <textarea class="form-control" id="purpose" name="purpose" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date and Time -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="requested_date" class="form-label">Requested Date *</label>
+                                <input type="date" class="form-control" id="requested_date" name="requested_date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="requested_time" class="form-label">Requested Time *</label>
+                                <input type="time" class="form-control" id="requested_time" name="requested_time" required>
+                            </div>
+                        </div>
+
+                        <!-- Document Uploads -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="request_letter" class="form-label">Request Letter *</label>
+                                <input type="file" class="form-control" id="request_letter" name="request_letter" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                <small class="text-muted">Upload request letter</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="indigency_cert" class="form-label">Certificate of Indigency *</label>
+                                <input type="file" class="form-control" id="indigency_cert" name="indigency_cert" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                <small class="text-muted">Upload certificate of indigency (Barangay-issued)</small>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-save me-1"></i>Submit Request
+                                </button>
+                                <a href="{{ url_for('secretary.vehicle_requests') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-1"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePatientDetails() {
+    const vehicleType = document.getElementById('vehicle_type').value;
+    const patientDetails = document.getElementById('patientDetails');
+    const purposeDetails = document.getElementById('purposeDetails');
+    const patientName = document.getElementById('patient_name');
+    const illnessDesc = document.getElementById('illness_description');
+    const purpose = document.getElementById('purpose');
+
+    if (vehicleType === 'ambulance') {
+        patientDetails.style.display = 'block';
+        purposeDetails.style.display = 'none';
+        patientName.setAttribute('required', 'required');
+        illnessDesc.setAttribute('required', 'required');
+        purpose.removeAttribute('required');
+    } else if (vehicleType === 'service_vehicle') {
+        patientDetails.style.display = 'none';
+        purposeDetails.style.display = 'block';
+        patientName.removeAttribute('required');
+        illnessDesc.removeAttribute('required');
+        purpose.setAttribute('required', 'required');
+    } else {
+        patientDetails.style.display = 'none';
+        purposeDetails.style.display = 'none';
+        patientName.removeAttribute('required');
+        illnessDesc.removeAttribute('required');
+        purpose.removeAttribute('required');
+    }
+}
+</script>
+{% endblock %}
+

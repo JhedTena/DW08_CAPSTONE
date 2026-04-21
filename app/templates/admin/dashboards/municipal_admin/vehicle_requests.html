@@ -1,0 +1,663 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+
+{% block title %}Vehicle Requests Management{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid px-3 px-md-4 py-4" style="background: var(--ma-bg);">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-1" style="color: var(--ma-primary);">
+                <i class="bi bi-truck me-2"></i>Vehicle Requests
+            </h2>
+            <p class="text-muted mb-0">
+                Manage and review requests for municipal vehicle and ambulance use.
+            </p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="table-card mb-4">
+        <form method="GET" class="row g-3" id="vehicleRequestsFiltersForm">
+            <div class="col-md-3">
+                <label for="search" class="form-label">Search Request</label>
+                <input type="text"
+                       class="form-control"
+                       id="search"
+                       name="search"
+                       placeholder="Search by requester, destination..."
+                       value="{{ current_search or '' }}">
+            </div>
+            <div class="col-md-3">
+                <label for="status" class="form-label">Filter by Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>All Statuses</option>
+                    <option value="verified" {% if current_status == 'verified' %}selected{% endif %}>Verified</option>
+                    <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="forward_mho" {% if current_status == 'forward_mho' %}selected{% endif %}>Forward To MHO</option>
+                    <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="cancelled" {% if current_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="vehicle_type" class="form-label">Filter by Vehicle Type</label>
+                <select class="form-select" id="vehicle_type" name="vehicle_type">
+                    <option value="" {% if not current_vehicle_type %}selected{% endif %}>All Types</option>
+                    <option value="ambulance" {% if current_vehicle_type == 'ambulance' %}selected{% endif %}>Ambulance</option>
+                    <option value="service_vehicle" {% if current_vehicle_type == 'service_vehicle' %}selected{% endif %}>Service Vehicle</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Vehicle Requests Table -->
+    <div class="table-card">
+        {% if requests %}
+        <div class="table-responsive">
+            <table class="ma-table">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Requester Name</th>
+                        <th>Patient Name</th>
+                        <th>Vehicle Type</th>
+                        <th>Purpose</th>
+                        <th>Destination</th>
+                        <th>Requested Date</th>
+                        <th>Requested Time</th>
+                        <th>Availability</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in requests %}
+                    {% set req = item['request'] if item is mapping else item %}
+                    {% set availability = (item.get('availability') if item is mapping else none) %}
+                    <tr>
+                        <td><strong>VR-{{ "%04d"|format(req.id) }}</strong></td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span>{{ req.citizen.get_full_name() if req.citizen else (req.requester_name or 'N/A') }}</span>
+                                <small class="text-muted">{{ req.contact_number or '-' }}</small>
+                            </div>
+                        </td>
+                        <td>{{ req.patient_name or '—' }}</td>
+                        <td>
+                            <span class="badge {% if req.vehicle_type == 'ambulance' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                                {{ req.vehicle_type.replace('_', ' ').title() }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if req.vehicle_type == 'ambulance' %}
+                                {{ req.illness_description or 'Medical transport' }}
+                            {% else %}
+                                {{ req.purpose or '—' }}
+                            {% endif %}
+                        </td>
+                        <td>{{ req.destination }}</td>
+                        <td>{{ req.requested_date.strftime('%b %d, %Y') }}</td>
+                        <td>{{ req.requested_time.strftime('%I:%M %p') }}</td>
+                        <td>
+                            {% if availability %}
+                                {% if availability.is_available %}
+                                    <span class="badge bg-success">
+                                        ✔ Available
+                                        {% if availability.available_count %}
+                                            ({{ availability.available_count }})
+                                        {% endif %}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        ✖ {{ availability.conflict_message or 'Not Available' }}
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set st = (req.status or '')|lower %}
+                            {% if st == 'pending' %}
+                                <span class="status-badge status-submitted">Submitted</span>
+                            {% elif st == 'under_review' %}
+                                <span class="status-badge status-under-review">Verified</span>
+                            {% elif st == 'ma_approved' %}
+                                <span class="status-badge status-approved">Approved</span>
+                            {% elif st in ['approved', 'scheduled', 'in_transit'] %}
+                                <span class="status-badge status-scheduled">Forward To MHO</span>
+                            {% elif st in ['completed', 'released'] %}
+                                <span class="status-badge status-completed">Completed</span>
+                            {% elif st in ['rejected', 'cancelled'] %}
+                                <span class="status-badge status-rejected">Cancelled</span>
+                            {% elif st == 'no_show' %}
+                                <span class="status-badge status-noshow">No Show</span>
+                            {% else %}
+                                <span class="status-badge status-submitted">{{ req.status|replace('_', ' ')|title }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary vr-btn-view"
+                                        data-request-id="{{ req.id }}">
+                                    View
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagination and pagination.pages > 1 %}
+        <nav class="ma-pagination mt-3" aria-label="Vehicle requests pagination">
+            <a href="{{ url_for('municipal_admin.vehicle_requests', page=pagination.prev_num, status=current_status, vehicle_type=current_vehicle_type, search=current_search) }}"
+               class="{% if not pagination.has_prev %}disabled{% endif %}">← Previous</a>
+            <span class="ma-pagination-page">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+            <a href="{{ url_for('municipal_admin.vehicle_requests', page=pagination.next_num, status=current_status, vehicle_type=current_vehicle_type, search=current_search) }}"
+               class="{% if not pagination.has_next %}disabled{% endif %}">Next →</a>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-truck text-muted" style="font-size: 2.5rem;"></i>
+            <p class="mt-2 mb-0 text-muted">No vehicle requests found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- View request (modal) -->
+<div class="modal fade" id="vrViewModal" tabindex="-1" aria-labelledby="vrViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content vr-view-shell border-0 shadow">
+            <div class="modal-header border-0 pb-0 pt-3 px-4">
+                <h5 class="modal-title fw-bold text-secondary mb-0" id="vrViewModalLabel">Request details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-2 px-4 pb-4" id="vrViewModalBody">
+                <div class="text-center py-4 text-muted">
+                    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading…</span></div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light rounded-bottom px-4 py-3" id="vrViewModalFooter">
+                <button type="button" class="btn btn-primary px-4 me-auto" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve confirmation -->
+<div class="modal fade" id="vrApproveModal" tabindex="-1" aria-labelledby="vrApproveModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 12px;">
+            <form id="vrApproveForm" method="post" action="">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold text-success" id="vrApproveModalLabel">
+                        <i class="bi bi-check-circle me-1"></i> Approve request
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-2" id="vrApproveSummary"></p>
+                    <p class="small mb-0">Driver and nurse assignment will be handled by MHO staff after approval.</p>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Confirm approve</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reject confirmation -->
+<div class="modal fade" id="vrRejectModal" tabindex="-1" aria-labelledby="vrRejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 12px;">
+            <form id="vrRejectForm" method="post" action="">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold text-danger" id="vrRejectModalLabel">
+                        <i class="bi bi-x-circle me-1"></i> Reject request
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-2" id="vrRejectSummary"></p>
+                    <label class="form-label small">Rejection reason <span class="text-danger">*</span></label>
+                    <textarea class="form-control" name="rejection_reason" rows="3" required placeholder="Explain why this request is rejected"></textarea>
+                    <label class="form-label small mt-2">Admin notes (optional)</label>
+                    <textarea class="form-control" name="admin_notes" rows="2" placeholder="Internal notes"></textarea>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Confirm reject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-submitted {
+    background-color: #0d6efd;
+    color: #fff;
+}
+
+.status-approved {
+    background-color: #198754;
+    color: #fff;
+}
+
+.status-under-review {
+    background-color: #6F42C1;
+    color: #fff;
+}
+
+.status-scheduled {
+    background-color: #fd7e14;
+    color: #fff;
+}
+
+.status-completed {
+    background-color: #0b5ed7;
+    color: #fff;
+}
+
+.status-rejected {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.status-dispatch {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.status-noshow {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+/* Vehicle request view modal — clean layout */
+.vr-view-shell {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #f8fafc;
+}
+.vr-view-hero {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+.vr-view-code {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    line-height: 1.2;
+}
+.vr-view-section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    height: 100%;
+}
+.vr-view-section h6 {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+.vr-view-dl {
+    margin: 0;
+}
+.vr-view-dl dt {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    margin: 0;
+    padding: 0.35rem 0 0;
+}
+.vr-view-dl dd {
+    font-size: 0.9rem;
+    color: #1e293b;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    line-height: 1.45;
+}
+.vr-view-dl dd:last-child {
+    margin-bottom: 0;
+}
+.vr-view-note {
+    font-size: 0.85rem;
+    color: #475569;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid #f1f5f9;
+    margin-top: 0.35rem;
+    white-space: pre-wrap;
+}
+.vr-view-docs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.vr-view-docs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #2563eb;
+}
+.vr-view-docs a:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+.vr-view-docs .vr-doc-missing {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    padding: 0.4rem 0;
+}
+.vr-badge-status {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.35em 0.75em;
+    border-radius: 999px;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.vr-st-under_review {
+    background: #6d28d9 !important;
+    color: #fff !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('vehicleRequestsFiltersForm');
+    if (form) {
+        var status = document.getElementById('status');
+        var vehicleType = document.getElementById('vehicle_type');
+        var search = document.getElementById('search');
+
+        function submitForm() {
+            if (form.requestSubmit) form.requestSubmit();
+            else form.submit();
+        }
+
+        if (status) status.addEventListener('change', submitForm);
+        if (vehicleType) vehicleType.addEventListener('change', submitForm);
+
+        if (search) {
+            var t = null;
+            search.addEventListener('input', function () {
+                window.clearTimeout(t);
+                t = window.setTimeout(submitForm, 450);
+            });
+        }
+    }
+
+    var detailUrlTpl = {{ url_for('municipal_admin.api_vehicle_request_detail', request_id=999999) | tojson }};
+    var forwardMhoUrlTpl = {{ url_for('municipal_admin.api_forward_vehicle_to_mho', request_id=999999) | tojson }};
+    var approveUrlTpl = {{ url_for('municipal_admin.approve_vehicle_request', request_id=999999) | tojson }};
+    var rejectUrlTpl = {{ url_for('municipal_admin.reject_vehicle_request', request_id=999999) | tojson }};
+
+    function idUrl(tpl, id) {
+        var s = String(id);
+        return String(tpl).split('999999').join(s);
+    }
+
+    function esc(s) {
+        if (s == null || s === undefined) return '';
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    function titleCaseWords(s) {
+        return (s || '').replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    }
+
+    function statusBadgeHtml(status) {
+        var st = (status || '').toLowerCase().trim();
+        var map = {
+            pending: { label: 'Submitted', cls: 'bg-primary' },
+            under_review: { label: 'Verified', cls: 'vr-st-under_review' },
+            ma_approved: { label: 'Approved', cls: 'bg-success' },
+            approved: { label: 'Forward To MHO', cls: 'bg-warning text-dark' },
+            rejected: { label: 'Cancelled', cls: 'bg-danger' },
+            cancelled: { label: 'Cancelled', cls: 'bg-danger' },
+            in_transit: { label: 'Forward To MHO', cls: 'bg-warning text-dark' },
+            scheduled: { label: 'Forward To MHO', cls: 'bg-warning text-dark' },
+            completed: { label: 'Completed', cls: 'bg-info text-dark' },
+            released: { label: 'Completed', cls: 'bg-info text-dark' },
+            no_show: { label: 'No Show', cls: 'bg-secondary' }
+        };
+        var x = map[st] || { label: titleCaseWords(st), cls: 'bg-secondary' };
+        return '<span class="badge vr-badge-status ' + x.cls + '">' + esc(x.label) + '</span>';
+    }
+
+    function dlRow(label, value) {
+        return '<dt>' + esc(label) + '</dt><dd>' + esc(value != null && value !== '' ? value : '—') + '</dd>';
+    }
+
+    function renderViewModal(d) {
+        var vt = titleCaseWords(d.vehicle_type || '');
+        var amb = d.vehicle_type === 'ambulance';
+
+        var patientSection = amb
+            ? '<div class="col-12 mt-3"><div class="vr-view-section">'
+            + '<h6>Patient</h6>'
+            + '<dl class="vr-view-dl">'
+            + dlRow('Name', d.patient_name)
+            + '<dt>Illness / condition</dt><dd class="mb-0"><div class="vr-view-note">' + esc(d.illness_description || '—') + '</div></dd>'
+            + '</dl></div></div>'
+            : '<div class="col-12 mt-3"><div class="vr-view-section">'
+            + '<h6>Purpose</h6>'
+            + '<p class="mb-0 small text-secondary">' + esc(d.purpose || '—') + '</p>'
+            + '</div></div>';
+
+        var docsInner = '<div class="vr-view-docs">';
+        if (d.request_letter_url) {
+            docsInner += '<a href="' + esc(d.request_letter_url) + '" target="_blank" rel="noopener"><i class="bi bi-file-earmark-text"></i> Request letter</a>';
+        } else {
+            docsInner += '<span class="vr-doc-missing">Request letter not uploaded</span>';
+        }
+        if (amb) {
+            if (d.indigency_cert_url) {
+                docsInner += '<a href="' + esc(d.indigency_cert_url) + '" target="_blank" rel="noopener"><i class="bi bi-file-earmark-medical"></i> Certificate of indigency</a>';
+            } else {
+                docsInner += '<span class="vr-doc-missing">Certificate of indigency not uploaded</span>';
+            }
+        }
+        docsInner += '</div>';
+
+        var statusBlock = '<dl class="vr-view-dl">'
+            + dlRow('Submitted', d.submitted_date)
+            + (d.approved_date ? dlRow('Approved / processed', d.approved_date) : '')
+            + (d.rejection_reason ? '<dt>Rejection reason</dt><dd class="text-danger small">' + esc(d.rejection_reason) + '</dd>' : '')
+            + (d.admin_notes ? '<dt>Admin notes</dt><dd><div class="vr-view-note">' + esc(d.admin_notes) + '</div></dd>' : '')
+            + '</dl>';
+
+        var typeSubtitle = amb ? 'Ambulance request' : 'Service vehicle request';
+
+        return ''
+            + '<div class="vr-view-hero d-flex flex-wrap align-items-center justify-content-between gap-2">'
+            + '<div><div class="vr-view-code">' + esc(d.request_code || '') + '</div>'
+            + '<div class="small text-muted mt-1">' + esc(typeSubtitle) + '</div></div>'
+            + '<div>' + statusBadgeHtml(d.status) + '</div>'
+            + '</div>'
+            + '<div class="row g-3">'
+            + '<div class="col-md-6">'
+            + '<div class="vr-view-section h-100">'
+            + '<h6>Requester</h6>'
+            + '<dl class="vr-view-dl">'
+            + dlRow('Name', d.requester_name)
+            + dlRow('Contact', d.contact_number)
+            + dlRow('Citizen ID', d.citizen_id != null ? String(d.citizen_id) : '')
+            + dlRow('Valid ID', d.citizen_valid_id)
+            + '<dt>Address</dt><dd class="small">' + esc(d.citizen_address || '—') + '</dd>'
+            + '</dl></div></div>'
+            + '<div class="col-md-6">'
+            + '<div class="vr-view-section h-100">'
+            + '<h6>Trip</h6>'
+            + '<dl class="vr-view-dl">'
+            + dlRow('Vehicle type', vt)
+            + '<dt>Destination</dt><dd class="small">' + esc(d.destination || '—') + '</dd>'
+            + dlRow('Date', d.requested_date)
+            + dlRow('Time', d.requested_time)
+            + '</dl></div></div>'
+            + patientSection
+            + '<div class="col-12 mt-1"><div class="vr-view-section">'
+            + '<h6>Status &amp; notes</h6>'
+            + statusBlock
+            + '</div></div>'
+            + '<div class="col-12"><div class="vr-view-section">'
+            + '<h6>Documents</h6>'
+            + docsInner
+            + '</div></div>'
+            + '</div>';
+    }
+
+    var viewModalEl = document.getElementById('vrViewModal');
+    var viewBody = document.getElementById('vrViewModalBody');
+    var viewFooter = document.getElementById('vrViewModalFooter');
+
+    function wireApproveRejectFromId(id) {
+        var approveBtn = viewFooter ? viewFooter.querySelector('.vr-modal-approve') : null;
+        var rejectBtn = viewFooter ? viewFooter.querySelector('.vr-modal-reject') : null;
+        if (approveBtn) {
+            approveBtn.addEventListener('click', function () {
+                var f = document.getElementById('vrApproveForm');
+                var s = document.getElementById('vrApproveSummary');
+                if (f) f.action = idUrl(approveUrlTpl, id);
+                if (s) s.textContent = 'You are about to approve request #' + id + '.';
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('vrApproveModal')).show();
+            });
+        }
+        if (rejectBtn) {
+            rejectBtn.addEventListener('click', function () {
+                var f = document.getElementById('vrRejectForm');
+                var s = document.getElementById('vrRejectSummary');
+                if (f) f.action = idUrl(rejectUrlTpl, id);
+                if (f) {
+                    f.querySelector('textarea[name="rejection_reason"]').value = '';
+                    f.querySelector('textarea[name="admin_notes"]').value = '';
+                }
+                if (s) s.textContent = 'You are about to reject request #' + id + '. This cannot be undone.';
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('vrRejectModal')).show();
+            });
+        }
+    }
+
+    function parseJsonResponse(r) {
+        return r.text().then(function (txt) {
+            try {
+                return { ok: r.ok, status: r.status, j: txt ? JSON.parse(txt) : {} };
+            } catch (e) {
+                return { ok: r.ok, status: r.status, j: { success: false, message: txt ? txt.slice(0, 200) : 'Invalid server response' } };
+            }
+        });
+    }
+
+    if (viewModalEl) {
+        viewModalEl.addEventListener('click', function (ev) {
+            var fwd = ev.target.closest('.vr-modal-forward-mho');
+            if (!fwd || !viewModalEl.contains(fwd)) return;
+            ev.preventDefault();
+            var rid = fwd.getAttribute('data-request-id');
+            if (!rid) return;
+            if (!window.confirm('Forward this approved request to MHO? MHO staff will be notified.')) return;
+            fwd.disabled = true;
+            var url = idUrl(forwardMhoUrlTpl, rid);
+            fetch(url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                body: '{}'
+            })
+                .then(parseJsonResponse)
+                .then(function (x) {
+                    fwd.disabled = false;
+                    if (!x.ok || !x.j.success) {
+                        window.alert((x.j && x.j.message) || ('Request failed (' + (x.status || '') + ').'));
+                        return;
+                    }
+                    if (x.j.detail && viewBody) {
+                        viewBody.innerHTML = renderViewModal(x.j.detail);
+                    }
+                    window.alert((x.j && x.j.message) || 'Forwarded to MHO successfully.');
+                })
+                .catch(function () {
+                    fwd.disabled = false;
+                    window.alert('Could not forward to MHO (network error).');
+                });
+        });
+    }
+
+    document.querySelectorAll('.vr-btn-view').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-request-id');
+            if (!id || !viewBody) return;
+            viewBody.innerHTML = '<div class="text-center py-4 text-muted"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 mb-0">Loading…</p></div>';
+            if (viewFooter) {
+                viewFooter.innerHTML = '<button type="button" class="btn btn-primary px-4 me-auto" data-bs-dismiss="modal">Close</button>';
+            }
+            var modal = bootstrap.Modal.getOrCreateInstance(viewModalEl);
+            modal.show();
+            fetch(idUrl(detailUrlTpl, id), { credentials: 'same-origin' })
+                .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+                .then(function (d) {
+                    document.getElementById('vrViewModalLabel').textContent = 'Request details';
+                    viewBody.innerHTML = renderViewModal(d);
+                    if (viewFooter) {
+                        if (d.can_approve) {
+                            viewFooter.innerHTML =
+                                '<button type="button" class="btn btn-primary px-4 me-auto" data-bs-dismiss="modal">Close</button>' +
+                                '<button type="button" class="btn btn-outline-danger vr-modal-reject">Reject</button>' +
+                                '<button type="button" class="btn btn-outline-success vr-modal-approve">Approve</button>';
+                            wireApproveRejectFromId(d.id);
+                        } else if (d.can_forward_mho) {
+                            viewFooter.innerHTML =
+                                '<button type="button" class="btn btn-primary px-4 me-auto" data-bs-dismiss="modal">Close</button>' +
+                                '<button type="button" class="btn btn-warning text-dark vr-modal-forward-mho" data-request-id="' + String(d.id) + '"><i class="bi bi-send me-1" aria-hidden="true"></i>Forward to MHO</button>';
+                        } else {
+                            viewFooter.innerHTML = '<button type="button" class="btn btn-primary px-4 me-auto" data-bs-dismiss="modal">Close</button>';
+                        }
+                    }
+                })
+                .catch(function () {
+                    viewBody.innerHTML = '<p class="text-danger mb-0">Could not load request details.</p>';
+                });
+        });
+    });
+
+});
+</script>
+{% endblock %}
+

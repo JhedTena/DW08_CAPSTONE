@@ -1,0 +1,127 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Municipal Services{% endblock %}
+{% block page_title %}Municipal Services{% endblock %}
+
+{% block extra_css %}
+<style>
+  .msvc-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .msvc-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .msvc-card-h { border-bottom:1px solid #e5e7eb; padding:1rem 1.25rem; }
+  .msvc-kpi-label { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:#64748b; }
+  .msvc-kpi-val { font-size:1.5rem; font-weight:700; color:#1e293b; }
+  .msvc-kpi-sub { font-size:.8rem; color:#94a3b8; }
+  .msvc-table thead th {
+    font-size:.6875rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#64748b;
+    background:#f8fafc; border-bottom:1px solid #e5e7eb; padding:.7rem .75rem; vertical-align:middle; white-space:nowrap;
+  }
+  .msvc-table thead th:first-child { padding-left:1.5rem; }
+  .msvc-table thead th:last-child { padding-right:1.5rem; }
+  .msvc-section-label { font-size:.65rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#94a3b8; margin-bottom:.35rem; }
+</style>
+{% endblock %}
+
+{% block system_admin_content %}
+<div class="msvc-page">
+  <div class="msvc-card mb-4">
+    <div class="msvc-card-h">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div>
+          <p class="msvc-section-label mb-1">① Municipal services</p>
+          <h1 class="h4 mb-1">Municipal Services</h1>
+          <p class="text-muted small mb-0">Manage all available e-government services offered to citizens.</p>
+        </div>
+        <a href="{{ url_for('admin.add_municipal_service') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Service</a>
+      </div>
+      <form method="get" action="{{ url_for('admin.municipal_services') }}" class="row g-2 align-items-end mt-3">
+        <div class="col-md-5 col-lg-4">
+          <label class="form-label small text-muted mb-0">Search service</label>
+          <input type="search" name="search" class="form-control form-control-sm" value="{{ current_search }}" placeholder="Name, category, description…">
+        </div>
+        <div class="col-md-3 col-lg-2">
+          <label class="form-label small text-muted mb-0">Status</label>
+          <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="all" {% if current_status == 'all' %}selected{% endif %}>All</option>
+            <option value="active" {% if current_status == 'active' %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if current_status == 'inactive' %}selected{% endif %}>Inactive</option>
+          </select>
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <p class="msvc-section-label px-1 mb-2">② Summary</p>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+      <div class="msvc-card p-3 h-100">
+        <div class="msvc-kpi-label">Total services</div>
+        <div class="msvc-kpi-val">{{ total_services }}</div>
+        <div class="msvc-kpi-sub">Catalog size</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="msvc-card p-3 h-100">
+        <div class="msvc-kpi-label">Active services</div>
+        <div class="msvc-kpi-val text-success">{{ active_services }}</div>
+        <div class="msvc-kpi-sub">Available to citizens</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="msvc-card p-3 h-100">
+        <div class="msvc-kpi-label">Inactive services</div>
+        <div class="msvc-kpi-val text-secondary">{{ inactive_services }}</div>
+        <div class="msvc-kpi-sub">Disabled</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="msvc-section-label px-1 mb-2">③ Services directory</p>
+  <div class="msvc-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 msvc-table">
+        <thead>
+          <tr>
+            <th scope="col">Service ID</th>
+            <th scope="col">Service name</th>
+            <th scope="col">Category</th>
+            <th scope="col">Description</th>
+            <th scope="col">Processing time</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if services %}
+            {% for s in services %}
+            <tr>
+              <td class="ps-4 font-monospace small">{{ service_display_id(s) }}</td>
+              <td class="fw-medium">{{ s.service_name }}</td>
+              <td><span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ service_category_label(s.category) }}</span></td>
+              <td class="small text-muted" style="max-width:14rem;">
+                {% set d = s.description or '' %}
+                <span title="{{ d }}">{{ d[:80] }}{% if d|length > 80 %}…{% endif %}</span>
+              </td>
+              <td class="small text-nowrap">{{ s.processing_time or '—' }}</td>
+              <td>
+                {% if s.is_active %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary border">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="pe-4 text-end text-nowrap">
+                <a href="{{ url_for('admin.view_municipal_service', service_id=s.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-5">No services match your filters.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

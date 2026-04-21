@@ -1,0 +1,395 @@
+{% extends "admin/layout.html" %}
+{% block title %}View Facility Request{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <!-- Facility Request Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-0">
+                                <i class="fas fa-building me-2"></i>Facility Request Details
+                            </h2>
+                            <p class="mb-0">Request ID: #{{ request.id }}</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="status-indicator">
+                                <span class="badge bg-{% if request.status == 'approved' %}success{% elif request.status == 'rejected' %}danger{% elif request.status == 'under_review' %}warning{% else %}secondary{% endif %} fs-6">
+                                    <i class="fas fa-{% if request.status == 'approved' %}check-circle{% elif request.status == 'rejected' %}times-circle{% elif request.status == 'under_review' %}clock{% else %}hourglass{% endif %} me-1"></i>
+                                    {{ request.status|title }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Information -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Request Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Facility Type:</label>
+                                <p class="form-control-plaintext">{{ request.facility_type.replace('_', ' ').title() if request.facility_type else 'N/A' }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Purpose:</label>
+                                <p class="form-control-plaintext">{{ request.purpose or 'N/A' }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Requested Date:</label>
+                                <p class="form-control-plaintext">{{ request.requested_date.strftime('%B %d, %Y') if request.requested_date else 'N/A' }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Requested Time:</label>
+                                <p class="form-control-plaintext">{{ request.requested_time.strftime('%I:%M %p') if request.requested_time else 'N/A' }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Duration (Hours):</label>
+                                <p class="form-control-plaintext">{{ request.duration_hours or 'N/A' }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Fees:</label>
+                                <p class="form-control-plaintext">{{ request.fees or 'Not specified' }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Submitted Date:</label>
+                                <p class="form-control-plaintext">{{ request.submitted_date.strftime('%B %d, %Y at %I:%M %p') if request.submitted_date else 'N/A' }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Requester Name:</label>
+                                <p class="form-control-plaintext">{{ request.requester_name or 'N/A' }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Contact Number:</label>
+                                <p class="form-control-plaintext">{{ request.contact_number or 'N/A' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user me-2"></i>Citizen Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Name:</label>
+                        <p class="form-control-plaintext">{{ request.citizen.get_full_name() if request.citizen else 'N/A' }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email:</label>
+                        <p class="form-control-plaintext">{{ request.citizen.email if request.citizen else 'N/A' }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Phone:</label>
+                        <p class="form-control-plaintext">{{ request.citizen.phone_number if request.citizen else 'N/A' }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Address:</label>
+                        <p class="form-control-plaintext">{{ request.citizen.address if request.citizen else 'N/A' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status History -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history me-2"></i>Status History
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Request Submitted</h6>
+                                <p class="timeline-text">{{ request.submitted_date.strftime('%B %d, %Y at %I:%M %p') if request.submitted_date else 'N/A' }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if request.status == 'under_review' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-warning"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Under Review</h6>
+                                <p class="timeline-text">Request is currently being reviewed</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if request.status == 'approved' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Approved</h6>
+                                <p class="timeline-text">{{ request.approved_date.strftime('%B %d, %Y at %I:%M %p') if request.approved_date else 'N/A' }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if request.status == 'rejected' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-danger"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Rejected</h6>
+                                <p class="timeline-text">{{ request.rejection_reason or 'No reason provided' }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Notes -->
+    {% if request.admin_notes %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-sticky-note me-2"></i>Admin Notes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="border rounded p-3 bg-light">
+                        <p class="mb-0">{{ request.admin_notes }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <a href="{{ url_for('secretary.facility_requests') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Facility Requests
+                            </a>
+                        </div>
+                        <div>
+                            {% if request.status == 'pending' %}
+                            <a href="{{ url_for('secretary.verify_facility_request', request_id=request.id) }}" class="btn btn-warning me-2">
+                                <i class="fas fa-check-circle me-1"></i>Verify Request
+                            </a>
+                            {% elif request.status == 'under_review' %}
+                            <button class="btn btn-info me-2" onclick="forwardToAdmin({{ request.id }})">
+                                <i class="fas fa-paper-plane me-1"></i>Forward to Admin
+                            </button>
+                            {% endif %}
+                            {% if request.status == 'approved' %}
+                            <a href="{{ url_for('secretary.release_requests') }}" class="btn btn-success me-2">
+                                <i class="fas fa-box-open me-1"></i>Release Request
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Status Update Modal -->
+<div class="modal fade" id="statusUpdateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Update Request Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="statusUpdateForm">
+                    <div class="mb-3">
+                        <label for="newStatus" class="form-label">New Status</label>
+                        <select class="form-select" id="newStatus" required>
+                            <option value="">Select Status</option>
+                            <option value="under_review">Under Review</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="statusNotes" class="form-label">Status Notes</label>
+                        <textarea class="form-control" id="statusNotes" rows="3" placeholder="Add notes about the status update..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notifyCitizen" class="form-label">Notify Citizen</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="notifyCitizen" checked>
+                            <label class="form-check-label" for="notifyCitizen">
+                                Send email notification to citizen
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="actionButton" onclick="saveStatusUpdate()">Update Status</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #dee2e6;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 3px solid #007bff;
+}
+
+.timeline-title {
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.timeline-text {
+    margin-bottom: 0;
+    color: #6c757d;
+}
+</style>
+
+<script>
+function updateStatus(status) {
+    // Show status update modal
+    const modal = new bootstrap.Modal(document.getElementById('statusUpdateModal'));
+    modal.show();
+    
+    // Set the status in the form
+    document.getElementById('newStatus').value = status;
+    
+    // Update modal title and button text based on status
+    updateModalContent(status);
+}
+
+function updateModalContent(status) {
+    const modalTitle = document.getElementById('modalTitle');
+    const actionButton = document.getElementById('actionButton');
+    
+    switch(status) {
+        case 'approved':
+            modalTitle.textContent = 'Approve Request';
+            actionButton.textContent = 'Approve Request';
+            actionButton.className = 'btn btn-success';
+            break;
+        case 'rejected':
+            modalTitle.textContent = 'Reject Request';
+            actionButton.textContent = 'Reject Request';
+            actionButton.className = 'btn btn-danger';
+            break;
+        case 'under_review':
+            modalTitle.textContent = 'Mark Under Review';
+            actionButton.textContent = 'Mark Under Review';
+            actionButton.className = 'btn btn-warning';
+            break;
+        default:
+            modalTitle.textContent = 'Update Request Status';
+            actionButton.textContent = 'Update Status';
+            actionButton.className = 'btn btn-primary';
+    }
+}
+
+function forwardToAdmin(requestId) {
+    if (confirm('Forward this verified request to Municipal Admin?')) {
+        fetch(`/admin/secretary/facility-requests/forward/${requestId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+                alert('Request forwarded to administrator successfully!');
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+            alert('An error occurred while forwarding the request.');
+    });
+    }
+}
+
+// Add event listener to update modal content when status changes
+document.addEventListener('DOMContentLoaded', function() {
+    const statusSelect = document.getElementById('newStatus');
+    if (statusSelect) {
+        statusSelect.addEventListener('change', function() {
+            updateModalContent(this.value);
+        });
+    }
+});
+</script>
+{% endblock %}

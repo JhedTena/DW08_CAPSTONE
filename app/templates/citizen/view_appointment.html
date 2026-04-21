@@ -1,0 +1,226 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
+<style>
+.appointment-detail-container {
+    min-height: calc(100vh - 200px);
+    padding: 2rem 0;
+}
+
+.detail-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid #E5E7EB;
+    padding: 2rem;
+    margin-bottom: 1rem;
+}
+
+.detail-header {
+    border-bottom: 2px solid #E5E7EB;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 0.5rem;
+}
+
+.detail-section {
+    margin-bottom: 1.5rem;
+}
+
+.section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.75rem;
+}
+
+.detail-row {
+    display: flex;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #F3F4F6;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #6B7280;
+    width: 150px;
+    flex-shrink: 0;
+}
+
+.detail-value {
+    font-size: 0.875rem;
+    color: #111827;
+    flex: 1;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.btn-back {
+    background: #F3F4F6;
+    color: #374151;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-back:hover {
+    background: #E5E7EB;
+    color: #111827;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="appointment-detail-container">
+    <div class="container">
+        <div class="mb-3">
+            <a href="{{ url_for('citizen.services_progress') }}" class="btn-back">
+                <i class="bi bi-arrow-left"></i>Back to Services Progress
+            </a>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-header">
+                <h1 class="detail-title">Appointment Details</h1>
+                <span class="badge {{ appointment.get_status_badge_class() }} status-badge">
+                    {{ appointment.status.replace('_', ' ').title() }}
+                </span>
+            </div>
+
+            <!-- Appointment Information -->
+            <div class="detail-section">
+                <div class="section-title">Appointment Information</div>
+                <div class="detail-row">
+                    <div class="detail-label">Appointment Number</div>
+                    <div class="detail-value"><strong>{{ appointment.appointment_number }}</strong></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Office</div>
+                    <div class="detail-value">{{ appointment.office_name }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Service</div>
+                    <div class="detail-value">{{ appointment.service }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Date</div>
+                    <div class="detail-value">{{ appointment.appointment_date.strftime('%B %d, %Y') }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Time</div>
+                    <div class="detail-value">{{ appointment.appointment_time.strftime('%I:%M %p') }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Duration</div>
+                    <div class="detail-value">{{ appointment.duration_minutes }} minutes</div>
+                </div>
+            </div>
+
+            <!-- Purpose -->
+            <div class="detail-section">
+                <div class="section-title">Purpose</div>
+                <div class="detail-value">{{ appointment.purpose }}</div>
+            </div>
+
+            {% if appointment.additional_notes %}
+            <!-- Additional Notes -->
+            <div class="detail-section">
+                <div class="section-title">Additional Notes</div>
+                <div class="detail-value">{{ appointment.additional_notes }}</div>
+            </div>
+            {% endif %}
+
+            <!-- Citizen Information -->
+            <div class="detail-section">
+                <div class="section-title">Your Information</div>
+                <div class="detail-row">
+                    <div class="detail-label">Name</div>
+                    <div class="detail-value">{{ appointment.citizen_name }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Contact Number</div>
+                    <div class="detail-value">{{ appointment.contact_number }}</div>
+                </div>
+                {% if appointment.email %}
+                <div class="detail-row">
+                    <div class="detail-label">Email</div>
+                    <div class="detail-value">{{ appointment.email }}</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Timeline -->
+            <div class="detail-section">
+                <div class="section-title">Timeline</div>
+                <div class="detail-row">
+                    <div class="detail-label">Submitted</div>
+                    <div class="detail-value">{{ appointment.submitted_date.strftime('%B %d, %Y at %I:%M %p') }}</div>
+                </div>
+                {% if appointment.confirmed_date %}
+                <div class="detail-row">
+                    <div class="detail-label">Confirmed</div>
+                    <div class="detail-value">{{ appointment.confirmed_date.strftime('%B %d, %Y at %I:%M %p') }}</div>
+                </div>
+                {% endif %}
+                {% if appointment.completed_date %}
+                <div class="detail-row">
+                    <div class="detail-label">Completed</div>
+                    <div class="detail-value">{{ appointment.completed_date.strftime('%B %d, %Y at %I:%M %p') }}</div>
+                </div>
+                {% endif %}
+                {% if appointment.cancelled_date %}
+                <div class="detail-row">
+                    <div class="detail-label">Cancelled</div>
+                    <div class="detail-value">{{ appointment.cancelled_date.strftime('%B %d, %Y at %I:%M %p') }}</div>
+                </div>
+                {% if appointment.cancellation_reason %}
+                <div class="detail-row">
+                    <div class="detail-label">Cancellation Reason</div>
+                    <div class="detail-value">{{ appointment.cancellation_reason }}</div>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+
+            <!-- Actions -->
+            {% if appointment.can_be_cancelled() %}
+            <div class="mt-4 pt-3 border-top">
+                <form method="POST" action="{{ url_for('citizen.cancel_appointment', appointment_id=appointment.id) }}" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-2"></i>Cancel Appointment
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

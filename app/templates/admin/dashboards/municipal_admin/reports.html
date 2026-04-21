@@ -1,0 +1,335 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid px-3 px-md-4 py-4" style="background: var(--ma-bg);">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2 class="mb-1" style="color: var(--ma-primary);">
+                <i class="bi bi-bar-chart-fill me-2"></i>Reports
+            </h2>
+            <p class="text-muted mb-0">View and export all municipal service request data.</p>
+        </div>
+        <div class="col-md-6 d-flex flex-column flex-md-row justify-content-md-end align-items-md-center gap-2 mt-3 mt-md-0">
+            <button type="submit" form="reports-filter-form" class="btn btn-primary btn-sm">
+                <i class="bi bi-bar-chart"></i> Generate Report
+            </button>
+            <a class="btn btn-outline-secondary btn-sm"
+               href="{{ url_for('municipal_admin.export_reports', export_format='pdf', **request.args.to_dict()) }}">
+                <i class="bi bi-file-earmark-pdf"></i> Export PDF
+            </a>
+            <a class="btn btn-outline-success btn-sm"
+               href="{{ url_for('municipal_admin.export_reports', export_format='excel', **request.args.to_dict()) }}">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export Excel
+            </a>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print
+            </button>
+        </div>
+    </div>
+
+    <div class="table-card mb-4">
+        <form id="reports-filter-form" method="GET" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Date Range</label>
+                <div class="d-flex gap-2">
+                    <input type="date" class="form-control" name="date_from" value="{{ request.args.get('date_from', '') }}">
+                    <input type="date" class="form-control" name="date_to" value="{{ request.args.get('date_to', '') }}">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Service Type</label>
+                <select class="form-select" name="service_type">
+                    <option value="all" {% if request.args.get('service_type', 'all') == 'all' %}selected{% endif %}>All Services</option>
+                    <option value="clearance" {% if request.args.get('service_type') == 'clearance' %}selected{% endif %}>Mayor's Clearance</option>
+                    <option value="marriage" {% if request.args.get('service_type') == 'marriage' %}selected{% endif %}>Marriage Applications</option>
+                    <option value="facility" {% if request.args.get('service_type') == 'facility' %}selected{% endif %}>Facility Requests</option>
+                    <option value="vehicle" {% if request.args.get('service_type') == 'vehicle' %}selected{% endif %}>Vehicle Requests</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select class="form-select" name="status">
+                    <option value="all" {% if request.args.get('status', 'all') == 'all' %}selected{% endif %}>All Statuses</option>
+                    <option value="submitted" {% if request.args.get('status') == 'submitted' %}selected{% endif %}>Submitted</option>
+                    <option value="pending" {% if request.args.get('status') == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="approved" {% if request.args.get('status') == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="completed" {% if request.args.get('status') == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="rejected" {% if request.args.get('status') == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-1">Total Requests</h6>
+                    <h3 class="mb-0">{{ stats.total_requests }}</h3>
+                    <small class="text-muted">All services</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-1">Pending Requests</h6>
+                    <h3 class="mb-0">{{ stats.pending_requests }}</h3>
+                    <small class="text-muted">Awaiting action</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-1">Approved Requests</h6>
+                    <h3 class="mb-0">{{ stats.approved_requests }}</h3>
+                    <small class="text-muted">Approval rate: {{ stats.approval_rate }}%</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-1">Completed Requests</h6>
+                    <h3 class="mb-0">{{ stats.completed_requests }}</h3>
+                    <small class="text-muted">Marked as completed</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Service Request Distribution</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-2">Number of requests per service type.</p>
+                    <canvas id="serviceDistributionChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Monthly Request Activity</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-2">Trend of request volume over time.</p>
+                    <canvas id="monthlyRequestsChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-pie-chart-fill me-2"></i>Approval Status Breakdown</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-2">Performance of request processing.</p>
+                    <canvas id="statusBreakdownChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reportsChartData"
+         data-service-counts='{{ stats.service_counts | tojson | safe }}'
+         data-monthly-labels='{{ monthly_labels | tojson | safe }}'
+         data-monthly-values='{{ monthly_values | tojson | safe }}'
+         data-approved="{{ stats.approved_requests }}"
+         data-pending="{{ stats.pending_requests }}"
+         data-rejected="{{ stats.rejected_requests }}"
+         data-completed="{{ stats.completed_requests }}">
+    </div>
+
+    <div class="table-card mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Requests Report</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="ma-table">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Service Type</th>
+                        <th>Requester</th>
+                        <th>Purpose</th>
+                        <th>Date Submitted</th>
+                        <th>Date Approved</th>
+                        <th>Date Completed</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if report_rows is defined and report_rows %}
+                        {% for row in report_rows %}
+                        <tr>
+                            <td>{{ row.request_id }}</td>
+                            <td>{{ row.service_type }}</td>
+                            <td>{{ row.requester }}</td>
+                            <td>{{ row.purpose }}</td>
+                            <td>{{ row.date_submitted }}</td>
+                            <td>{{ row.date_approved or '—' }}</td>
+                            <td>{{ row.date_completed or '—' }}</td>
+                            <td>
+                                <span class="status-badge status-{{ row.status_class or 'submitted' }}">{{ row.status_label }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No data available for the selected filters.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagination is defined and pagination.pages > 1 %}
+        <nav class="ma-pagination mt-3" aria-label="Reports pagination">
+            <a href="{{ url_for('municipal_admin.reports', page=pagination.prev_num, **request.args.to_dict()) }}"
+               class="{% if not pagination.has_prev %}disabled{% endif %}">← Previous</a>
+            <span class="ma-pagination-page">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+            <a href="{{ url_for('municipal_admin.reports', page=pagination.next_num, **request.args.to_dict()) }}"
+               class="{% if not pagination.has_next %}disabled{% endif %}">Next →</a>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const dataRoot = document.getElementById('reportsChartData');
+    let serviceCounts = { clearance: 0, marriage: 0, facility: 0, vehicle: 0 };
+    let monthlyLabels = [];
+    let monthlyValues = [];
+    let statusCounts = { approved: 0, pending: 0, rejected: 0, completed: 0 };
+
+    if (dataRoot) {
+        try {
+            serviceCounts = JSON.parse(dataRoot.dataset.serviceCounts || '{}');
+        } catch (e) {
+            serviceCounts = { clearance: 0, marriage: 0, facility: 0, vehicle: 0 };
+        }
+        try {
+            monthlyLabels = JSON.parse(dataRoot.dataset.monthlyLabels || '[]');
+            monthlyValues = JSON.parse(dataRoot.dataset.monthlyValues || '[]');
+        } catch (e) {
+            monthlyLabels = [];
+            monthlyValues = [];
+        }
+        statusCounts = {
+            approved: parseInt(dataRoot.dataset.approved || '0', 10),
+            pending: parseInt(dataRoot.dataset.pending || '0', 10),
+            rejected: parseInt(dataRoot.dataset.rejected || '0', 10),
+            completed: parseInt(dataRoot.dataset.completed || '0', 10)
+        };
+    }
+
+    const serviceCtx = document.getElementById('serviceDistributionChart');
+    if (serviceCtx) {
+        new Chart(serviceCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ["Mayor's Clearance", "Marriage Applications", "Facility Requests", "Vehicle Requests"],
+                datasets: [{
+                    data: [
+                        serviceCounts.clearance || 0,
+                        serviceCounts.marriage || 0,
+                        serviceCounts.facility || 0,
+                        serviceCounts.vehicle || 0
+                    ],
+                    backgroundColor: ['#2563EB', '#10B981', '#FBBF24', '#EF4444']
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+
+    const monthlyCtx = document.getElementById('monthlyRequestsChart');
+    if (monthlyCtx) {
+        new Chart(monthlyCtx, {
+            type: 'line',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: 'Requests',
+                    data: monthlyValues,
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        precision: 0
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    const statusCtx = document.getElementById('statusBreakdownChart');
+    if (statusCtx) {
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Approved', 'Pending', 'Rejected', 'Completed'],
+                datasets: [{
+                    data: [
+                        statusCounts.approved,
+                        statusCounts.pending,
+                        statusCounts.rejected,
+                        statusCounts.completed
+                    ],
+                    backgroundColor: ['#10B981', '#FBBF24', '#EF4444', '#2563EB']
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+});
+</script>
+
+<style>
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.status-submitted { background-color: #0d6efd; color: #fff; }
+.status-approved { background-color: #198754; color: #fff; }
+.status-completed { background-color: #0b5ed7; color: #fff; }
+.status-rejected { background-color: #dc3545; color: #fff; }
+.status-pending { background-color: #ffc107; color: #212529; }
+</style>
+{% endblock %}
+

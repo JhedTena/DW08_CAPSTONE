@@ -1,0 +1,182 @@
+{% extends "admin/layout.html" %}
+{% block title %}Dispatch Details{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/mho_staff/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<style>
+    body { font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; }
+    .page-container { max-width: 1600px; margin: 0 auto; padding: 2rem; }
+    .mho-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); padding: 1rem; }
+    .title { font-size: 1.5rem; font-weight: 900; color: #0f172a; margin: 0; }
+    .subtitle { color: #6b7280; margin: .25rem 0 0; font-size: .9rem; }
+    .kv { display: grid; grid-template-columns: 190px 1fr; gap: .35rem .75rem; font-size: .92rem; }
+    .kv .k { color: #64748b; font-weight: 900; }
+    .kv .v { color: #334155; }
+    .status-pill { font-size: .75rem; font-weight: 900; padding: .2rem .6rem; border-radius: 999px; display: inline-flex; }
+    .st-scheduled { background: #dbeafe; color: #1d4ed8; }
+    .st-dispatched { background: #e0e7ff; color: #3730a3; }
+    .st-ongoing { background: #fef3c7; color: #92400e; }
+    .st-completed { background: #dcfce7; color: #166534; }
+    .btn-clean { border-radius: 10px; font-weight: 900; }
+</style>
+
+{% set status_label = 'Scheduled' %}
+{% set status_class = 'st-scheduled' %}
+{% if dispatch.current_status == 'scheduled' %}
+  {% set status_label = 'Scheduled' %}
+  {% set status_class = 'st-scheduled' %}
+{% elif dispatch.current_status == 'in_transit' %}
+  {% set status_label = 'Ongoing' %}
+  {% set status_class = 'st-ongoing' %}
+{% elif dispatch.current_status == 'completed' %}
+  {% set status_label = 'Completed' %}
+  {% set status_class = 'st-completed' %}
+{% endif %}
+
+<div class="page-container">
+    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
+        <div>
+            <h1 class="title">Dispatch Details</h1>
+            <p class="subtitle">
+                {{ dispatch.dispatch_id }} • {{ dispatch.request_code }} •
+                <span class="status-pill {{ status_class }}">{{ status_label }}</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('mho_staff.dispatch_monitoring') }}" class="btn btn-outline-secondary btn-clean">
+                <i class="fas fa-arrow-left me-1"></i>Back to Dispatch Management
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="mho-card mb-3">
+                <h5 class="fw-bold mb-3">Dispatch Information</h5>
+                <div class="kv">
+                    <div class="k">Dispatch ID</div><div class="v">{{ dispatch.dispatch_id }}</div>
+                    <div class="k">Request ID</div><div class="v">{{ dispatch.request_code }}</div>
+                    <div class="k">Patient Name</div><div class="v">{{ dispatch.patient_name }}</div>
+                    <div class="k">Contact Number</div><div class="v">{{ dispatch.contact_number or 'N/A' }}</div>
+                    <div class="k">Pickup Location</div><div class="v">{{ dispatch.pickup_location or 'N/A' }}</div>
+                    <div class="k">Destination</div><div class="v">{{ dispatch.destination or 'N/A' }}</div>
+                    <div class="k">Assigned Ambulance</div><div class="v">{{ dispatch.ambulance }}</div>
+                    <div class="k">Assigned Driver</div><div class="v">{{ dispatch.driver }}</div>
+                    <div class="k">Assigned Medical Personnel</div><div class="v">{{ dispatch.nurse }}</div>
+                </div>
+            </div>
+
+            <div class="mho-card">
+                <h5 class="fw-bold mb-3">Timeline</h5>
+                <div class="kv">
+                    <div class="k">Dispatch Time</div><div class="v">{{ dispatch.dispatch_time.strftime('%B %d, %Y %I:%M %p') if dispatch.dispatch_time else 'Not set' }}</div>
+                    <div class="k">Arrival Time</div><div class="v">{{ dispatch.arrival_time.strftime('%B %d, %Y %I:%M %p') if dispatch.arrival_time else 'Not set' }}</div>
+                    <div class="k">Completion Time</div><div class="v">{{ dispatch.completion_time.strftime('%B %d, %Y %I:%M %p') if dispatch.completion_time else 'Not set' }}</div>
+                    <div class="k">Current Status</div><div class="v"><span class="status-pill {{ status_class }}">{{ status_label }}</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="mho-card mb-3">
+                <h5 class="fw-bold mb-2">Assignment Section</h5>
+                <div class="small text-muted mb-3">Assign resources (ready for UI + system implementation).</div>
+                <div class="kv">
+                    <div class="k">Ambulance Unit</div><div class="v">{{ dispatch.ambulance }}</div>
+                    <div class="k">Driver</div><div class="v">{{ dispatch.driver }}</div>
+                    <div class="k">Medical Personnel</div><div class="v">{{ dispatch.nurse }}</div>
+                </div>
+            </div>
+
+            <div class="mho-card mb-3">
+                <h5 class="fw-bold mb-2">Status Workflow</h5>
+                <div class="small text-muted">Scheduled → Dispatched → Ongoing → Completed</div>
+            </div>
+
+            <div class="mho-card">
+                <h5 class="fw-bold mb-3">Actions</h5>
+                <div class="d-grid gap-2">
+                    {% if dispatch.current_status == 'scheduled' %}
+                        <button class="btn btn-success btn-clean btn-dispatch"
+                                data-request-id="{{ dispatch.request_id }}"
+                                data-patient-name="{{ dispatch.patient_name|e }}"
+                                data-vehicle-id="{{ dispatch.ambulance|e }}"
+                                data-driver-name="{{ dispatch.driver|e }}"
+                                data-nurse-name="{{ dispatch.nurse|e }}"
+                                data-destination="{{ dispatch.destination|e }}">
+                            Dispatch Ambulance
+                        </button>
+                    {% endif %}
+
+                    {% if dispatch.current_status == 'in_transit' %}
+                        <button class="btn btn-primary btn-clean btn-arrived"
+                                data-request-id="{{ dispatch.request_id }}"
+                                data-patient-name="{{ dispatch.patient_name|e }}"
+                                data-vehicle-id="{{ dispatch.ambulance|e }}"
+                                data-driver-name="{{ dispatch.driver|e }}"
+                                data-destination="{{ dispatch.destination|e }}">
+                            Mark as Ongoing / Arrived
+                        </button>
+                        <button class="btn btn-success btn-clean btn-complete"
+                                data-request-id="{{ dispatch.request_id }}"
+                                data-patient-name="{{ dispatch.patient_name|e }}"
+                                data-vehicle-id="{{ dispatch.ambulance|e }}"
+                                data-driver-name="{{ dispatch.driver|e }}"
+                                data-destination="{{ dispatch.destination|e }}">
+                            Mark as Completed
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Reuse existing endpoints from Dispatch Management page
+    function updateStatus(requestId, status) {
+        fetch(`/admin/mho-staff/update-dispatch-status/${requestId}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({status: status})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) location.reload();
+            else alert('Error: ' + data.message);
+        })
+        .catch(() => alert('An error occurred'));
+    }
+
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.btn-dispatch')) {
+            const btn = e.target.closest('.btn-dispatch');
+            updateStatus(parseInt(btn.dataset.requestId), 'on_the_way');
+        }
+        if (e.target.closest('.btn-arrived')) {
+            const btn = e.target.closest('.btn-arrived');
+            updateStatus(parseInt(btn.dataset.requestId), 'arrived');
+        }
+        if (e.target.closest('.btn-complete')) {
+            const btn = e.target.closest('.btn-complete');
+            const notes = prompt('Completion notes (required):');
+            if (!notes) return;
+            fetch(`/admin/mho-staff/update-dispatch-status/${parseInt(btn.dataset.requestId)}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({status: 'completed', notes: notes})
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) location.reload();
+                else alert('Error: ' + data.message);
+            })
+            .catch(() => alert('An error occurred'));
+        }
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,165 @@
+{% extends "admin/layout.html" %}
+{% block title %}View Vehicle Request{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h2 class="mb-0">
+                        <i class="fas fa-ambulance me-2"></i>Vehicle Request Details
+                    </h2>
+                    <p class="mb-0">Request ID: #{{ request.id }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    <!-- Request Information -->
+                    <h5 class="mb-3">Request Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Request ID:</strong> #{{ request.id }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Status:</strong> 
+                            <span class="badge bg-{{ 'success' if request.status == 'approved' else 'warning' if request.status == 'pending' else 'danger' }}">
+                                {{ request.status.title() }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Requester Name:</strong> {{ request.requester_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Contact Number:</strong> {{ request.contact_number }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Vehicle Type:</strong> 
+                            <span class="badge bg-danger">{{ request.vehicle_type.replace('_', ' ').title() }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Destination:</strong> {{ request.destination }}
+                        </div>
+                    </div>
+                    {% if request.patient_name %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Patient Name:</strong> {{ request.patient_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Illness Description:</strong> {{ request.illness_description }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if request.purpose %}
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Purpose:</strong> {{ request.purpose }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Requested Date:</strong> {{ request.requested_date.strftime('%B %d, %Y') }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Requested Time:</strong> {{ request.requested_time.strftime('%I:%M %p') }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Submitted Date:</strong> {{ request.submitted_date.strftime('%B %d, %Y %I:%M %p') }}
+                        </div>
+                        {% if request.approved_date %}
+                        <div class="col-md-6">
+                            <strong>Approved Date:</strong> {{ request.approved_date.strftime('%B %d, %Y %I:%M %p') }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Documents -->
+                    <hr>
+                    <h5 class="mb-3">Documents</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Request Letter:</strong>
+                            {% if request.request_letter_filename %}
+                                <a href="{{ url_for('secretary.view_document', request_id=request.id, document_type='request_letter') }}" target="_blank" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                            {% else %}
+                                <span class="text-muted">Not uploaded</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Certificate of Indigency:</strong>
+                            {% if request.indigency_cert_filename %}
+                                <a href="{{ url_for('secretary.view_document', request_id=request.id, document_type='indigency_cert') }}" target="_blank" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                            {% else %}
+                                <span class="text-muted">Not uploaded</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            {% if request.status == 'pending' %}
+                                <button class="btn btn-success" onclick="verifyRequest({{ request.id }})">
+                                    <i class="fas fa-check me-1"></i>Verify and Forward
+                                </button>
+                            {% endif %}
+                            <a href="{{ url_for('secretary.vehicle_requests') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function verifyRequest(requestId) {
+    if (confirm('Verify and forward this request to Municipal Admin?')) {
+        fetch(`/admin/secretary/vehicle-requests/verify/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Request verified and forwarded successfully!');
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while verifying the request.');
+        });
+    }
+}
+</script>
+{% endblock %}
+

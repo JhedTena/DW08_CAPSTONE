@@ -1,0 +1,399 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+{% block title %}Facility Requests Management{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid px-3 px-md-4 py-4" style="background: var(--ma-bg);" id="fr-list-root"
+     data-url-facility-detail="{{ url_for('municipal_admin.facility_request_detail_json', request_id=999001) }}"
+     data-url-verify="{{ url_for('municipal_admin.verify_facility_documents', request_id=999001) }}"
+     data-url-reject="{{ url_for('municipal_admin.reject_facility_request_json', request_id=999001) }}">
+    <div id="frVerifySuccessBanner" class="mb-3" hidden></div>
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-1" style="color: var(--ma-primary);"><i class="bi bi-building me-2"></i>Facility Requests Management</h2>
+            <p class="text-muted mb-0">View and manage government facility requests</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="table-card mb-4">
+        <form method="GET" class="row g-3" id="facilityFiltersForm">
+            <div class="col-md-3">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>All Statuses</option>
+                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="facility_type" class="form-label">Facility Type</label>
+                <select class="form-select" id="facility_type" name="facility_type">
+                    <option value="">All Types</option>
+                    <option value="covered_court" {% if current_facility_type == 'covered_court' %}selected{% endif %}>Covered Court</option>
+                    <option value="recs_village" {% if current_facility_type == 'recs_village' %}selected{% endif %}>RECS Village</option>
+                    <option value="evacuation_center" {% if current_facility_type == 'evacuation_center' %}selected{% endif %}>Evacuation Center</option>
+                    <option value="one_stop_shop" {% if current_facility_type == 'one_stop_shop' %}selected{% endif %}>One-Stop-Shop</option>
+                    <option value="als_center" {% if current_facility_type == 'als_center' %}selected{% endif %}>ALS Center</option>
+                    <option value="audio_video_equipment" {% if current_facility_type == 'audio_video_equipment' %}selected{% endif %}>Audio/Video Equipment</option>
+                    <option value="other" {% if current_facility_type == 'other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="search" class="form-label">Search</label>
+                <input type="text" class="form-control" id="search" name="search"
+                       placeholder="Search by name, purpose..." value="{{ current_search or '' }}">
+            </div>
+        </form>
+    </div>
+
+    <!-- Facility Requests List -->
+    <div class="table-card">
+        {% if requests %}
+        <div class="table-responsive">
+            <table class="ma-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Citizen</th>
+                        <th>Facility</th>
+                        <th>Date / Time</th>
+                        <th>Duration</th>
+                        <th>Availability</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in requests %}
+                    {% set req = item.request %}
+                    <tr>
+                        <td><strong>#{{ req.id }}</strong></td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span>{{ req.citizen.get_full_name() if req.citizen else (req.requester_name or 'N/A') }}</span>
+                                <small class="text-muted">{{ req.contact_number or '-' }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ req.facility_type.replace('_', ' ').title() }}</span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span>{{ req.requested_date.strftime('%b %d, %Y') }}</span>
+                                <small class="text-muted">{{ req.requested_time.strftime('%I:%M %p') if req.requested_time else '-' }}</small>
+                            </div>
+                        </td>
+                        <td>{{ req.duration_hours or 4 }}h</td>
+                        <td>
+                            {% if item.availability %}
+                                {% if item.availability.is_available %}
+                                    <span class="badge bg-success">Available</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark" title="{{ item.availability.conflict_message }}">Conflict</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if req.status == 'pending' %}
+                                <span class="status-badge status-pending">Pending</span>
+                            {% elif req.status == 'approved' %}
+                                <span class="status-badge status-completed">Approved</span>
+                            {% elif req.status == 'completed' %}
+                                <span class="status-badge status-completed">Completed</span>
+                            {% elif req.status == 'rejected' %}
+                                <span class="status-badge status-rejected">Rejected</span>
+                            {% else %}
+                                <span class="status-badge status-submitted">{{ req.status|title }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ req.submitted_date.strftime('%b %d, %Y') if req.submitted_date else '-' }}</td>
+                        <td>
+                            <button type="button" class="ma-btn-view btn btn-sm fr-open-doc" data-request-id="{{ req.id }}" title="View documents">
+                                <i class="bi bi-eye"></i> View
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagination and pagination.pages > 1 %}
+        <nav class="ma-pagination mt-3" aria-label="Facility requests pagination">
+            <a href="{{ url_for('municipal_admin.facility_requests', page=pagination.prev_num, status=current_status, facility_type=current_facility_type, search=current_search) }}" class="{% if not pagination.has_prev %}disabled{% endif %}">← Previous</a>
+            <span class="ma-pagination-page">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+            <a href="{{ url_for('municipal_admin.facility_requests', page=pagination.next_num, status=current_status, facility_type=current_facility_type, search=current_search) }}" class="{% if not pagination.has_next %}disabled{% endif %}">Next →</a>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-building text-muted" style="font-size: 2.5rem;"></i>
+            <p class="mt-2 mb-0 text-muted">No facility requests found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="frDocModal" tabindex="-1" aria-labelledby="frDocModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="h5 mb-0" id="frDocModalTitle">Facility Request Documents</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-2" id="frDocModalBody">
+                <div class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm" role="status"></div></div>
+            </div>
+            <div class="modal-footer border-0 pt-0 d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <div class="ms-auto d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-outline-danger" id="frDocRejectBtn" hidden disabled>
+                        <i class="bi bi-x-circle me-1"></i> Reject
+                    </button>
+                    <button type="button" class="btn btn-primary" id="frDocVerifyBtn" hidden disabled>
+                        <i class="bi bi-check2-circle me-1"></i> Verify
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.fr-doc-sec { border: 1px solid #E5E7EB; border-radius: 10px; background: #fff; padding: .9rem 1rem; margin-bottom: .75rem; }
+.fr-doc-sec-title { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #64748B; margin-bottom: .55rem; }
+.fr-doc-table { width: 100%; font-size: .875rem; border-collapse: collapse; }
+.fr-doc-table th { width: 32%; text-align: left; font-weight: 600; color: #64748B; padding: .35rem .5rem .35rem 0; vertical-align: top; }
+.fr-doc-table td { padding: .35rem 0; color: #111827; }
+.fr-doc-card { border: 1px solid #E5E7EB; border-radius: 10px; padding: 1rem; text-align: center; background: #fafafa; }
+.fr-doc-card.ok { border-color: #bbf7d0; background: #f0fdf4; }
+.fr-doc-card.bad { border-color: #fecaca; background: #fef2f2; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var root = document.getElementById('fr-list-root');
+    var form = document.getElementById('facilityFiltersForm');
+    if (!form || !root) return;
+
+    var successBanner = document.getElementById('frVerifySuccessBanner');
+    var verifyFlashMsg = null;
+    try { verifyFlashMsg = sessionStorage.getItem('maFacilityVerifySuccess'); } catch (e) {}
+    if (verifyFlashMsg && successBanner) {
+        try { sessionStorage.removeItem('maFacilityVerifySuccess'); } catch (e2) {}
+        successBanner.removeAttribute('hidden');
+        successBanner.innerHTML = '<div class="alert alert-success alert-dismissible fade show shadow-sm mb-0" role="alert">'
+            + '<i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>'
+            + '<span></span>'
+            + '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+        var span = successBanner.querySelector('span');
+        if (span) span.textContent = verifyFlashMsg;
+    }
+
+    var status = document.getElementById('status');
+    var facilityType = document.getElementById('facility_type');
+    var search = document.getElementById('search');
+    var detailTpl = root.getAttribute('data-url-facility-detail') || '';
+    var verifyTpl = root.getAttribute('data-url-verify') || '';
+    var rejectTpl = root.getAttribute('data-url-reject') || '';
+    var modalEl = document.getElementById('frDocModal');
+    var bodyEl = document.getElementById('frDocModalBody');
+    var titleEl = document.getElementById('frDocModalTitle');
+    var verifyBtn = document.getElementById('frDocVerifyBtn');
+    var rejectBtn = document.getElementById('frDocRejectBtn');
+
+    function submitForm() {
+        if (form.requestSubmit) form.requestSubmit();
+        else form.submit();
+    }
+
+    if (status) status.addEventListener('change', submitForm);
+    if (facilityType) facilityType.addEventListener('change', submitForm);
+
+    if (search) {
+        var t = null;
+        search.addEventListener('input', function () {
+            window.clearTimeout(t);
+            t = window.setTimeout(submitForm, 450);
+        });
+    }
+
+    function idUrl(tpl, id) { return tpl.replace('999001', String(id)); }
+    function esc(s) {
+        if (s == null || s === '') return '';
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+    function rowTable(label, value) {
+        return '<tr><th>' + esc(label) + '</th><td>' + esc(value != null && value !== '' ? value : '—') + '</td></tr>';
+    }
+    function renderFacilityModal(d) {
+        var docCardClass = d.all_docs_ok ? 'ok' : 'bad';
+        var docInner = '';
+        if (d.request_letter_filename && d.request_letter_url) {
+            docInner = '<p class="mb-2 small text-break"><strong>' + esc(d.request_letter_filename) + '</strong></p>'
+                + '<div class="d-flex flex-wrap justify-content-center gap-2">'
+                + '<a href="' + esc(d.request_letter_url) + '" target="_blank" rel="noopener" class="btn btn-sm btn-primary">View</a>'
+                + '<a href="' + esc(d.request_letter_url) + '" download class="btn btn-sm btn-outline-secondary">Download</a>'
+                + '</div>';
+        } else {
+            docInner = '<p class="text-danger mb-1"><strong>Not Uploaded</strong></p>'
+                + '<small class="text-muted">No request letter was submitted</small>';
+        }
+        var verAlert = d.all_docs_ok ? 'alert-success' : 'alert-warning';
+        var verTitle = d.all_docs_ok ? 'All Required Documents Submitted' : 'Missing Required Documents';
+        var verIcon = d.all_docs_ok ? 'check-circle' : 'exclamation-triangle';
+
+        return ''
+            + '<section class="fr-doc-sec"><h3 class="fr-doc-sec-title">Citizen Information</h3>'
+            + '<table class="fr-doc-table">'
+            + rowTable('Name', d.citizen_name)
+            + rowTable('Email', d.citizen_email)
+            + rowTable('Phone Number', d.citizen_phone)
+            + rowTable('Address', d.citizen_address)
+            + '</table></section>'
+            + '<section class="fr-doc-sec"><h3 class="fr-doc-sec-title">Request Information</h3>'
+            + '<table class="fr-doc-table">'
+            + rowTable('Request ID', '#' + String(d.id))
+            + rowTable('Facility Type', d.facility_type)
+            + rowTable('Purpose', d.purpose)
+            + rowTable('Requested Date & Time', d.requested_date_display)
+            + rowTable('Duration', (d.duration_hours != null && d.duration_hours !== '') ? (String(d.duration_hours) + ' hour(s)') : '—')
+            + rowTable('Status', d.status_display)
+            + '</table></section>'
+            + '<section class="fr-doc-sec"><h3 class="fr-doc-sec-title">Uploaded Documents</h3>'
+            + '<div class="fr-doc-card ' + docCardClass + '">'
+            + '<div class="fw-semibold mb-2">Request Letter</div>' + docInner
+            + '</div></section>'
+            + '<section class="fr-doc-sec mb-0"><h3 class="fr-doc-sec-title">Document Verification Status</h3>'
+            + '<div class="alert ' + verAlert + ' mb-0 d-flex align-items-start gap-2">'
+            + '<i class="bi bi-' + verIcon + ' fs-4"></i>'
+            + '<div><strong>' + esc(verTitle) + '</strong><p class="mb-0 small mt-1">' + esc(d.verification_message) + '</p></div>'
+            + '</div></section>';
+    }
+
+    function wireVerify(d) {
+        if (!verifyBtn || !verifyTpl) return;
+        verifyBtn.hidden = true;
+        verifyBtn.disabled = true;
+        verifyBtn.onclick = null;
+        if (!d.can_verify) return;
+        verifyBtn.hidden = false;
+        verifyBtn.disabled = false;
+        verifyBtn.onclick = function () {
+            if (!d.all_docs_ok) {
+                if (!window.confirm('Required documents are incomplete or missing. Approve this request anyway? The citizen will be notified.')) return;
+            } else if (!window.confirm('Approve this facility request? Documents will be marked verified and the citizen will be notified.')) {
+                return;
+            }
+            verifyBtn.disabled = true;
+            fetch(idUrl(verifyTpl, d.id), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}'
+            })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                .then(function (res) {
+                    verifyBtn.disabled = false;
+                    if (res.ok && res.j.success) {
+                        var okText = (res.j && res.j.message) || 'Verification complete. The facility request has been approved.';
+                        try { sessionStorage.setItem('maFacilityVerifySuccess', okText); } catch (e) {}
+                        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                        window.location.reload();
+                        return;
+                    }
+                    window.alert((res.j && res.j.message) || 'Could not approve / verify request.');
+                })
+                .catch(function () {
+                    verifyBtn.disabled = false;
+                    window.alert('Could not approve / verify request.');
+                });
+        };
+    }
+
+    function wireReject(d) {
+        if (!rejectBtn || !rejectTpl) return;
+        rejectBtn.hidden = true;
+        rejectBtn.disabled = true;
+        rejectBtn.onclick = null;
+        if (!d.can_reject) return;
+        rejectBtn.hidden = false;
+        rejectBtn.disabled = false;
+        rejectBtn.onclick = function () {
+            var reason = window.prompt('Rejection reason (required):', '');
+            if (reason === null) return;
+            reason = (reason || '').trim();
+            if (!reason) {
+                window.alert('Please enter a rejection reason.');
+                return;
+            }
+            if (!window.confirm('Reject this facility request? The citizen will be notified.')) return;
+            rejectBtn.disabled = true;
+            fetch(idUrl(rejectTpl, d.id), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ rejection_reason: reason })
+            })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                .then(function (res) {
+                    rejectBtn.disabled = false;
+                    if (res.ok && res.j.success) {
+                        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                        window.location.reload();
+                        return;
+                    }
+                    window.alert((res.j && res.j.message) || 'Could not reject request.');
+                })
+                .catch(function () {
+                    rejectBtn.disabled = false;
+                    window.alert('Could not reject request.');
+                });
+        };
+    }
+
+    function openFacilityModal(id) {
+        if (!modalEl || !bodyEl || !titleEl || !id) return;
+        titleEl.textContent = 'Facility Request Documents';
+        bodyEl.innerHTML = '<div class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm" role="status"></div></div>';
+        if (verifyBtn) {
+            verifyBtn.hidden = true;
+            verifyBtn.disabled = true;
+            verifyBtn.onclick = null;
+        }
+        if (rejectBtn) {
+            rejectBtn.hidden = true;
+            rejectBtn.disabled = true;
+            rejectBtn.onclick = null;
+        }
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        fetch(idUrl(detailTpl, id), { credentials: 'same-origin' })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+            .then(function (res) {
+                if (!res.ok || !res.j.success) throw new Error((res.j && res.j.message) || 'Could not load details.');
+                var d = res.j;
+                if (d.kind !== 'facility') throw new Error('Invalid response.');
+                titleEl.textContent = 'Facility Request Documents - Request #' + d.id;
+                bodyEl.innerHTML = renderFacilityModal(d);
+                wireVerify(d);
+                wireReject(d);
+            })
+            .catch(function (err) {
+                bodyEl.innerHTML = '<p class="text-danger mb-0">' + esc(err && err.message ? err.message : 'Could not load details.') + '</p>';
+            });
+    }
+
+    root.querySelectorAll('.fr-open-doc').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            openFacilityModal(btn.getAttribute('data-request-id'));
+        });
+    });
+});
+</script>
+{% endblock %}

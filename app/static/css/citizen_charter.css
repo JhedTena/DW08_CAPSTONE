@@ -1,0 +1,1834 @@
+/* ===================================================
+   CITIZEN CHARTER CSS
+   Modern, Professional Government Service Styling
+   Enhanced Layout with Better Space Utilization
+   =================================================== */
+
+/* ===================================================
+   1. GENERAL & LAYOUT
+   =================================================== */
+
+/* Ensure navbar is always accessible and on top */
+body:has(.citizen-charter-container) .navbar,
+body:has(.citizen-charter-index) .navbar {
+    z-index: 1050 !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    pointer-events: auto !important;
+}
+
+body:has(.citizen-charter-container) .navbar *,
+body:has(.citizen-charter-index) .navbar * {
+    pointer-events: auto !important;
+}
+
+body:has(.citizen-charter-container) .dropdown-menu,
+body:has(.citizen-charter-index) .dropdown-menu {
+    z-index: 1051 !important;
+    pointer-events: auto !important;
+}
+
+/* Override Bootstrap container and main content for full-width layout */
+body:has(.citizen-charter-container) .main-content,
+body:has(.citizen-charter-index) .main-content {
+    padding-top: 70px !important; /* Account for fixed navbar */
+    margin: 0 !important;
+}
+
+/* Override ALL containers within main-content when citizen charter is present */
+body:has(.citizen-charter-container) .main-content .container,
+body:has(.citizen-charter-index) .main-content .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Specifically target the flash message container */
+body:has(.citizen-charter-container) .main-content > .container.mt-5,
+body:has(.citizen-charter-index) .main-content > .container.mt-5 {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* Target the main content container */
+body:has(.citizen-charter-container) .main-content > .container.my-4,
+body:has(.citizen-charter-index) .main-content > .container.my-4 {
+    margin: 0 !important;
+}
+
+/* Additional targeting for the main citizen charter index page */
+.citizen-charter-index {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* Add padding to the charter main content for index page */
+.citizen-charter-index .charter-main-content {
+    padding: 20px 30px;
+}
+
+.citizen-charter-index .quick-instructions,
+.citizen-charter-index .quick-stats,
+.citizen-charter-index .content-area {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+@media (max-width: 768px) {
+    .citizen-charter-index .charter-main-content {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 576px) {
+    .citizen-charter-index .charter-main-content {
+        padding: 10px;
+    }
+}
+
+/* Fallback for browsers that don't support :has() */
+.citizen-charter-container,
+.citizen-charter-index {
+    margin-left: -15px !important;
+    margin-right: -15px !important;
+    margin-top: -1.5rem !important;
+}
+
+@supports selector(:has(*)) {
+    .citizen-charter-container,
+    .citizen-charter-index {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        margin-top: 0 !important;
+    }
+}
+
+.citizen-charter-container {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color: #1f2937;
+    line-height: 1.6;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+
+.charter-wrapper {
+    display: flex;
+    min-height: 100vh;
+    background: #f9fafb;
+    margin: 0;
+    padding: 0;
+}
+
+.charter-wrapper-no-sidebar {
+    display: block;
+}
+
+.charter-sidebar {
+    position: sticky;
+    top: 0;
+    width: 260px;
+    height: 100vh;
+    background: white;
+    border-right: 1px solid #e5e7eb;
+    overflow-y: auto;
+    padding: 16px;
+    z-index: 100;
+    display: none; /* Hide sidebar by default */
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.charter-main {
+    flex: 1;
+    padding: 0;
+    overflow-y: auto;
+    max-width: 100%;
+}
+
+.charter-main-full {
+    width: 100%;
+}
+
+.service-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.service-nav-item {
+    margin-bottom: 8px;
+}
+
+.service-nav-link {
+    display: block;
+    padding: 10px 12px;
+    color: #374151;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border-left: 2px solid transparent;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.service-nav-link:hover {
+    background: #f3f4f6;
+    color: #1e40af;
+    border-left-color: #1e40af;
+}
+
+.service-nav-link.active {
+    background: #eff6ff;
+    color: #1e40af;
+    border-left-color: #1e40af;
+    font-weight: 600;
+}
+
+.sidebar-header {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.sidebar-header h4 {
+    color: #111827;
+    font-size: 1rem;
+    margin: 0 0 4px 0;
+    font-weight: 600;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.sidebar-header .text-muted {
+    font-size: 0.875rem;
+    color: #6b7280 !important;
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ===================================================
+   2. HEADER SECTION
+   =================================================== */
+
+.charter-header {
+    background: #ffffff;
+    color: #1f2937;
+    padding: 1.5rem 2rem;
+    text-align: left;
+    margin: 0 0 32px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.charter-header-compact {
+    padding: 1.25rem 2rem;
+    margin: 0 0 32px 0;
+}
+
+.charter-header h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 0.375rem;
+    color: #111827;
+    line-height: 1.3;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: -0.01em;
+}
+
+.charter-header h1 i {
+    display: none;
+}
+
+.charter-header .lead {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    margin-bottom: 0.125rem;
+    color: #6b7280;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.charter-header .charter-subtitle {
+    font-size: 0.8125rem;
+    margin: 0;
+    color: #9ca3af;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+}
+
+.charter-header .office-info {
+    width: 100%;
+}
+
+/* ===================================================
+   3. CARD COMPONENTS
+   =================================================== */
+
+.card {
+    border: none;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background: white;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.card-header {
+    border-bottom: none;
+    padding: 1.25rem 1.5rem;
+    font-weight: 600;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.card-title {
+    color: #2d3748;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.card.shadow-sm {
+    box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
+}
+
+/* Card Header Color Variants */
+.card-header.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.card-header.bg-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%) !important;
+}
+
+.card-header.bg-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #117a8b 100%) !important;
+}
+
+.card-header.bg-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%) !important;
+}
+
+.card-header.bg-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%) !important;
+}
+
+.card-header.bg-success {
+    background: linear-gradient(135deg, #28a745 0%, #218838 100%) !important;
+}
+
+/* ===================================================
+   4. OFFICE SELECTION BUTTONS
+   =================================================== */
+
+.btn-office {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: 3px solid transparent;
+    border-radius: 0.75rem;
+    padding: 1.5rem 1rem;
+    transition: all 0.3s ease;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-office::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-office:hover::before {
+    left: 100%;
+}
+
+.btn-office:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    color: white;
+    border-color: #667eea;
+}
+
+.btn-office.active {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    border-color: #38a169;
+    box-shadow: 0 6px 16px rgba(72, 187, 120, 0.4);
+    transform: scale(1.03);
+}
+
+.btn-office i {
+    color: rgba(255, 255, 255, 0.95);
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+    transition: transform 0.3s ease;
+}
+
+.btn-office:hover i {
+    transform: scale(1.1);
+}
+
+.btn-office:active {
+    transform: scale(0.98);
+}
+
+.btn-office strong {
+    display: block;
+    font-size: 1rem;
+}
+
+/* ===================================================
+   5. OFFICE SECTIONS
+   =================================================== */
+
+.office-section {
+    animation: fadeInUp 0.6s ease-in-out;
+    margin-bottom: 2rem;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.office-section .card {
+    border-left: 4px solid #667eea;
+}
+
+/* ===================================================
+   6. SERVICE STANDARDS SECTION
+   =================================================== */
+
+.service-standards .d-flex {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.3s ease;
+}
+
+.service-standards .d-flex:hover {
+    background-color: #f7fafc;
+}
+
+.service-standards i {
+    font-size: 2.5rem;
+}
+
+.service-standards h5 {
+    color: #2d3748;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.service-standards .text-muted {
+    color: #718096 !important;
+    font-size: 0.9rem;
+}
+
+/* ===================================================
+   7. TABLES
+   =================================================== */
+
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table thead th {
+    background-color: #f7fafc;
+    font-weight: 600;
+    color: #2d3748;
+    border-bottom: 2px solid #e2e8f0;
+    padding: 1rem;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+    color: #4a5568;
+}
+
+.table-hover tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f7fafc;
+    cursor: pointer;
+}
+
+.table-borderless tbody tr td {
+    border: none;
+}
+
+.table-responsive {
+    border-radius: 0.5rem;
+    overflow-x: auto;
+}
+
+/* ===================================================
+   8. CONTACT & OFFICE HOURS
+   =================================================== */
+
+.contact-info i {
+    font-size: 1.25rem;
+}
+
+.office-hours-table td {
+    padding: 0.75rem 1rem;
+}
+
+.office-hours-table strong {
+    color: #2d3748;
+}
+
+/* ===================================================
+   9. FEEDBACK & COMPLAINTS SECTION
+   =================================================== */
+
+.feedback-complaint-card {
+    height: 100%;
+    border-width: 2px;
+}
+
+.feedback-complaint-card ol,
+.feedback-complaint-card ul {
+    padding-left: 1.5rem;
+}
+
+.feedback-complaint-card li {
+    margin-bottom: 0.5rem;
+    color: #4a5568;
+}
+
+.alert {
+    border-radius: 0.5rem;
+    border: none;
+    padding: 1rem 1.25rem;
+}
+
+.alert-info {
+    background-color: #e6f7ff;
+    color: #0c5460;
+    border-left: 4px solid #17a2b8;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border-left: 4px solid #ffc107;
+}
+
+/* ===================================================
+   10. BADGES & LABELS
+   =================================================== */
+
+.badge {
+    padding: 0.5em 0.85em;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-radius: 0.5rem;
+    letter-spacing: 0.3px;
+}
+
+.badge-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.badge-success {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+}
+
+.badge-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+}
+
+.badge-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+}
+
+/* ===================================================
+   11. BUTTONS
+   =================================================== */
+
+.btn-lg {
+    padding: 0.875rem 1.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-lg:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    border: none;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #38a169 0%, #48bb78 100%);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #f56565 0%, #c53030 100%);
+    border: none;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #c53030 0%, #f56565 100%);
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+    border: none;
+}
+
+.btn-info:hover {
+    background: linear-gradient(135deg, #3182ce 0%, #4299e1 100%);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+    border: none;
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #4a5568 0%, #718096 100%);
+}
+
+/* ===================================================
+   12. ICONS
+   =================================================== */
+
+.bi {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.text-primary {
+    color: #667eea !important;
+}
+
+.text-success {
+    color: #48bb78 !important;
+}
+
+.text-danger {
+    color: #f56565 !important;
+}
+
+.text-warning {
+    color: #ed8936 !important;
+}
+
+.text-info {
+    color: #4299e1 !important;
+}
+
+/* ===================================================
+   13. TYPOGRAPHY
+   =================================================== */
+
+.lead {
+    font-size: 1.15rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: #4a5568;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: #2d3748;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+h2 {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+h4 {
+    font-size: 1.25rem;
+}
+
+h5 {
+    font-size: 1.1rem;
+}
+
+strong {
+    font-weight: 600;
+}
+
+/* ===================================================
+   14. SPACING & UTILITIES
+   =================================================== */
+
+.mb-4 {
+    margin-bottom: 2rem !important;
+}
+
+.mt-4 {
+    margin-top: 2rem !important;
+}
+
+.py-5 {
+    padding-top: 3rem !important;
+    padding-bottom: 3rem !important;
+}
+
+/* ===================================================
+   15. RESPONSIVE DESIGN
+   =================================================== */
+
+@media (max-width: 992px) {
+    .charter-header h1 {
+        font-size: 1.625rem;
+    }
+    
+    .charter-header i {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .charter-header {
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .charter-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .charter-header .lead {
+        font-size: 0.875rem;
+    }
+    
+    .charter-header i {
+        display: none;
+    }
+    
+    .btn-office {
+        padding: 1.25rem 0.75rem !important;
+        font-size: 0.85rem;
+    }
+    
+    .btn-office i {
+        font-size: 2rem !important;
+    }
+    
+    .btn-office strong {
+        font-size: 0.9rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .service-standards i {
+        font-size: 2rem;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+    }
+    
+    h3 {
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .charter-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .btn-office {
+        padding: 1rem 0.5rem !important;
+        font-size: 0.8rem;
+    }
+    
+    .btn-office i {
+        font-size: 1.75rem !important;
+        margin-bottom: 0.25rem;
+    }
+    
+    .btn-lg {
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+    }
+    
+    .table {
+        font-size: 0.85rem;
+    }
+}
+
+/* ===================================================
+   16. PRINT STYLES
+   =================================================== */
+
+@media print {
+    .btn-office,
+    .btn,
+    .charter-navigation {
+        display: none !important;
+    }
+    
+    .office-section {
+        display: block !important;
+        page-break-before: always;
+        page-break-inside: avoid;
+    }
+    
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+    
+    .charter-header {
+        background: #667eea !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    
+    h2, h3 {
+        page-break-after: avoid;
+    }
+    
+    .table {
+        page-break-inside: avoid;
+    }
+}
+
+/* ===================================================
+   17. ANIMATIONS & TRANSITIONS
+   =================================================== */
+
+@keyframes slideInFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInFromRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.animate-in {
+    animation: fadeInUp 0.8s ease-out;
+}
+
+/* ===================================================
+   18. ACCESSIBILITY
+   =================================================== */
+
+.btn:focus,
+.btn-office:focus {
+    outline: 3px solid rgba(102, 126, 234, 0.5);
+    outline-offset: 2px;
+}
+
+.card:focus-within {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .btn-office {
+        border: 3px solid currentColor;
+    }
+    
+    .card {
+        border: 2px solid currentColor;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ===================================================
+   19. SCROLLBAR STYLING (Webkit)
+   =================================================== */
+
+.table-responsive::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #667eea;
+    border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #764ba2;
+}
+
+/* ===================================================
+   20. CUSTOM UTILITIES
+   =================================================== */
+
+.border-primary {
+    border-color: #667eea !important;
+}
+
+.border-warning {
+    border-color: #ffc107 !important;
+}
+
+.border-danger {
+    border-color: #f56565 !important;
+}
+
+.shadow-sm {
+    box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08) !important;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+.h-100 {
+    height: 100% !important;
+}
+
+.w-100 {
+    width: 100% !important;
+}
+
+/* ===================================================
+   21. ENHANCED SERVICE SECTIONS
+   =================================================== */
+
+.service-section {
+    background: white;
+    border: 1px solid #e5e7eb;
+    margin: 0 0 24px 0;
+    overflow: hidden;
+}
+
+.service-header {
+    background: #1e40af;
+    color: white;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.service-header h3 {
+    margin: 0;
+    color: white;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.service-number {
+    background: rgba(255,255,255,0.2);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    margin-right: 12px;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.service-description {
+    padding: 20px;
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.service-description p {
+    margin: 0 0 12px 0;
+    color: #374151;
+    line-height: 1.6;
+    font-size: 1rem;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.service-description p:last-child {
+    margin-bottom: 0;
+}
+
+.service-details {
+    padding: 20px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    transition: transform 0.2s ease;
+}
+
+.detail-item:hover {
+    transform: translateX(5px);
+    background: #edf2f7;
+}
+
+.detail-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.1rem;
+}
+
+.detail-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.875rem;
+    margin-bottom: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.detail-value {
+    color: #6b7280;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ===================================================
+   22. ENHANCED REQUIREMENTS SECTION
+   =================================================== */
+
+.requirements-section {
+    padding: 20px;
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.requirements-section h4 {
+    color: #111827;
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.requirements-list {
+    display: grid;
+    gap: 10px;
+}
+
+.requirement-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 3px solid #667eea;
+    transition: all 0.3s ease;
+}
+
+.requirement-item:hover {
+    background: #edf2f7;
+    transform: translateX(5px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.requirement-number {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.requirement-content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+.requirement-text {
+    font-weight: 500;
+    color: #2d3748;
+    font-size: 0.95rem;
+}
+
+.requirement-source {
+    color: #667eea;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* ===================================================
+   23. ENHANCED PROCESS TABLE
+   =================================================== */
+
+.process-section {
+    padding: 20px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.process-section h4 {
+    color: #111827;
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.process-timeline {
+    position: relative;
+}
+
+.process-step-item {
+    position: relative;
+    padding-left: 50px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #e2e8f0;
+}
+
+.process-step-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.process-step-item::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 36px;
+    bottom: -20px;
+    width: 2px;
+    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+}
+
+.process-step-item:last-child::before {
+    display: none;
+}
+
+.step-number-badge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 3px 6px rgba(102, 126, 234, 0.3);
+    z-index: 1;
+}
+
+.step-content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.step-detail-box {
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border-left: 3px solid #667eea;
+}
+
+.step-detail-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #667eea;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.step-detail-content {
+    color: #2d3748;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.step-detail-box.highlight {
+    background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+    border-left-color: #667eea;
+}
+
+/* ===================================================
+   24. TOTAL SUMMARY SECTION
+   =================================================== */
+
+.total-section {
+    padding: 20px;
+    background: #f3f4f6;
+    border-top: 2px solid #1e40af;
+}
+
+.total-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.total-card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.total-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.total-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #667eea;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.total-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #2d3748;
+    line-height: 1.3;
+}
+
+.total-icon {
+    font-size: 1.75rem;
+    margin-bottom: 8px;
+    opacity: 0.8;
+}
+
+/* ===================================================
+   25. MOBILE SIDEBAR TOGGLE
+   =================================================== */
+
+/* Hide sidebar toggle as we removed the sidebar */
+.sidebar-toggle {
+    display: none !important;
+}
+
+.scroll-to-top {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: rgba(102, 126, 234, 0.9);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    z-index: 999;
+    display: none;
+    transition: all 0.3s ease;
+}
+
+.scroll-to-top.show {
+    display: block;
+}
+
+.scroll-to-top:hover {
+    background: rgba(118, 75, 162, 0.9);
+    transform: translateY(-5px);
+}
+
+/* ===================================================
+   26. ENHANCED RESPONSIVE DESIGN
+   =================================================== */
+
+@media (max-width: 1024px) {
+    .charter-sidebar {
+        width: 240px;
+    }
+    
+    .charter-main {
+        padding: 0;
+    }
+    
+    .step-content-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .detail-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .charter-wrapper {
+        flex-direction: column;
+    }
+    
+    .charter-sidebar {
+        display: none !important;
+    }
+    
+    .charter-main {
+        padding: 0;
+    }
+    
+    .charter-header {
+        padding: 1rem 1.25rem;
+        margin: 0 0 20px 0;
+        border-radius: 0;
+    }
+    
+    .charter-header h1 {
+        font-size: 1.375rem;
+    }
+    
+    .charter-header .lead {
+        font-size: 0.8125rem;
+    }
+    
+    .service-section {
+        margin: 0 0 15px 0;
+        border-radius: 0;
+    }
+    
+    .service-header {
+        padding: 12px 15px;
+    }
+    
+    .service-header h3 {
+        font-size: 1rem;
+    }
+    
+    .service-number {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+        margin-right: 10px;
+    }
+    
+    .service-description,
+    .service-details,
+    .requirements-section,
+    .process-section,
+    .total-section {
+        padding: 12px;
+    }
+    
+    .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .detail-item {
+        padding: 10px;
+    }
+    
+    .requirement-content {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+    
+    .total-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .process-step-item {
+        padding-left: 45px;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+    }
+    
+    .step-number-badge {
+        width: 32px;
+        height: 32px;
+        font-size: 0.85rem;
+    }
+    
+    .step-content-grid {
+        padding: 12px;
+        gap: 10px;
+    }
+    
+    .step-detail-box {
+        padding: 10px;
+    }
+}
+
+@media (max-width: 576px) {
+    .charter-main {
+        padding: 0;
+    }
+    
+    .charter-header {
+        padding: 1rem;
+        margin: 0 0 20px 0;
+        border-radius: 0;
+    }
+    
+    .charter-header h1 {
+        font-size: 1.25rem;
+    }
+    
+    .charter-header .lead {
+        font-size: 0.75rem;
+    }
+    
+    .service-section {
+        margin: 0 0 12px 0;
+        border-radius: 0;
+    }
+    
+    .service-header {
+        padding: 10px 12px;
+    }
+    
+    .service-header h3 {
+        font-size: 0.95rem;
+    }
+    
+    .service-number {
+        width: 30px;
+        height: 30px;
+        font-size: 0.85rem;
+        margin-right: 8px;
+    }
+    
+    .service-description,
+    .service-details,
+    .requirements-section,
+    .process-section,
+    .total-section {
+        padding: 10px;
+    }
+    
+    .detail-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+    
+    .detail-item {
+        padding: 8px;
+        gap: 8px;
+    }
+    
+    .step-number-badge {
+        width: 30px;
+        height: 30px;
+        font-size: 0.8rem;
+    }
+    
+    .process-step-item {
+        padding-left: 40px;
+    }
+    
+    .step-content-grid {
+        padding: 10px;
+        gap: 8px;
+    }
+    
+    .step-detail-box {
+        padding: 8px;
+    }
+    
+    .step-detail-label {
+        font-size: 0.7rem;
+    }
+    
+    .step-detail-content {
+        font-size: 0.85rem;
+    }
+    
+    .total-card {
+        padding: 12px;
+    }
+    
+    .total-icon {
+        font-size: 1.5rem;
+        margin-bottom: 6px;
+    }
+    
+    .total-value {
+        font-size: 1.2rem;
+    }
+}
+
+/* ===================================================
+   27. PRINT ENHANCEMENTS
+   =================================================== */
+
+@media print {
+    .charter-sidebar,
+    .sidebar-toggle,
+    .scroll-to-top {
+        display: none !important;
+    }
+    
+    .charter-main {
+        padding: 0;
+        margin: 0;
+    }
+    
+    .charter-wrapper {
+        margin: 0;
+        padding: 0;
+    }
+    
+    .service-section {
+        page-break-inside: avoid;
+        margin: 0 0 20px 0;
+        box-shadow: none;
+        border: 1px solid #e2e8f0;
+        border-radius: 0;
+    }
+    
+    .charter-header {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        border-radius: 0;
+        margin: 0 0 20px 0;
+        border-bottom: 1px solid #e5e7eb !important;
+    }
+}
+
+/* ===================================================
+   28. SMOOTH SCROLLING
+   =================================================== */
+
+html {
+    scroll-behavior: smooth;
+}
+
+.charter-main {
+    scroll-behavior: smooth;
+}
+
+/* ===================================================
+   29. HORIZONTAL INFOGRAPHIC SECTION
+   =================================================== */
+
+.horizontal-infographic-section {
+    background: #FFFFFF;
+    padding: 50px 20px;
+    margin: 0 0 50px 0;
+    border-top: 1px solid #E5E7EB;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.horizontal-infographic-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.horizontal-infographic-header h2 {
+    color: #111827;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.horizontal-infographic-header h2 i {
+    font-size: 1.5rem;
+    color: #0B3D91;
+}
+
+.horizontal-infographic-subtitle {
+    color: #6B7280;
+    font-size: 0.95rem;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.horizontal-infographic-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.horizontal-infographic-wrapper {
+    width: 100%;
+    background: #F9FAFB;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #E5E7EB;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+
+.horizontal-infographic-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+}
+
+.horizontal-infographic-wrapper:hover .horizontal-infographic-image {
+    transform: scale(1.01);
+}
+
+.horizontal-infographic-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-horizontal-view,
+.btn-horizontal-download {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.3s ease;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    border: 2px solid;
+}
+
+.btn-horizontal-view {
+    background: #0B3D91;
+    color: #FFFFFF;
+    border-color: #0B3D91;
+}
+
+.btn-horizontal-view:hover {
+    background: #0A2F73;
+    border-color: #0A2F73;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(11, 61, 145, 0.3);
+}
+
+.btn-horizontal-download {
+    background: #FFFFFF;
+    color: #0B3D91;
+    border-color: #0B3D91;
+}
+
+.btn-horizontal-download:hover {
+    background: #F3F4F6;
+    color: #0A2F73;
+    border-color: #0A2F73;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(11, 61, 145, 0.2);
+}
+
+.btn-horizontal-view i,
+.btn-horizontal-download i {
+    font-size: 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .horizontal-infographic-wrapper {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .horizontal-infographic-section {
+        padding: 40px 15px;
+        margin: 0 0 40px 0;
+    }
+    
+    .horizontal-infographic-header h2 {
+        font-size: 1.5rem;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .horizontal-infographic-subtitle {
+        font-size: 0.875rem;
+        padding: 0 10px;
+    }
+    
+    .horizontal-infographic-wrapper {
+        padding: 10px;
+    }
+    
+    .horizontal-infographic-actions {
+        flex-direction: column;
+    }
+    
+    .btn-horizontal-view,
+    .btn-horizontal-download {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .horizontal-infographic-section {
+        padding: 30px 10px;
+        margin: 0 0 30px 0;
+    }
+    
+    .horizontal-infographic-header h2 {
+        font-size: 1.25rem;
+    }
+    
+    .horizontal-infographic-wrapper {
+        padding: 8px;
+    }
+    
+    .btn-horizontal-view,
+    .btn-horizontal-download {
+        padding: 10px 20px;
+        font-size: 0.875rem;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .horizontal-infographic-section {
+        page-break-inside: avoid;
+        border: 1px solid #E5E7EB;
+    }
+    
+    .horizontal-infographic-wrapper {
+        box-shadow: none !important;
+        border: 1px solid #E5E7EB;
+    }
+    
+    .horizontal-infographic-image {
+        transform: none !important;
+    }
+    
+    .horizontal-infographic-actions {
+        display: none !important;
+    }
+}
+
+/* ===================================================
+   END OF CITIZEN CHARTER CSS
+   =================================================== */
+

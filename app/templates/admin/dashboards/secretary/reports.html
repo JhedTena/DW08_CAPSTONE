@@ -1,0 +1,519 @@
+{% extends "admin/layout.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid reports-page" style="background:#F5F7FA; min-height: calc(100vh - 60px); --mc-gray-bg:#F5F7FA;">
+    <!-- 1️⃣ Reports Page Header (same design as dashboard) -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+                <div>
+                    <h2 class="mb-1" style="color:#2563EB; font-weight:700;">
+                        <i class="bi bi-bar-chart-fill me-2"></i>Reports
+                    </h2>
+                    <div class="text-muted">View and export all municipal service request data processed by the secretary.</div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <div class="badge bg-white border text-dark" style="padding:0.55rem 0.75rem;">
+                        <i class="bi bi-calendar-date me-1"></i>
+                        Date Range:
+                        <strong>{{ date_from }}</strong> — <strong>{{ date_to }}</strong>
+                    </div>
+                    <a class="btn btn-outline-success btn-sm" href="{{ url_for('secretary.export_reports_excel', **query_params) }}">
+                        <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export Excel
+                    </a>
+                    <button type="button" class="btn btn-outline-primary btn-sm report-action-pdf" onclick="window.print()">
+                        <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm report-action-print" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i> Print
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="text-muted small text-uppercase fw-semibold">Filters</div>
+                        <div class="badge bg-white border text-dark">Date | Service | Status</div>
+                    </div>
+                    <form method="GET" class="report-filters-form">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <label class="form-label">From</label>
+                                <input type="date" class="form-control" name="date_from" value="{{ date_from }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">To</label>
+                                <input type="date" class="form-control" name="date_to" value="{{ date_to }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Service Type</label>
+                                <select class="form-select" name="service_type">
+                                    <option value="all" {% if service_type == 'all' %}selected{% endif %}>All</option>
+                                    <option value="clearance" {% if service_type == 'clearance' %}selected{% endif %}>Mayor's Clearance</option>
+                                    <option value="marriage" {% if service_type == 'marriage' %}selected{% endif %}>Marriage Applications</option>
+                                    <option value="facility" {% if service_type == 'facility' %}selected{% endif %}>Facility Requests</option>
+                                    <option value="vehicle" {% if service_type == 'vehicle' %}selected{% endif %}>Vehicle Requests</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" name="status">
+                                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+                                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                                    <option value="verified" {% if status_filter == 'verified' %}selected{% endif %}>Verified</option>
+                                    <option value="scheduled" {% if status_filter == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="mt-3 small text-muted">
+                        Showing results for <strong>{{ service_label }}</strong> with status <strong>{{ status_label }}</strong>.
+                        Date range: <strong>{{ date_from }} - {{ date_to }}</strong>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Report Cards -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Total Requests</div>
+                            <div class="fs-3 fw-bold text-dark">{{ stats.total_requests }}</div>
+                        </div>
+                        <i class="bi bi-files" style="font-size:1.6rem; color:#2563EB;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Pending</div>
+                            <div class="fs-3 fw-bold text-dark">{{ stats.pending_requests }}</div>
+                        </div>
+                        <i class="bi bi-hourglass-split" style="font-size:1.6rem; color:#6F42C1;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Verified</div>
+                            <div class="fs-3 fw-bold text-dark">{{ stats.verified_requests }}</div>
+                        </div>
+                        <i class="bi bi-file-earmark-check" style="font-size:1.6rem; color:#7C3AED;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Scheduled</div>
+                            <div class="fs-3 fw-bold text-dark">{{ stats.scheduled_requests }}</div>
+                        </div>
+                        <i class="bi bi-calendar-event" style="font-size:1.6rem; color:#EF4444;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Completed</div>
+                            <div class="fs-3 fw-bold text-dark">{{ stats.completed_requests }}</div>
+                        </div>
+                        <i class="bi bi-check-circle" style="font-size:1.6rem; color:#059669;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9 col-md-6">
+            <div class="card h-100 shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="text-muted small text-uppercase fw-semibold">Optional: by Service</div>
+                        <div class="badge bg-white border text-dark">Breakdown</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-primary p-2">Mayor’s Clearance – {{ service_breakdown.clearance }}</span>
+                        <span class="badge p-2" style="background:#10B981;">Marriage – {{ service_breakdown.marriage }}</span>
+                        <span class="badge p-2" style="background:#F59E0B; color:#111827;">Facility – {{ service_breakdown.facility }}</span>
+                        <span class="badge p-2" style="background:#7C3AED;">Vehicle – {{ service_breakdown.vehicle }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-4">
+            <div class="card shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="text-muted small text-uppercase fw-semibold">Service Distribution</div>
+                        <div class="badge bg-white border text-dark">Donut</div>
+                    </div>
+                    <div style="position:relative; height:220px;">
+                        <canvas id="serviceDistributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="text-muted small text-uppercase fw-semibold">Monthly Requests</div>
+                        <div class="badge bg-white border text-dark">Line</div>
+                    </div>
+                    <div style="position:relative; height:220px;">
+                        <canvas id="monthlyRequestsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="text-muted small text-uppercase fw-semibold">Status Breakdown</div>
+                        <div class="badge bg-white border text-dark">Donut</div>
+                    </div>
+                    <div style="position:relative; height:220px;">
+                        <canvas id="statusBreakdownChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden chart data for JS parsing (avoids template-in-script linter issues) -->
+    <div id="reportsChartData"
+         style="display:none;"
+         data-service-distribution='{{ service_chart_data|tojson|safe }}'
+         data-monthly-requests='{{ monthly_chart_data|tojson|safe }}'
+         data-status-breakdown='{{ status_chart_data|tojson|safe }}'>
+    </div>
+
+    <!-- Main Reports Table -->
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="text-muted small text-uppercase fw-semibold">Main Reports Table</div>
+                        <div class="badge bg-white border text-dark">Rows: <strong>{{ total_rows }}</strong></div>
+                    </div>
+                    {% if report_rows and report_rows|length > 0 %}
+                    <div class="table-responsive reports-table-wrap">
+                        <table class="table table-hover table-sm align-middle mb-0 reports-table">
+                            <thead>
+                                <tr>
+                                    <th>Request ID</th>
+                                    <th>Service Type</th>
+                                    <th>Requester</th>
+                                    <th>Purpose</th>
+                                    <th>Date Submitted</th>
+                                    <th>Date Processed</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in report_rows %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ row.request_id }}</td>
+                                        <td>{{ row.service_type_label }}</td>
+                                        <td>{{ row.requester }}</td>
+                                        <td class="text-truncate" style="max-width: 420px;" title="{{ row.purpose }}">{{ row.purpose }}</td>
+                                        <td>{{ row.date_submitted }}</td>
+                                        <td>{{ row.date_processed }}</td>
+                                        <td>
+                                            {% if row.status_bucket == 'pending' %}
+                                                <span class="status-badge status-pending">{{ row.status_label }}</span>
+                                            {% elif row.status_bucket == 'verified' %}
+                                                <span class="status-badge status-verified">{{ row.status_label }}</span>
+                                            {% elif row.status_bucket == 'scheduled' %}
+                                                <span class="status-badge status-scheduled">{{ row.status_label }}</span>
+                                            {% elif row.status_bucket == 'completed' %}
+                                                <span class="status-badge status-completed">{{ row.status_label }}</span>
+                                            {% else %}
+                                                <span class="status-badge status-other">{{ row.status_label }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            No data available for the selected filters.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="Reports pagination" class="d-flex justify-content-center">
+                <ul class="pagination pagination-sm">
+                    <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('secretary.reports', page=page-1, per_page=per_page, **query_params) }}">Previous</a>
+                    </li>
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            Page {{ page }} of {{ total_pages }}
+                        </span>
+                    </li>
+                    <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('secretary.reports', page=page+1, per_page=per_page, **query_params) }}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    // Auto-apply filters (no Apply button)
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('.report-filters-form');
+        if (!form) return;
+
+        const inputs = form.querySelectorAll('select[name="service_type"], select[name="status"], input[name="date_from"], input[name="date_to"]');
+        let t = null;
+        const submitSoon = () => {
+            window.clearTimeout(t);
+            t = window.setTimeout(() => form.submit(), 250);
+        };
+
+        inputs.forEach((el) => {
+            el.addEventListener('change', submitSoon);
+        });
+    });
+
+    (function () {
+        const dataRoot = document.getElementById('reportsChartData');
+        if (!dataRoot) return;
+
+        const serviceDistribution = JSON.parse(dataRoot.dataset.serviceDistribution || '{}');
+        const monthlyRequests = JSON.parse(dataRoot.dataset.monthlyRequests || '{}');
+        const statusBreakdown = JSON.parse(dataRoot.dataset.statusBreakdown || '{}');
+
+        function sum(values) {
+            return (values || []).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        }
+        function percent(value, total) {
+            if (!total) return '0%';
+            return `${Math.round((value / total) * 100)}%`;
+        }
+        function doughnutLegendWithPercent(chart) {
+            const d = chart.data;
+            const values = (d.datasets && d.datasets[0] && d.datasets[0].data) ? d.datasets[0].data : [];
+            const total = sum(values);
+            return (d.labels || []).map((label, i) => {
+                const v = Number(values[i] || 0);
+                return {
+                    text: `${label} — ${v} (${percent(v, total)})`,
+                    fillStyle: chart.getDatasetMeta(0).controller.getStyle(i).backgroundColor,
+                    strokeStyle: chart.getDatasetMeta(0).controller.getStyle(i).borderColor,
+                    lineWidth: 0,
+                    hidden: isNaN(v) || chart.getDatasetMeta(0).data[i].hidden,
+                    index: i
+                };
+            });
+        }
+
+        // Service Distribution (Donut)
+        const donutEl = document.getElementById('serviceDistributionChart');
+        if (donutEl && serviceDistribution.labels && serviceDistribution.values) {
+            const total = sum(serviceDistribution.values);
+            new Chart(donutEl, {
+                type: 'doughnut',
+                data: {
+                    labels: serviceDistribution.labels,
+                    datasets: [{
+                        data: serviceDistribution.values,
+                        backgroundColor: ['#2563EB', '#10B981', '#F59E0B', '#7C3AED'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                generateLabels: doughnutLegendWithPercent
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const v = Number(ctx.parsed || 0);
+                                    return `${ctx.label}: ${v} (${percent(v, total)})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Monthly Requests (Line)
+        const lineEl = document.getElementById('monthlyRequestsChart');
+        if (lineEl && monthlyRequests.labels && monthlyRequests.values) {
+            new Chart(lineEl, {
+                type: 'line',
+                data: {
+                    labels: monthlyRequests.labels,
+                    datasets: [{
+                        label: 'Requests',
+                        data: monthlyRequests.values,
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13,110,253,0.15)',
+                        tension: 0.35,
+                        fill: true,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Status Breakdown (Pie)
+        const pieEl = document.getElementById('statusBreakdownChart');
+        if (pieEl && statusBreakdown.labels && statusBreakdown.values) {
+            const total = sum(statusBreakdown.values);
+            new Chart(pieEl, {
+                type: 'doughnut',
+                data: {
+                    labels: statusBreakdown.labels,
+                    datasets: [{
+                        data: statusBreakdown.values,
+                        // Pending (gray), Verified (green), Scheduled (blue), Completed (black)
+                        backgroundColor: ['#6B7280', '#10B981', '#2563EB', '#111827'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                generateLabels: doughnutLegendWithPercent
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const v = Number(ctx.parsed || 0);
+                                    return `${ctx.label}: ${v} (${percent(v, total)})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    })();
+</script>
+
+<style>
+    .reports-table-wrap {
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+    }
+    /* Beat global style.css `.table thead th` and align with secretary list tables */
+    .reports-page .table.reports-table > thead > tr > th {
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #6B7280;
+        background: var(--mc-gray-bg);
+        background-color: var(--mc-gray-bg);
+        border-bottom: 1px solid #E5E7EB;
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+        white-space: nowrap;
+    }
+    .reports-table tbody td {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+        color: #111827;
+        border-color: #EEF2F7;
+        vertical-align: middle;
+    }
+    .reports-table tbody tr:hover {
+        background: #F8FAFC;
+    }
+
+    /* Municipal-admin style status pills */
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .status-pending { background-color: #FBBF24; color: #111827; }
+    .status-verified { background-color: #10B981; color: #fff; }
+    .status-scheduled { background-color: #2563EB; color: #fff; }
+    .status-completed { background-color: #111827; color: #fff; }
+    .status-other { background-color: #6B7280; color: #fff; }
+
+    /* Print-friendly: match dashboard print behavior */
+    @media print {
+        .sidebar { display: none !important; }
+        .report-action-print, .report-action-pdf, .report-filters-form button, .btn { display: none !important; }
+    }
+</style>
+{% endblock %}
+

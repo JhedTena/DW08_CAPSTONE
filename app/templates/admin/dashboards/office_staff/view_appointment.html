@@ -1,0 +1,242 @@
+{% extends "admin/layout.html" %}
+{% block title %}Appointment {{ appointment.appointment_number }}{% endblock %}
+{% block page_title %}Appointment details{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/office_staff/sidebar.html' %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-content { background: #F5F7FA !important; }
+.dashboard-container .sidebar-modern + .main-content,
+.dashboard-container:has(.sidebar-modern) .main-content { margin-left: 0 !important; }
+.va-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; }
+.va-h { font-size: 1rem; font-weight: 600; color: #111827; border-bottom: 1px solid #E5E7EB; padding: 1rem 1.25rem; }
+.va-body { padding: 1.25rem; }
+.va-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .8rem; color: #6B7280; padding: 1rem 1.25rem; background: #FAFBFC; border-radius: 8px; margin-bottom: 1rem; }
+.va-flow strong { color: #111827; }
+.badge-pending { background: #FEF9C3 !important; color: #CA8A04 !important; }
+.badge-confirmed { background: #DBEAFE !important; color: #2563EB !important; }
+.badge-completed { background: #DCFCE7 !important; color: #16A34A !important; }
+.badge-cancelled { background: #FEE2E2 !important; color: #DC2626 !important; }
+.badge-no_show { background: #F3F4F6 !important; color: #6B7280 !important; }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid" style="max-width: 1100px;">
+    <div class="mb-3">
+        <a href="{{ url_for('office_staff.appointment_requests') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to appointment requests
+        </a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="va-card mb-3">
+                <div class="va-h"><i class="bi bi-calendar-check me-2 text-primary"></i>Appointment details</div>
+                <div class="va-body">
+                    <div class="va-flow">
+                        <span><strong>Workflow:</strong></span>
+                        <span>Pending</span>
+                        <span>→</span>
+                        <span>Confirmed</span>
+                        <span>→</span>
+                        <span>Completed</span>
+                        <span class="mx-1">|</span>
+                        <span>Other: Cancelled, No show</span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Appointment number</small>
+                            <span class="fw-semibold font-monospace">{{ appointment.appointment_number }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Current status</small>
+                            <span class="badge rounded-pill badge-{{ appointment.status }}">{{ appointment.status|replace('_', ' ')|title }}</span>
+                        </div>
+                    </div>
+
+                    <h6 class="text-uppercase small text-muted mb-2">Requester</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Citizen name</small>
+                            {{ appointment.citizen_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Contact</small>
+                            {{ appointment.contact_number }}
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Email</small>
+                            {{ appointment.email or '—' }}
+                        </div>
+                    </div>
+
+                    <h6 class="text-uppercase small text-muted mb-2">Appointment info</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Service</small>
+                            {{ appointment.service }}
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Office</small>
+                            {{ appointment.office_name }}
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Purpose</small>
+                            {{ appointment.purpose or '—' }}
+                        </div>
+                        {% if appointment.additional_notes %}
+                        <div class="col-12">
+                            <small class="text-muted d-block">Additional notes</small>
+                            {{ appointment.additional_notes }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <h6 class="text-uppercase small text-muted mb-2">Schedule</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Date</small>
+                            {{ appointment.appointment_date.strftime('%B %d, %Y') }}
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Time</small>
+                            {{ appointment.appointment_time.strftime('%I:%M %p') }}
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Duration</small>
+                            {{ appointment.duration_minutes or 30 }} minutes
+                        </div>
+                    </div>
+
+                    <h6 class="text-uppercase small text-muted mb-2">Status info</h6>
+                    <div class="small">
+                        <p class="mb-1"><strong>Submitted:</strong>
+                            {% if appointment.submitted_date %}
+                            {{ appointment.submitted_date.strftime('%B %d, %Y at %I:%M %p') }}
+                            {% else %}—{% endif %}
+                        </p>
+                        {% if appointment.confirmed_date %}
+                        <p class="mb-1"><strong>Confirmed:</strong> {{ appointment.confirmed_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        {% endif %}
+                        {% if appointment.completed_date %}
+                        <p class="mb-1"><strong>Completed:</strong> {{ appointment.completed_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        {% endif %}
+                        {% if appointment.cancelled_date %}
+                        <p class="mb-1"><strong>Cancelled:</strong> {{ appointment.cancelled_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        {% if appointment.cancellation_reason %}
+                        <p class="mb-1"><strong>Reason:</strong> {{ appointment.cancellation_reason }}</p>
+                        {% endif %}
+                        {% endif %}
+                        {% if appointment.no_show_date %}
+                        <p class="mb-0"><strong>No show marked:</strong> {{ appointment.no_show_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="va-card">
+                <div class="va-h">Actions</div>
+                <div class="va-body">
+                    <p class="small text-muted mb-3">Confirm only when pending. Complete from pending or confirmed. Cancel if not already cancelled. No show from pending or confirmed.</p>
+
+                    {% if appointment.status == 'pending' %}
+                    <button type="button" class="btn btn-success w-100 mb-2" onclick="confirmAppointment({{ appointment.id }})">
+                        <i class="bi bi-check-circle me-1"></i>Confirm
+                    </button>
+                    <button type="button" class="btn btn-primary w-100 mb-2" onclick="completeAppointment({{ appointment.id }})">
+                        <i class="bi bi-check2-circle me-1"></i>Mark completed
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary w-100 mb-2" onclick="markNoShow({{ appointment.id }})">
+                        <i class="bi bi-person-x me-1"></i>Mark no show
+                    </button>
+                    <button type="button" class="btn btn-outline-danger w-100 mb-2" onclick="cancelAppointment({{ appointment.id }})">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                    </button>
+                    {% elif appointment.status == 'confirmed' %}
+                    <button type="button" class="btn btn-primary w-100 mb-2" onclick="completeAppointment({{ appointment.id }})">
+                        <i class="bi bi-check2-circle me-1"></i>Mark completed
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary w-100 mb-2" onclick="markNoShow({{ appointment.id }})">
+                        <i class="bi bi-person-x me-1"></i>Mark no show
+                    </button>
+                    <button type="button" class="btn btn-outline-danger w-100 mb-2" onclick="cancelAppointment({{ appointment.id }})">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                    </button>
+                    {% elif appointment.status == 'completed' %}
+                    <p class="text-muted text-center small mb-0">This appointment is completed.</p>
+                    {% elif appointment.status == 'cancelled' %}
+                    <p class="text-muted text-center small mb-0">This appointment was cancelled.</p>
+                    {% elif appointment.status == 'no_show' %}
+                    <p class="text-muted text-center small mb-0">Marked as no show.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmAppointment(appointmentId) {
+    if (!confirm('Confirm this appointment?')) return;
+    fetch(`/admin/office-staff/appointments/${appointmentId}/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) { location.reload(); }
+        else { alert(data.error || 'Failed'); }
+    })
+    .catch(() => alert('Request failed.'));
+}
+function completeAppointment(appointmentId) {
+    if (!confirm('Mark this appointment as completed?')) return;
+    fetch(`/admin/office-staff/appointments/${appointmentId}/complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) { location.reload(); }
+        else { alert(data.error || 'Failed'); }
+    })
+    .catch(() => alert('Request failed.'));
+}
+function cancelAppointment(appointmentId) {
+    const reason = prompt('Cancellation reason:');
+    if (!reason || !reason.trim()) { alert('Reason is required.'); return; }
+    if (!confirm('Cancel this appointment?')) return;
+    fetch(`/admin/office-staff/appointments/${appointmentId}/cancel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: reason.trim() })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) { location.reload(); }
+        else { alert(data.error || 'Failed'); }
+    })
+    .catch(() => alert('Request failed.'));
+}
+function markNoShow(appointmentId) {
+    if (!confirm('Mark as no show?')) return;
+    fetch(`/admin/office-staff/appointments/${appointmentId}/no-show`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) { location.reload(); }
+        else { alert(data.error || 'Failed'); }
+    })
+    .catch(() => alert('Request failed.'));
+}
+</script>
+{% endblock %}

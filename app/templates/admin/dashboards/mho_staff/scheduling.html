@@ -1,0 +1,241 @@
+{% extends "admin/layout.html" %}
+{% block title %}Vehicle Requests{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/mho_staff/sidebar.html' %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; }
+    .page-container {
+        width: 100%; max-width: 100%; margin: 0;
+        padding: clamp(1rem, 2vw, 1.75rem) clamp(0.75rem, 2vw, 1.5rem) 2rem;
+        text-align: left; box-sizing: border-box;
+    }
+    .page-container .row { text-align: left; }
+    .mho-card { background: #ffffff; border-radius: 14px; padding: 1rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); border: 1px solid #e5e7eb; }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; width: 100%; }
+    .header-row > div:first-child { min-width: 0; flex: 1 1 auto; }
+    .title { font-size: clamp(1.35rem, 2.5vw, 1.5rem); font-weight: 800; color: #111827; margin: 0; text-align: left; }
+    .subtitle { color: #6b7280; margin: .25rem 0 0; font-size: .9rem; text-align: left; max-width: 52rem; }
+
+    .controls { margin-bottom: 1rem; text-align: left; }
+    .controls .form-control, .controls .form-select { border-radius: 10px; padding: .6rem .75rem; }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+        gap: .75rem; margin-bottom: 1rem; width: 100%;
+    }
+    .kpi { padding: 1rem; text-align: left; }
+    .kpi-label { color: #6b7280; font-size: .8rem; font-weight: 700; margin-bottom: .35rem; }
+    .kpi-value { font-size: 1.4rem; font-weight: 900; color: #0f172a; line-height: 1.1; }
+
+    .table-wrap { border: 1px solid #eef2f7; border-radius: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .vr-table thead th { font-size: .76rem; color: #64748b; text-transform: uppercase; letter-spacing: .45px; background: #f8fafc; border-bottom: 1px solid #e5e7eb; padding: .75rem .85rem; white-space: nowrap; }
+    .vr-table tbody td { padding: .8rem .85rem; font-size: .875rem; color: #334155; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .vr-id { font-weight: 800; color: #0f172a; background: #eef2ff; border-radius: 999px; padding: .2rem .6rem; display: inline-block; font-size: .78rem; }
+    .clip { max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #475569; }
+    .status-pill { font-size: .75rem; font-weight: 800; padding: .2rem .6rem; border-radius: 999px; display: inline-flex; align-items: center; }
+    .st-pending { background: #fef3c7; color: #92400e; }
+    .st-verify { background: #dbeafe; color: #1d4ed8; }
+    .st-scheduled { background: #dcfce7; color: #166534; }
+    .st-dispatched { background: #e0e7ff; color: #3730a3; }
+    .st-completed { background: #dcfce7; color: #166534; }
+    .btn-clean { border-radius: 10px; font-weight: 800; font-size: .85rem; padding: .45rem .75rem; }
+
+    .vr-table { min-width: min(1100px, max(100%, 720px)); }
+    .vr-table tbody td { word-break: break-word; }
+    .vr-table .actions-cell { min-width: 8.5rem; vertical-align: middle; }
+    .vr-table .actions-cell .btn { margin: 0.15rem 0.25rem 0.15rem 0; }
+    @media (max-width: 767.98px) {
+        .vr-table thead th, .vr-table tbody td { padding: .55rem .5rem; font-size: .8125rem; }
+        .clip { max-width: min(200px, 45vw); }
+    }
+    @media (max-width: 576px) {
+        .clip { max-width: min(160px, 38vw); }
+        .mho-card.controls { padding: 0.85rem; }
+        .workflow-hint { font-size: 0.7rem !important; line-height: 1.45; }
+        .kpi-value { font-size: 1.2rem; }
+    }
+    .vr-pagination {
+        border-color: #e5e7eb !important;
+        flex-direction: column;
+        align-items: stretch !important;
+        text-align: center;
+    }
+    @media (min-width: 576px) {
+        .vr-pagination {
+            flex-direction: row;
+            align-items: center !important;
+            justify-content: space-between !important;
+            text-align: left;
+        }
+        .vr-pagination > div:last-child { justify-content: flex-end; }
+    }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="page-container">
+    <div class="header-row">
+        <div>
+            <h1 class="title">Vehicle Requests</h1>
+            <p class="subtitle">Manage incoming ambulance requests.</p>
+        </div>
+    </div>
+
+    <div class="mho-card controls">
+        <form method="GET" class="row g-3">
+            <div class="col-12 col-md-6 col-xl-5">
+                <label class="form-label fw-semibold small">Search</label>
+                <input type="text" class="form-control" name="search" placeholder="Search patient..." value="{{ (filters.search if filters else '') }}">
+            </div>
+            <div class="col-12 col-md-6 col-xl-4">
+                <label class="form-label fw-semibold small">Status Filter</label>
+                <select class="form-select" name="status">
+                    <option value="">All</option>
+                    <option value="pending" {% if filters and filters.status=='pending' %}selected{% endif %}>Pending</option>
+                    <option value="forward_mho" {% if filters and filters.status in ('forward_mho', 'approved') %}selected{% endif %}>Forwarded to MHO</option>
+                    <option value="scheduled" {% if filters and filters.status=='scheduled' %}selected{% endif %}>Scheduled</option>
+                    <option value="in_transit" {% if filters and filters.status=='in_transit' %}selected{% endif %}>Dispatched/Ongoing</option>
+                    <option value="completed" {% if filters and filters.status=='completed' %}selected{% endif %}>Completed</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <label class="form-label fw-semibold small">Date Filter</label>
+                <input type="date" class="form-control" name="date" value="{{ (filters.date if filters else '') }}">
+            </div>
+            <div class="col-12 d-flex gap-2 flex-wrap pt-1">
+                <button type="submit" class="btn btn-primary btn-clean flex-grow-1 flex-sm-grow-0">Apply Filters</button>
+                <a href="{{ url_for('mho_staff.mho_scheduling') }}" class="btn btn-outline-secondary btn-clean flex-grow-1 flex-sm-grow-0">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="mho-card kpi">
+            <div class="kpi-label">Total Requests</div>
+            <div class="kpi-value">{{ summary_counts.total if summary_counts else 0 }}</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Pending</div>
+            <div class="kpi-value">{{ summary_counts.pending if summary_counts else 0 }}</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Forwarded to MHO</div>
+            <div class="kpi-value">{{ summary_counts.for_verification if summary_counts else 0 }}</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Scheduled</div>
+            <div class="kpi-value">{{ summary_counts.scheduled if summary_counts else 0 }}</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Completed</div>
+            <div class="kpi-value">{{ summary_counts.completed if summary_counts else 0 }}</div>
+        </div>
+    </div>
+
+    <div class="mho-card">
+        <h3 class="fw-bold mb-3" style="color:#111827;">Vehicle Requests (Core)</h3>
+        <div class="table-wrap table-responsive">
+            <table class="table vr-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Patient Name</th>
+                        <th>Reason</th>
+                        <th>Requested Date</th>
+                        <th>Pickup Location</th>
+                        <th>Destination</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if vehicle_requests %}
+                        {% for vr in vehicle_requests %}
+                        {% set display_status = 'Pending' %}
+                        {% set status_class = 'st-pending' %}
+                        {% if vr.status == 'approved' %}
+                            {% set display_status = 'Forwarded to MHO' %}
+                            {% set status_class = 'st-verify' %}
+                        {% elif vr.status == 'scheduled' %}
+                            {% set display_status = 'Scheduled' %}
+                            {% set status_class = 'st-scheduled' %}
+                        {% elif vr.status == 'in_transit' %}
+                            {% set display_status = 'Dispatched/Ongoing' %}
+                            {% set status_class = 'st-dispatched' %}
+                        {% elif vr.status == 'completed' %}
+                            {% set display_status = 'Completed' %}
+                            {% set status_class = 'st-completed' %}
+                        {% endif %}
+                        <tr>
+                            <td><span class="vr-id">VR-{{ '%04d'|format(vr.id) }}</span></td>
+                            <td>{{ vr.patient_name or vr.requester_name or 'N/A' }}</td>
+                            <td class="clip" title="{{ vr.illness_description or 'N/A' }}">{{ vr.illness_description or 'N/A' }}</td>
+                            <td>{{ vr.requested_date.strftime('%b %d, %Y') if vr.requested_date else 'N/A' }}</td>
+                            <td class="clip" title="{{ vr.pickup_location or vr.address or 'N/A' }}">{{ vr.pickup_location or vr.address or 'N/A' }}</td>
+                            <td class="clip" title="{{ vr.destination or 'N/A' }}">{{ vr.destination or 'N/A' }}</td>
+                            <td><span class="status-pill {{ status_class }}">{{ display_status }}</span></td>
+                            <td class="actions-cell">
+                                <a class="btn btn-outline-primary btn-clean btn-sm" href="{{ url_for('mho_staff.view_request', request_id=vr.id) }}">View</a>
+                                {% if vr.status in ['approved'] %}
+                                    <button type="button" class="btn btn-primary btn-clean btn-sm btn-open-schedule-modal"
+                                            data-panel-url="{{ url_for('mho_staff.schedule_vehicle_request', request_id=vr.id) }}?ajax=true"
+                                            data-request-label="VR-{{ '%04d'|format(vr.id) }}">
+                                        Schedule
+                                    </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">No requests found.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagination %}
+        {% set _start = ((pagination.page - 1) * pagination.per_page + 1) if pagination.total else 0 %}
+        {% set _end = [pagination.page * pagination.per_page, pagination.total] | min %}
+        <div class="vr-pagination d-flex flex-wrap gap-3 mt-3 pt-3 border-top">
+            <div class="small text-muted order-2 order-sm-1">
+                {% if pagination.total %}
+                    Showing <strong>{{ _start }}</strong>–<strong>{{ _end }}</strong> of <strong>{{ pagination.total }}</strong>
+                {% else %}
+                    No results
+                {% endif %}
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap pagination-btns order-1 order-sm-2 ms-sm-auto w-100 w-sm-auto justify-content-center justify-content-sm-end">
+                {% if pagination.has_prev %}
+                <a class="btn btn-outline-secondary btn-sm btn-clean" href="{{ url_for('mho_staff.mho_scheduling', page=pagination.prev_num, search=filters.search, status=filters.status, date=filters.date) }}">Previous</a>
+                {% else %}
+                <button type="button" class="btn btn-outline-secondary btn-sm btn-clean" disabled>Previous</button>
+                {% endif %}
+                <span class="small text-muted fw-semibold px-1 text-nowrap">Page {{ pagination.page }} of {{ pagination.pages if pagination.pages else 1 }}</span>
+                {% if pagination.has_next %}
+                <a class="btn btn-outline-secondary btn-sm btn-clean" href="{{ url_for('mho_staff.mho_scheduling', page=pagination.next_num, search=filters.search, status=filters.status, date=filters.date) }}">Next</a>
+                {% else %}
+                <button type="button" class="btn btn-outline-secondary btn-sm btn-clean" disabled>Next</button>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="mt-3 small text-muted workflow-hint">
+            Status Workflow: Submitted → For Verification → Scheduled → Dispatched → Completed
+        </div>
+    </div>
+</div>
+
+{% include 'admin/dashboards/mho_staff/_schedule_vehicle_modal.html' %}
+{% endblock %}
+
+{% block extra_js %}
+{% include 'admin/dashboards/mho_staff/_schedule_vehicle_modal_extra_js.html' %}
+{% endblock %}

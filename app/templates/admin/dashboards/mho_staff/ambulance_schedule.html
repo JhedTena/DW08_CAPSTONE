@@ -1,0 +1,324 @@
+{% extends "admin/layout.html" %}
+{% block title %}Ambulance Schedule{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/mho_staff/sidebar.html' %}
+{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.5/main.min.css" rel="stylesheet">
+<style>
+    body { font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; }
+    .page-container {
+        width: 100%; max-width: 100%; margin: 0;
+        padding: clamp(1rem, 2vw, 1.75rem) clamp(0.75rem, 2vw, 1.5rem) 2rem;
+        text-align: left; box-sizing: border-box;
+    }
+    .page-container .row { text-align: left; }
+    .mho-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; width: 100%; }
+    .title { font-size: clamp(1.35rem, 2.5vw, 1.5rem); font-weight: 800; color: #111827; margin: 0; text-align: left; }
+    .subtitle { color: #6b7280; margin: .25rem 0 0; font-size: .9rem; text-align: left; max-width: 52rem; }
+    .controls { padding: 1rem; margin-bottom: 1rem; text-align: left; }
+    .controls .form-control, .controls .form-select { border-radius: 10px; padding: .6rem .75rem; }
+    .btn-clean { border-radius: 10px; font-weight: 800; }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+        gap: .9rem; margin-bottom: 1rem; width: 100%;
+    }
+    .kpi { padding: 1rem; text-align: left; }
+    .kpi-label { color: #6b7280; font-size: .8rem; font-weight: 800; margin-bottom: .35rem; }
+    .kpi-value { font-size: 1.45rem; font-weight: 900; color: #0f172a; line-height: 1.1; }
+    .kpi-sub { margin-top: .25rem; font-size: .76rem; color: #6b7280; }
+    .section-title { font-size: 1rem; font-weight: 800; color: #111827; margin: 0 0 .85rem; }
+    .calendar-wrap { padding: 1rem; }
+    .availability { padding: 1rem; }
+    .availability-item { display: flex; justify-content: space-between; padding: .55rem 0; border-bottom: 1px dashed #e5e7eb; }
+    .availability-item:last-child { border-bottom: 0; }
+    .status-pill { font-size: .75rem; font-weight: 800; padding: .2rem .6rem; border-radius: 999px; }
+    .st-available { background: #dcfce7; color: #166534; }
+    .st-inuse { background: #dbeafe; color: #1d4ed8; }
+    .st-maint { background: #fef3c7; color: #92400e; }
+    .st-scheduled { background: #dbeafe; color: #1d4ed8; }
+    .st-completed { background: #dcfce7; color: #166534; }
+    .st-cancelled { background: #fee2e2; color: #991b1b; }
+
+    .fc .fc-toolbar-title { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
+    .fc .fc-button { border-radius: 10px; font-weight: 700; }
+
+    /* FullCalendar collapses to zero height without a minimum; events then look "missing" */
+    #scheduleCalendar { min-height: 560px; }
+    #scheduleCalendar .fc { min-height: 540px; }
+
+    .panel { padding: 1rem; }
+    .clip { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #475569; }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="page-container">
+    <div class="header-row">
+        <div>
+            <h1 class="title">Ambulance Schedule</h1>
+            <p class="subtitle">Manage ambulance bookings, availability, and daily operations.</p>
+        </div>
+    </div>
+
+    <div class="mho-card controls">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Date Picker</label>
+                <input type="date" class="form-control" id="datePicker">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">View (Day / Week / Month)</label>
+                <select class="form-select" id="viewPicker">
+                    <option value="timeGridDay">Day</option>
+                    <option value="timeGridWeek">Week</option>
+                    <option value="dayGridMonth" selected>Month</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Ambulance Filter</label>
+                <select class="form-select" id="ambulanceFilter">
+                    <option value="">All Ambulances</option>
+                    {% for amb in ambulances %}
+                        <option value="{{ amb.id }}" {% if filters and filters.ambulance_id==amb.id %}selected{% endif %}>{{ amb.vehicle_id }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="mt-3 small text-muted">
+            Filters supported: Date, Ambulance, Status (Scheduled / In Use / Completed / Cancelled). Conflict prevention blocks double booking.
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="mho-card kpi">
+            <div class="kpi-label">Total Schedules</div>
+            <div class="kpi-value">{{ kpis.total_schedules if kpis else 0 }}</div>
+            <div class="kpi-sub">Bookings</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Today's Schedule</div>
+            <div class="kpi-value">{{ kpis.today if kpis else 0 }}</div>
+            <div class="kpi-sub">Today</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Available Ambulances</div>
+            <div class="kpi-value">{{ kpis.available if kpis else status_counts.available }}</div>
+            <div class="kpi-sub">Available</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">In Use</div>
+            <div class="kpi-value">{{ kpis.in_use if kpis else status_counts.in_use }}</div>
+            <div class="kpi-sub">In Use</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Under Maintenance</div>
+            <div class="kpi-value">{{ kpis.maintenance if kpis else status_counts.maintenance }}</div>
+            <div class="kpi-sub">Unit</div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="mho-card calendar-wrap">
+                <h3 class="section-title">Calendar View (Core)</h3>
+                <div id="scheduleCalendar"></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="mho-card availability">
+                <h3 class="section-title">Availability Panel</h3>
+                <div class="availability-item">
+                    <span>Available</span>
+                    <span class="status-pill st-available">{{ status_counts.available }}</span>
+                </div>
+                <div class="availability-item">
+                    <span>In Use</span>
+                    <span class="status-pill st-inuse">{{ status_counts.in_use }}</span>
+                </div>
+                <div class="availability-item">
+                    <span>Maintenance</span>
+                    <span class="status-pill st-maint">{{ status_counts.maintenance }}</span>
+                </div>
+                <hr class="my-3">
+                {% for amb in ambulances[:6] %}
+                <div class="availability-item">
+                    <span>{{ amb.vehicle_id }}</span>
+                    {% if amb.status == 'available' %}
+                        <span class="status-pill st-available">Available</span>
+                    {% elif amb.status == 'in_use' %}
+                        <span class="status-pill st-inuse">In Use</span>
+                    {% else %}
+                        <span class="status-pill st-maint">{{ amb.status.replace('_',' ').title() }}</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% if ambulances|length > 6 %}
+                <div class="small text-muted mt-2">Showing 6 of {{ ambulances|length }} ambulances</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="mho-card panel mt-1">
+        <h3 class="section-title">Today's Schedule Panel</h3>
+        {% if today_schedule %}
+            <div class="d-flex flex-column gap-2">
+                {% for item in today_schedule %}
+                    {% set st = 'st-scheduled' %}
+                    {% set st_label = 'Scheduled' %}
+                    {% if item.status == 'in_transit' %}
+                        {% set st = 'st-inuse' %}
+                        {% set st_label = 'In Use' %}
+                    {% elif item.status == 'completed' %}
+                        {% set st = 'st-completed' %}
+                        {% set st_label = 'Completed' %}
+                    {% endif %}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="clip" title="{{ item.patient }} — {{ item.destination }}">
+                            {{ item.time.strftime('%I:%M %p') if item.time else 'TBD' }} — <strong>{{ item.ambulance }}</strong> — {{ item.patient }}
+                        </div>
+                        <span class="status-pill {{ st }}">{{ st_label }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-muted small">No schedules for today.</div>
+        {% endif %}
+    </div>
+
+    {# Schedule modal must stay inside admin_content: child templates only output named blocks when using extends. #}
+    <div class="modal fade" id="scheduleDetailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content" style="border-radius: 14px; border: 1px solid #e5e7eb;">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Schedule Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="mho-card panel">
+                                <h6 class="fw-bold mb-2">Schedule</h6>
+                                <div class="d-flex justify-content-between"><span class="text-muted">Date</span><span id="sdDate"></span></div>
+                                <div class="d-flex justify-content-between"><span class="text-muted">Time</span><span id="sdTime"></span></div>
+                                <div class="d-flex justify-content-between"><span class="text-muted">Status</span><span id="sdStatus"></span></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mho-card panel">
+                                <h6 class="fw-bold mb-2">Patient / Trip</h6>
+                                <div class="d-flex justify-content-between"><span class="text-muted">Patient Name</span><span id="sdPatient"></span></div>
+                                <div class="d-flex justify-content-between"><span class="text-muted">Pickup Location</span><span id="sdPickup"></span></div>
+                                <div class="d-flex justify-content-between"><span class="text-muted">Destination</span><span id="sdDestination"></span></div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="mho-card panel">
+                                <h6 class="fw-bold mb-2">Assigned Resources</h6>
+                                <div class="row g-2">
+                                    <div class="col-md-4"><span class="text-muted">Ambulance</span><div class="fw-semibold" id="sdAmbulance"></div></div>
+                                    <div class="col-md-4"><span class="text-muted">Driver</span><div class="fw-semibold" id="sdDriver"></div></div>
+                                    <div class="col-md-4"><span class="text-muted">Personnel</span><div class="fw-semibold" id="sdPersonnel"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="small text-muted mt-3">
+                        Status Types: Scheduled • In Use • Completed • Cancelled
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="{{ url_for('mho_staff.mho_scheduling') }}" class="btn btn-primary btn-clean">Assign Schedule</a>
+                    <button type="button" class="btn btn-outline-secondary btn-clean" disabled>Edit Schedule</button>
+                    <button type="button" class="btn btn-outline-danger btn-clean" disabled>Cancel Schedule</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.5/main.min.js"></script>
+<script>
+    let calendar;
+    document.addEventListener('DOMContentLoaded', function () {
+        const el = document.getElementById('scheduleCalendar');
+        if (!el) return;
+
+        const ambulanceFilter = document.getElementById('ambulanceFilter');
+
+        calendar = new FullCalendar.Calendar(el, {
+            initialView: 'dayGridMonth',
+            height: 'auto',
+            contentHeight: 600,
+            expandRows: true,
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
+            events: function(fetchInfo, success, failure) {
+                const startDate = fetchInfo.startStr.split('T')[0];
+                const endDate = fetchInfo.endStr.split('T')[0];
+                let url = "{{ url_for('mho_staff.get_calendar_events') }}" + `?start=${encodeURIComponent(startDate)}&end=${encodeURIComponent(endDate)}`;
+                if (ambulanceFilter && ambulanceFilter.value) url += `&ambulance_id=${encodeURIComponent(ambulanceFilter.value)}`;
+                fetch(url, { credentials: 'same-origin' })
+                    .then(function (r) {
+                        if (!r.ok) throw new Error('Calendar API ' + r.status);
+                        return r.json();
+                    })
+                    .then(function (data) {
+                        success(Array.isArray(data) ? data : []);
+                    })
+                    .catch(function (err) {
+                        console.error('Calendar events fetch failed:', err);
+                        failure(err);
+                    });
+            },
+            eventDisplay: 'block',
+            dayMaxEvents: 3,
+            moreLinkClick: 'popover',
+            eventClick: function(info) {
+                const props = info.event.extendedProps || {};
+                const start = info.event.start;
+                const dateStr = start ? start.toLocaleDateString() : 'N/A';
+                const timeStr = start ? start.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : 'N/A';
+
+                document.getElementById('sdDate').textContent = dateStr;
+                document.getElementById('sdTime').textContent = timeStr;
+                document.getElementById('sdPatient').textContent = props.patient_name || 'N/A';
+                document.getElementById('sdPickup').textContent = props.pickup_location || 'N/A';
+                document.getElementById('sdDestination').textContent = props.destination || 'N/A';
+                document.getElementById('sdAmbulance').textContent = props.vehicle_id || 'Not assigned';
+                document.getElementById('sdDriver').textContent = props.driver_name || 'Not assigned';
+                document.getElementById('sdPersonnel').textContent = props.nurse_name || 'Not assigned';
+                document.getElementById('sdStatus').textContent = (props.status || 'N/A').replaceAll('_', ' ');
+
+                const modalEl = document.getElementById('scheduleDetailsModal');
+                if (modalEl && typeof bootstrap !== 'undefined') {
+                    const modal = new bootstrap.Modal(modalEl);
+                    modal.show();
+                }
+            }
+        });
+        calendar.render();
+
+        const viewPicker = document.getElementById('viewPicker');
+        viewPicker.addEventListener('change', function() {
+            calendar.changeView(this.value);
+        });
+
+        const datePicker = document.getElementById('datePicker');
+        datePicker.addEventListener('change', function() {
+            if (this.value) calendar.gotoDate(this.value);
+        });
+
+        if (ambulanceFilter) {
+            ambulanceFilter.addEventListener('change', function() { calendar.refetchEvents(); });
+        }
+    });
+</script>
+{% endblock %}

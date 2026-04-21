@@ -1,0 +1,737 @@
+{% extends "admin/layout.html" %}
+{% block title %}Mayor's Clearance{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% macro mc_status_label(status) -%}
+    {%- if status == 'submitted' -%}For Verification
+    {%- elif status == 'verified' -%}Verified
+    {%- elif status == 'approved' -%}Approved
+    {%- elif status in ('completed', 'released') -%}Released
+    {%- elif status == 'rejected' -%}Rejected
+    {%- else -%}{{ status|replace('_', ' ')|title }}
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro mc_status_badge_class(status) -%}
+    {%- if status == 'submitted' -%}mc-badge mc-badge--verification
+    {%- elif status == 'verified' -%}mc-badge mc-badge--verified
+    {%- elif status == 'approved' -%}mc-badge mc-badge--approved
+    {%- elif status in ('completed', 'released') -%}mc-badge mc-badge--released
+    {%- elif status == 'rejected' -%}mc-badge mc-badge--rejected
+    {%- else -%}mc-badge bg-secondary
+    {%- endif -%}
+{%- endmacro %}
+
+{% block admin_content %}
+<div class="container-fluid mc-page">
+    <header class="mc-page-header">
+        <h1 class="mc-page-title">Mayor's Clearance</h1>
+        <p class="mc-page-lead">Verify and process all Mayor's Clearance requests before approval.</p>
+    </header>
+
+    <form class="mc-toolbar" method="get" action="{{ url_for('secretary.mayors_clearance_list') }}" role="search">
+        <div class="mc-field-group mc-field-group--search">
+            <label class="mc-field-label" for="mc-q">Search</label>
+            <div class="mc-search-wrap">
+                <span class="mc-input-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                <input type="search" id="mc-q" name="q" class="form-control mc-input" placeholder="Name, request ID, or contact" value="{{ search_q }}" autocomplete="off">
+            </div>
+        </div>
+        <div class="mc-toolbar__filters" role="group" aria-label="Filters">
+            <div class="mc-field-group">
+                <label class="mc-field-label" for="mc-status">Status</label>
+                <select id="mc-status" name="status" class="form-select mc-select" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>All statuses</option>
+                    <option value="for_verification" {% if current_status in ('for_verification', 'submitted') %}selected{% endif %}>For Verification</option>
+                    <option value="verified" {% if current_status == 'verified' %}selected{% endif %}>Verified</option>
+                    <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="released" {% if current_status in ('released', 'completed') %}selected{% endif %}>Released</option>
+                    <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="mc-field-group">
+                <label class="mc-field-label" for="mc-df">From</label>
+                <input type="date" id="mc-df" name="date_from" class="form-control mc-input mc-input--date" value="{{ date_from }}">
+            </div>
+            <div class="mc-field-group">
+                <label class="mc-field-label" for="mc-dt">To</label>
+                <input type="date" id="mc-dt" name="date_to" class="form-control mc-input mc-input--date" value="{{ date_to }}">
+            </div>
+            <div class="mc-field-group mc-field-group--actions">
+                <span class="mc-field-label mc-field-label--spacer" aria-hidden="true">Actions</span>
+                <div class="mc-actions-row">
+                    <button type="submit" class="btn mc-btn-primary">Apply</button>
+                    <a href="{{ url_for('secretary.mayors_clearance_list') }}" class="btn btn-light mc-btn-reset">Reset</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <section class="mc-summary" aria-label="Summary">
+        <article class="mc-summary-card">
+            <p class="mc-summary-label">Total Requests</p>
+            <p class="mc-summary-value">{{ total_clearances }}</p>
+            <p class="mc-summary-unit">Requests</p>
+        </article>
+        <article class="mc-summary-card">
+            <p class="mc-summary-label">For Verification</p>
+            <p class="mc-summary-value">{{ pending_clearances }}</p>
+            <p class="mc-summary-unit">Pending</p>
+        </article>
+        <article class="mc-summary-card">
+            <p class="mc-summary-label">Verified</p>
+            <p class="mc-summary-value">{{ verified_clearances }}</p>
+            <p class="mc-summary-unit">Verified</p>
+        </article>
+        <article class="mc-summary-card">
+            <p class="mc-summary-label">Approved</p>
+            <p class="mc-summary-value">{{ approved_clearances }}</p>
+            <p class="mc-summary-unit">Approved</p>
+        </article>
+        <article class="mc-summary-card">
+            <p class="mc-summary-label">Released</p>
+            <p class="mc-summary-value">{{ released_clearances }}</p>
+            <p class="mc-summary-unit">Released</p>
+        </article>
+    </section>
+
+    <section class="mc-table-card" aria-labelledby="mc-table-heading">
+        <h2 id="mc-table-heading" class="mc-section-title">Requests</h2>
+        {% if clearances %}
+        <div class="table-responsive mc-table-responsive">
+            <table class="table mc-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Request ID</th>
+                        <th scope="col">Citizen</th>
+                        <th scope="col">Purpose</th>
+                        <th scope="col">Date submitted</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for clearance in clearances %}
+                    <tr>
+                        <td class="mc-mono">{{ clearance.request_id }}</td>
+                        <td>{{ clearance.requester_name }}</td>
+                        <td>{{ clearance.purpose or '—' }}</td>
+                        <td>{{ clearance.submitted_date.strftime('%b %d, %Y') if clearance.submitted_date else '—' }}</td>
+                        <td><span class="{{ mc_status_badge_class(clearance.status) }}">{{ mc_status_label(clearance.status) }}</span></td>
+                        <td class="text-end">
+                            <button
+                                type="button"
+                                class="btn btn-sm mc-btn-view mc-open-view"
+                                data-clearance-id="{{ clearance.id }}"
+                            >
+                                View
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="mc-empty mb-0">No requests match your filters.</p>
+        {% endif %}
+
+        {% if pagination %}
+        <nav class="mc-pagination" aria-label="Page navigation">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                    {% if pagination.has_prev %}
+                    <a class="page-link" href="{{ url_for('secretary.mayors_clearance_list', page=pagination.prev_num, status=current_status, q=search_q, date_from=date_from, date_to=date_to) }}">Previous</a>
+                    {% else %}
+                    <span class="page-link">Previous</span>
+                    {% endif %}
+                </li>
+                <li class="page-item disabled"><span class="page-link">Page {{ pagination.page }} of {{ pagination.pages }}</span></li>
+                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                    {% if pagination.has_next %}
+                    <a class="page-link" href="{{ url_for('secretary.mayors_clearance_list', page=pagination.next_num, status=current_status, q=search_q, date_from=date_from, date_to=date_to) }}">Next</a>
+                    {% else %}
+                    <span class="page-link">Next</span>
+                    {% endif %}
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </section>
+</div>
+
+<div class="modal fade" id="mcViewModal" tabindex="-1" aria-labelledby="mcViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content mc-modal-shell border-0 shadow">
+            <div class="modal-header mc-modal-head border-0">
+                <div class="w-100">
+                    <p class="mc-modal-back mb-1">← Mayor's Clearance</p>
+                    <h2 class="mc-modal-title mb-1" id="mcViewModalLabel">Request</h2>
+                    <p class="mc-modal-subtitle mb-0">Details, documents, and secretary verification.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body mc-modal-body" id="mcModalBody">
+                <div class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border-sm" role="status"></div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0" id="mcModalFooter">
+                <button type="button" class="btn btn-light mc-btn-reset" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var modalEl = document.getElementById('mcViewModal');
+    var bodyEl = document.getElementById('mcModalBody');
+    var footerEl = document.getElementById('mcModalFooter');
+    var titleEl = document.getElementById('mcViewModalLabel');
+    var detailUrlTpl = {{ url_for('secretary.mayors_clearance_detail_json', clearance_id=999001)|tojson }};
+    var currentData = null;
+
+    function esc(v) {
+        if (v == null) return '';
+        var d = document.createElement('div');
+        d.textContent = String(v);
+        return d.innerHTML;
+    }
+    function detailUrl(id) {
+        return detailUrlTpl.replace('999001', String(id));
+    }
+    function statusLabel(s) {
+        var st = (s || '').toLowerCase();
+        if (st === 'submitted') return 'For Verification';
+        if (st === 'verified') return 'Verified';
+        if (st === 'approved') return 'Approved';
+        if (st === 'completed' || st === 'released') return 'Released';
+        if (st === 'rejected') return 'Rejected';
+        return (s || 'Unknown');
+    }
+    function statusClass(s) {
+        var st = (s || '').toLowerCase();
+        if (st === 'submitted') return 'mc-badge mc-badge--verification';
+        if (st === 'verified') return 'mc-badge mc-badge--verified';
+        if (st === 'approved') return 'mc-badge mc-badge--approved';
+        if (st === 'completed' || st === 'released') return 'mc-badge mc-badge--released';
+        if (st === 'rejected') return 'mc-badge mc-badge--rejected';
+        return 'mc-badge bg-secondary';
+    }
+    function reqItem(label, filename, url) {
+        var ok = !!filename;
+        var mark = ok ? '✔' : '✗';
+        var cls = ok ? 'mc-req-item mc-req-item--ok' : 'mc-req-item mc-req-item--no';
+        var link = ok ? '<a class="mc-inline-link" target="_blank" rel="noopener" href="' + esc(url) + '"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span>Open ' + esc(label).toLowerCase() + '</span></a>' : '';
+        return '<li class="' + cls + '">' + mark + ' ' + esc(label) + link + '</li>';
+    }
+    function render(d) {
+        var st = statusLabel(d.status);
+        var html = '';
+        html += '<div class="mb-3"><span class="' + statusClass(d.status) + '">' + esc(st) + '</span></div>';
+        html += '<section class="mc-modal-section"><h3 class="mc-modal-sec-title">Workflow</h3>';
+        html += '<p class="mb-0">Submitted → For Verification (Secretary) → Verified → Approved (Mayor) → Released</p></section>';
+
+        html += '<section class="mc-modal-section"><h3 class="mc-modal-sec-title">Citizen information</h3><dl class="mc-modal-dl">';
+        html += '<div><dt>Full name</dt><dd>' + esc(d.requester_name || '—') + '</dd></div>';
+        html += '<div><dt>Address / Barangay</dt><dd>' + esc(d.address || '—') + '</dd></div>';
+        html += '<div><dt>Contact number</dt><dd>' + esc(d.contact_number || '—') + '</dd></div>';
+        html += '</dl></section>';
+
+        html += '<section class="mc-modal-section" id="mcRequirementsSection"><h3 class="mc-modal-sec-title">Submitted requirements</h3><ul class="mc-req-list">';
+        html += reqItem('Police Clearance', d.police_clearance_filename, d.police_url);
+        html += reqItem('Barangay Clearance', d.barangay_clearance_filename, d.barangay_url);
+        html += reqItem('Official Receipt (₱50)', d.official_receipt_filename, d.receipt_url);
+        html += '</ul></section>';
+
+        html += '<section class="mc-modal-section"><h3 class="mc-modal-sec-title">Request information</h3><dl class="mc-modal-dl">';
+        html += '<div><dt>Purpose</dt><dd>' + esc(d.purpose || '—') + '</dd></div>';
+        html += '<div><dt>Date submitted</dt><dd>' + esc(d.submitted_date || '—') + '</dd></div>';
+        html += '</dl></section>';
+
+        html += '<section class="mc-modal-section"><h3 class="mc-modal-sec-title">Verification Secretary</h3>';
+        html += '<ul class="mb-2"><li>Check completeness of documents</li><li>Validate authenticity before forwarding</li></ul>';
+        html += '<p class="mb-1"><strong>Current status:</strong> <span class="' + statusClass(d.status) + '">' + esc(st) + '</span></p>';
+        if ((d.status || '').toLowerCase() === 'completed' || (d.status || '').toLowerCase() === 'released') {
+            html += '<p class="mb-0 text-muted">Released to the citizen.</p>';
+        }
+        html += '</section>';
+        return html;
+    }
+    function renderFooter(d) {
+        var st = (d.status || '').toLowerCase();
+        var html = '<button type="button" class="btn btn-light mc-btn-reset" data-bs-dismiss="modal">Close</button>';
+        if (st === 'submitted') {
+            html += '<button type="button" class="btn btn-outline-primary mc-modal-act" id="mcActMarkVerified">Mark as Verified</button>';
+            html += '<button type="button" class="btn mc-btn-primary mc-modal-act" id="mcActForward" disabled>Forward for Approval</button>';
+            html += '<button type="button" class="btn btn-outline-danger mc-modal-act" id="mcActReject">Reject</button>';
+        } else if (st === 'approved') {
+            html += '<button type="button" class="btn mc-btn-primary mc-modal-act" id="mcActRelease">Release Clearance</button>';
+        }
+        return html;
+    }
+    function wireFooterActions(d) {
+        var st = (d.status || '').toLowerCase();
+        var markReady = false;
+        var markBtn = document.getElementById('mcActMarkVerified');
+        var forwardBtn = document.getElementById('mcActForward');
+        var rejectBtn = document.getElementById('mcActReject');
+        var releaseBtn = document.getElementById('mcActRelease');
+
+        if (markBtn) {
+            markBtn.addEventListener('click', function () {
+                if (!confirm('Confirm document check and mark this request as verified?')) return;
+                markReady = true;
+                markBtn.classList.remove('btn-outline-primary');
+                markBtn.classList.add('btn-primary');
+                if (forwardBtn) forwardBtn.disabled = false;
+            });
+        }
+        if (forwardBtn && st === 'submitted') {
+            forwardBtn.addEventListener('click', function () {
+                if (!markReady) return;
+                if (!confirm('Mark this request as verified and forward to Municipal Admin / Mayor?')) return;
+                fetch('/admin/secretary/mayors-clearance/verify/' + d.id, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: '{}'
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (res.success) location.reload();
+                    else alert(res.message || 'Could not forward request.');
+                });
+            });
+        }
+        if (rejectBtn && st === 'submitted') {
+            rejectBtn.addEventListener('click', function () {
+                if (!confirm('Are you sure you want to reject this request?')) return;
+                var reason = prompt('Please provide rejection reason:');
+                if (!reason || !reason.trim()) return;
+                fetch('/admin/secretary/mayors-clearance/reject/' + d.id, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rejection_reason: reason.trim() })
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (res.success) location.reload();
+                    else alert(res.message || 'Could not reject request.');
+                });
+            });
+        }
+        if (releaseBtn && st === 'approved') {
+            releaseBtn.addEventListener('click', function () {
+                if (!confirm('Release this clearance to the citizen?')) return;
+                fetch('/admin/secretary/mayors-clearance/release/' + d.id, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: '{}'
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (res.success) location.reload();
+                    else alert(res.message || 'Could not release clearance.');
+                });
+            });
+        }
+    }
+
+    document.querySelectorAll('.mc-open-view').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-clearance-id');
+            if (!id) return;
+            titleEl.textContent = 'Request';
+            bodyEl.innerHTML = '<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm" role="status"></div></div>';
+            footerEl.innerHTML = '<button type="button" class="btn btn-light mc-btn-reset" data-bs-dismiss="modal">Close</button>';
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+
+            fetch(detailUrl(id), { credentials: 'same-origin' })
+                .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+                .then(function (d) {
+                    currentData = d;
+                    titleEl.textContent = 'Request ' + (d.request_id || '');
+                    bodyEl.innerHTML = render(d);
+                    footerEl.innerHTML = renderFooter(d);
+                    wireFooterActions(d);
+                })
+                .catch(function () {
+                    bodyEl.innerHTML = '<p class="text-danger mb-0">Could not load request details.</p>';
+                });
+        });
+    });
+})();
+</script>
+
+<style>
+.mc-page {
+    --mc-white: #FFFFFF;
+    --mc-gray-bg: #F5F7FA;
+    --mc-border: #E5E7EB;
+    --mc-text: #111827;
+    --mc-muted: #6B7280;
+    background: var(--mc-gray-bg);
+    padding: 1.5rem 0 2.5rem;
+    min-height: 70vh;
+}
+.mc-page-header { margin-bottom: 1.25rem; max-width: 48rem; }
+.mc-page-title { font-size: 1.35rem; font-weight: 700; color: var(--mc-text); margin: 0 0 0.35rem 0; line-height: 1.25; }
+.mc-page-lead { font-size: 0.9rem; color: var(--mc-muted); margin: 0; line-height: 1.5; }
+
+.mc-toolbar {
+    background: var(--mc-white);
+    border: 1px solid var(--mc-border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem 1.15rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem 1.25rem;
+}
+.mc-field-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    min-width: 0;
+}
+.mc-field-group--search {
+    width: 100%;
+}
+.mc-field-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--mc-muted);
+    margin: 0;
+    line-height: 1.2;
+}
+.mc-field-label--spacer {
+    visibility: hidden;
+    user-select: none;
+}
+.mc-search-wrap {
+    position: relative;
+    width: 100%;
+}
+.mc-input-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--mc-muted);
+    pointer-events: none;
+    font-size: 0.95rem;
+    z-index: 1;
+}
+.mc-search-wrap .mc-input { padding-left: 2.4rem; }
+.mc-toolbar__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1rem;
+    width: 100%;
+}
+.mc-toolbar__filters .mc-field-group--actions { margin-left: auto; }
+.mc-toolbar__filters .mc-select { min-width: 10.5rem; width: 100%; max-width: 14rem; }
+.mc-toolbar__filters .mc-field-group:not(.mc-field-group--search):not(.mc-field-group--actions) .mc-input--date {
+    width: 100%;
+    min-width: 10.5rem;
+    max-width: 11.5rem;
+}
+.mc-actions-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+.mc-input, .mc-select {
+    border-color: var(--mc-border);
+    font-size: 0.875rem;
+    border-radius: 8px;
+    min-height: 2.375rem;
+}
+.mc-input--date { min-width: 10.5rem; }
+.mc-select { min-width: 10.5rem; }
+@media (max-width: 991px) {
+    .mc-toolbar__filters .mc-field-group--actions {
+        margin-left: 0;
+        flex: 1 1 100%;
+    }
+    .mc-toolbar__filters .mc-field-group--actions .mc-actions-row {
+        justify-content: flex-start;
+    }
+    .mc-toolbar__filters .mc-select,
+    .mc-toolbar__filters .mc-field-group:not(.mc-field-group--actions) .mc-input--date {
+        max-width: none;
+    }
+}
+@media (min-width: 992px) {
+    .mc-toolbar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+    .mc-field-group--search {
+        flex: 1 1 260px;
+        min-width: 220px;
+        max-width: 420px;
+    }
+    .mc-toolbar__filters {
+        flex: 1 1 auto;
+        justify-content: flex-start;
+        width: auto;
+    }
+    .mc-toolbar__filters .mc-field-group--actions { margin-left: auto; }
+}
+.mc-btn-primary {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #fff;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.4rem 1rem;
+    font-size: 0.875rem;
+}
+.mc-btn-primary:hover { background: #1D4ED8; border-color: #1D4ED8; color: #fff; }
+.mc-btn-reset { border: 1px solid var(--mc-border); border-radius: 8px; font-size: 0.875rem; }
+
+.mc-summary {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+@media (max-width: 1100px) {
+    .mc-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .mc-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+    .mc-summary { grid-template-columns: 1fr; }
+}
+.mc-summary-card {
+    background: var(--mc-white);
+    border: 1px solid var(--mc-border);
+    border-radius: 10px;
+    padding: 1rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    min-height: 5.5rem;
+}
+.mc-summary-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mc-muted);
+    margin: 0 0 0.35rem 0;
+    line-height: 1.25;
+}
+.mc-summary-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--mc-text);
+    margin: 0;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.mc-summary-unit {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--mc-muted);
+    margin: 0.25rem 0 0 0;
+    line-height: 1.2;
+}
+
+.mc-table-card {
+    background: var(--mc-white);
+    border: 1px solid var(--mc-border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem 1.25rem;
+}
+.mc-section-title { font-size: 0.95rem; font-weight: 600; color: var(--mc-text); margin: 0 0 1rem 0; }
+.mc-table-responsive { border: 1px solid var(--mc-border); border-radius: 8px; overflow: hidden; }
+.mc-table { font-size: 0.875rem; }
+.mc-table thead th {
+    background: var(--mc-gray-bg);
+    color: var(--mc-muted);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    border-bottom: 1px solid var(--mc-border);
+    padding: 0.65rem 1rem;
+    white-space: nowrap;
+}
+.mc-table tbody td { padding: 0.75rem 1rem; vertical-align: middle; border-bottom: 1px solid #F3F4F6; color: var(--mc-text); }
+.mc-table tbody tr:last-child td { border-bottom: none; }
+.mc-table tbody tr:hover { background: #FAFBFC; }
+.mc-mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; font-size: 0.8125rem; }
+
+.mc-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+}
+.mc-badge--verification { background: #FEF3C7; color: #92400E; }
+.mc-badge--verified { background: #DBEAFE; color: #1E40AF; }
+.mc-badge--approved { background: #D1FAE5; color: #065F46; }
+.mc-badge--released { background: #F3F4F6; color: #4B5563; }
+.mc-badge--rejected { background: #FEE2E2; color: #991B1B; }
+
+.mc-btn-view {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #fff;
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 0.25rem 0.75rem;
+}
+.mc-btn-view:hover { background: #1D4ED8; border-color: #1D4ED8; color: #fff; }
+
+.mc-empty { color: var(--mc-muted); font-size: 0.875rem; padding: 2rem 1rem; text-align: center; }
+.mc-pagination {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--mc-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+.mc-pagination .pagination {
+    background: #F8FAFC;
+    border: 1px solid var(--mc-border);
+    border-radius: 999px;
+    padding: 0.2rem;
+    gap: 0.2rem;
+}
+.mc-pagination .page-item .page-link {
+    border: none;
+    border-radius: 999px !important;
+    color: #2563EB;
+    background: transparent;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.32rem 0.75rem;
+    box-shadow: none;
+}
+.mc-pagination .page-item.disabled .page-link {
+    color: #94A3B8;
+    background: transparent;
+    opacity: 1;
+}
+.mc-pagination .page-item:not(.disabled) .page-link:hover {
+    background: #EFF6FF;
+    color: #1D4ED8;
+}
+.mc-pagination .page-item:nth-child(2) .page-link {
+    background: #FFFFFF;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+    font-weight: 600;
+}
+
+.mc-modal-shell { border-radius: 12px; overflow: hidden; }
+.mc-modal-head { align-items: flex-start; }
+.mc-modal-back {
+    font-size: 0.8125rem;
+    color: #2563EB;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+.mc-modal-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--mc-text);
+}
+.mc-modal-subtitle {
+    font-size: 0.875rem;
+    color: var(--mc-muted);
+}
+.mc-modal-body {
+    background: #F8FAFC;
+    padding-top: 0.35rem;
+    padding-bottom: 0.75rem;
+}
+.mc-modal-section {
+    background: var(--mc-white);
+    border: 1px solid var(--mc-border);
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03);
+}
+.mc-modal-sec-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--mc-muted);
+    margin: 0 0 0.6rem 0;
+}
+.mc-modal-dl > div {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 0.75rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid #F3F4F6;
+}
+.mc-modal-dl > div:last-child { border-bottom: none; }
+.mc-modal-dl dt { margin: 0; color: var(--mc-muted); font-weight: 600; font-size: 0.84rem; }
+.mc-modal-dl dd { margin: 0; color: var(--mc-text); font-size: 0.875rem; word-break: break-word; }
+.mc-req-list { list-style: none; padding: 0; margin: 0; }
+.mc-req-item {
+    padding: 0.45rem 0;
+    font-size: 0.875rem;
+    color: var(--mc-text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid #F3F4F6;
+}
+.mc-req-item:last-child { border-bottom: none; }
+.mc-req-item--ok { color: #065F46; }
+.mc-req-item--no { color: #991B1B; }
+.mc-inline-link {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: #1D4ED8;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    border-radius: 999px;
+    padding: 0.18rem 0.55rem;
+    line-height: 1.2;
+}
+.mc-inline-link:hover {
+    text-decoration: none;
+    background: #DBEAFE;
+    border-color: #BFDBFE;
+}
+.mc-inline-link i { font-size: 0.74rem; }
+
+@media (max-width: 575px) {
+    .mc-modal-dl > div { grid-template-columns: 1fr; gap: 0.25rem; }
+    .mc-req-item { flex-direction: column; align-items: flex-start; }
+    .mc-inline-link { margin-left: 0; }
+}
+</style>
+{% endblock %}

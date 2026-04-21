@@ -1,0 +1,187 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% macro page_url(p) -%}
+{{ url_for('system_admin.notifications', page=p, search='', type=current_type, priority='all', read=current_read) }}
+{%- endmacro %}
+
+{% block extra_css %}
+<style>
+  .snf-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .snf-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .snf-card-h { border-bottom:1px solid #e5e7eb; padding:1rem 1.25rem; }
+  .snf-section-label { font-size:.65rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#94a3b8; margin-bottom:.35rem; }
+  .snf-kpi-label { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:#64748b; }
+  .snf-kpi-val { font-size:1.5rem; font-weight:700; color:#1e293b; }
+  .snf-table thead th {
+    font-size:.6875rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#64748b;
+    background:#f8fafc; border-bottom:1px solid #e5e7eb; padding:.7rem .75rem; vertical-align:middle; white-space:nowrap;
+  }
+  .snf-table thead th:first-child { padding-left:1.5rem; }
+  .snf-table thead th:last-child { padding-right:1.5rem; }
+</style>
+{% endblock %}
+
+{% block system_admin_content %}
+<div class="snf-page">
+  <div class="snf-card mb-4">
+    <div class="snf-card-h">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div>
+          <p class="snf-section-label mb-1">NOTIFICATIONS</p>
+          <h1 class="h4 mb-1">Notifications</h1>
+          <p class="text-muted small mb-0">Monitor system alerts, updates, and messages.</p>
+        </div>
+        <form method="POST" action="{{ url_for('system_admin.mark_all_notifications_read') }}">
+          <button type="submit" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-check2-all me-1"></i> Mark All as Read
+          </button>
+        </form>
+      </div>
+
+      <div class="row g-2 align-items-end mt-3">
+        <form method="GET" action="{{ url_for('system_admin.notifications') }}" class="w-100">
+          <input type="hidden" name="page" value="1">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4 col-lg-3">
+              <label class="form-label small text-muted mb-0">Filter by Type</label>
+              <select name="type" class="form-select form-select-sm">
+                <option value="all" {% if current_type == 'all' %}selected{% endif %}>All</option>
+                <option value="system" {% if current_type == 'system' %}selected{% endif %}>System</option>
+                <option value="complaint" {% if current_type == 'complaint' %}selected{% endif %}>Request Update</option>
+                <option value="facility_request" {% if current_type == 'facility_request' %}selected{% endif %}>Facility Request</option>
+                <option value="vehicle_request" {% if current_type == 'vehicle_request' %}selected{% endif %}>Vehicle Request</option>
+                <option value="service_update" {% if current_type == 'service_update' %}selected{% endif %}>Service Update</option>
+                <option value="appointment" {% if current_type == 'appointment' %}selected{% endif %}>Appointment</option>
+                <option value="document_request" {% if current_type == 'document_request' %}selected{% endif %}>Document Request</option>
+                <option value="mayors_clearance" {% if current_type == 'mayors_clearance' %}selected{% endif %}>Mayor&apos;s Clearance</option>
+                <option value="marriage_application" {% if current_type == 'marriage_application' %}selected{% endif %}>Marriage Application</option>
+              </select>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+              <label class="form-label small text-muted mb-0">Status Filter</label>
+              <select name="read" class="form-select form-select-sm">
+                <option value="all" {% if current_read == 'all' %}selected{% endif %}>All</option>
+                <option value="unread" {% if current_read == 'unread' %}selected{% endif %}>Unread</option>
+                <option value="read" {% if current_read == 'read' %}selected{% endif %}>Read</option>
+              </select>
+            </div>
+
+            <div class="col-auto">
+              <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+              <a href="{{ url_for('system_admin.notifications', page=1, type='all', read='all') }}" class="btn btn-sm btn-outline-secondary ms-2">Reset</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <p class="snf-section-label px-1 mb-2">Summary</p>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+      <div class="snf-card p-3 h-100">
+        <div class="snf-kpi-label">Total Notifications</div>
+        <div class="snf-kpi-val">{{ total_notifications }}</div>
+        <div class="snf-kpi-sub">All messages</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="snf-card p-3 h-100">
+        <div class="snf-kpi-label">Unread</div>
+        <div class="snf-kpi-val text-warning">{{ unread_notifications }}</div>
+        <div class="snf-kpi-sub">New</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="snf-card p-3 h-100">
+        <div class="snf-kpi-label">Read</div>
+        <div class="snf-kpi-val text-success">{{ total_notifications - unread_notifications }}</div>
+        <div class="snf-kpi-sub">Viewed</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="snf-section-label px-1 mb-2">Notifications list</p>
+  <div class="snf-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 snf-table">
+        <thead>
+          <tr>
+            <th scope="col">Type</th>
+            <th scope="col">Message</th>
+            <th scope="col">User</th>
+            <th scope="col">Date</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if notifications.items %}
+            {% for n in notifications.items %}
+              <tr>
+                <td>
+                  <span class="badge bg-light text-dark border">{{ n.notification_type.replace('_', ' ')|title }}</span>
+                </td>
+                <td class="small text-muted" style="max-width:22rem;">
+                  <span title="{{ n.message }}">{{ n.message[:70] }}{% if n.message|length > 70 %}…{% endif %}</span>
+                </td>
+                <td class="small">
+                  {% if n.user %}{{ n.user.username }}
+                  {% elif n.citizen %}{{ n.citizen.get_full_name() }}
+                  {% else %}—{% endif %}
+                </td>
+                <td class="small text-nowrap">
+                  {% if n.created_at %}{{ n.created_at.strftime('%b %d, %Y %I:%M %p') }}{% else %}—{% endif %}
+                </td>
+                <td>
+                  {% if n.is_read %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Read</span>
+                  {% else %}
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Unread</span>
+                  {% endif %}
+                </td>
+                <td class="pe-4 text-end text-nowrap">
+                  {% if not n.is_read %}
+                    <form method="POST" action="{{ url_for('system_admin.mark_notification_read', notification_id=n.id) }}" class="d-inline">
+                      <button type="submit" class="btn btn-sm btn-outline-success me-1">
+                        <i class="bi bi-check2 me-1"></i>Mark as Read
+                      </button>
+                    </form>
+                  {% endif %}
+                  <a href="{{ url_for('system_admin.view_notification', notification_id=n.id) }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye me-1"></i>View
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-5">No notifications match your filters.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if notifications.pages and notifications.pages > 1 %}
+      <div class="d-flex justify-content-between align-items-center px-4 py-3 border-top">
+        <span class="small text-muted">Page {{ notifications.page }} of {{ notifications.pages }}</span>
+        <div class="btn-group btn-group-sm">
+          {% if notifications.has_prev %}
+            <a class="btn btn-outline-secondary" href="{{ page_url(notifications.prev_num) }}">Previous</a>
+          {% else %}
+            <button class="btn btn-outline-secondary" disabled>Previous</button>
+          {% endif %}
+          {% if notifications.has_next %}
+            <a class="btn btn-outline-secondary" href="{{ page_url(notifications.next_num) }}">Next</a>
+          {% else %}
+            <button class="btn btn-outline-secondary" disabled>Next</button>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

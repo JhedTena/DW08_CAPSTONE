@@ -1,0 +1,704 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ office_name }} — Dashboard{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/office_staff/sidebar.html' %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-content { background: #F5F7FA !important; }
+.dashboard-container .sidebar-modern + .main-content,
+.dashboard-container:has(.sidebar-modern) .main-content { margin-left: 0 !important; }
+
+.os-dash {
+    --os-white: #FFFFFF;
+    --os-bg: #F5F7FA;
+    --os-border: #E5E7EB;
+    --os-text: #111827;
+    --os-muted: #6B7280;
+    --os-blue: #2563EB;
+    --os-yellow: #CA8A04;
+    --os-yellow-bg: #FEF9C3;
+    --os-green: #16A34A;
+    --os-green-bg: #DCFCE7;
+    --os-red: #DC2626;
+    --os-red-bg: #FEE2E2;
+    --os-gray: #6B7280;
+    --os-gray-bg: #F3F4F6;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.os-card {
+    background: var(--os-white);
+    border: 1px solid var(--os-border);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+
+.os-dash-header {
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.os-dash-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--os-text);
+    margin: 0 0 .35rem 0;
+    letter-spacing: -0.02em;
+}
+
+.os-dash-sub {
+    font-size: .9375rem;
+    color: var(--os-muted);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.os-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--os-border);
+}
+
+.os-controls form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    flex: 1;
+}
+
+.os-select {
+    border: 1px solid var(--os-border);
+    border-radius: 8px;
+    padding: .5rem .75rem;
+    font-size: .875rem;
+    background: var(--os-white);
+    color: var(--os-text);
+    min-width: 140px;
+}
+
+.os-btn-refresh {
+    border: 1px solid var(--os-border);
+    background: var(--os-white);
+    color: var(--os-text);
+    border-radius: 8px;
+    padding: .5rem 1rem;
+    font-size: .875rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    cursor: pointer;
+    transition: background .15s;
+}
+.os-btn-refresh:hover { background: var(--os-bg); }
+
+.os-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+@media (max-width: 1200px) {
+    .os-summary-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 768px) {
+    .os-summary-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.os-sum-card {
+    background: var(--os-white);
+    border: 1px solid var(--os-border);
+    border-radius: 12px;
+    padding: 1.25rem 1.35rem;
+    transition: box-shadow .15s;
+}
+.os-sum-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+
+.os-sum-val {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--os-text);
+    line-height: 1.1;
+}
+.os-sum-label {
+    font-size: .75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--os-muted);
+    margin-top: .35rem;
+}
+.os-sum-sub {
+    font-size: .8125rem;
+    color: var(--os-muted);
+    margin-top: .25rem;
+}
+
+.os-section {
+    margin-bottom: 1.25rem;
+}
+.os-section-h {
+    padding: 1.1rem 1.35rem;
+    border-bottom: 1px solid var(--os-border);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--os-text);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.os-section-h i { color: var(--os-blue); }
+
+.os-table-wrap { overflow-x: auto; }
+.os-table {
+    width: 100%;
+    font-size: .875rem;
+    border-collapse: collapse;
+}
+.os-table th {
+    text-align: left;
+    padding: .75rem 1.25rem;
+    background: #FAFBFC;
+    color: var(--os-muted);
+    font-weight: 600;
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    border-bottom: 1px solid var(--os-border);
+}
+.os-table td {
+    padding: .85rem 1.25rem;
+    border-bottom: 1px solid var(--os-border);
+    vertical-align: middle;
+}
+.os-table tbody tr:hover { background: #FAFBFC; }
+
+.os-badge {
+    display: inline-block;
+    padding: .25rem .6rem;
+    border-radius: 6px;
+    font-size: .75rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+.os-badge-pending { background: var(--os-yellow-bg); color: var(--os-yellow); }
+.os-badge-confirmed { background: #DBEAFE; color: var(--os-blue); }
+.os-badge-completed { background: var(--os-green-bg); color: var(--os-green); }
+.os-badge-cancelled { background: var(--os-red-bg); color: var(--os-red); }
+.os-badge-no_show { background: var(--os-gray-bg); color: var(--os-gray); }
+
+.os-btn-view {
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--os-blue);
+    text-decoration: none;
+}
+.os-btn-view:hover { text-decoration: underline; }
+
+.os-charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+@media (max-width: 992px) {
+    .os-charts-row { grid-template-columns: 1fr; }
+}
+
+.os-chart-card { padding: 1.25rem 1.35rem 1.5rem; }
+.os-chart-title {
+    font-size: .9375rem;
+    font-weight: 600;
+    color: var(--os-text);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+.os-chart-canvas { max-height: 280px; }
+
+.os-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    padding: 1.25rem 1.35rem;
+}
+.os-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .55rem 1rem;
+    border-radius: 8px;
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--os-border);
+    background: var(--os-white);
+    color: var(--os-text);
+    transition: background .15s, border-color .15s;
+}
+.os-action-btn:hover {
+    background: var(--os-bg);
+    border-color: #D1D5DB;
+    color: var(--os-text);
+}
+.os-action-btn--primary {
+    background: var(--os-blue);
+    border-color: var(--os-blue);
+    color: #fff;
+}
+.os-action-btn--primary:hover {
+    background: #1D4ED8;
+    border-color: #1D4ED8;
+    color: #fff;
+}
+
+.os-alerts {
+    padding: 1.25rem 1.35rem;
+}
+.os-alerts ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--os-text);
+    font-size: .875rem;
+    line-height: 1.7;
+}
+.os-alerts li::marker { color: var(--os-blue); }
+
+.os-insights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+@media (max-width: 900px) {
+    .os-insights { grid-template-columns: 1fr; }
+}
+
+.os-insight-card {
+    border: 1px solid var(--os-border);
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    background: var(--os-white);
+}
+.os-insight-val { font-size: 1.5rem; font-weight: 700; color: var(--os-text); }
+.os-insight-label { font-size: .8125rem; color: var(--os-muted); margin-top: .25rem; }
+
+.os-empty {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--os-muted);
+    font-size: .875rem;
+}
+
+.os-filter-card .os-section-h { border-bottom: none; padding-bottom: 0; }
+.os-filter-bar {
+    padding: 0 1.35rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+}
+.os-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+}
+.os-search-wrap i {
+    position: absolute;
+    left: .75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--os-muted);
+    font-size: .9rem;
+}
+.os-search-wrap input {
+    width: 100%;
+    padding: .5rem .75rem .5rem 2.25rem;
+    border: 1px solid var(--os-border);
+    border-radius: 8px;
+    font-size: .875rem;
+}
+.os-btn-apply {
+    padding: .5rem 1.1rem;
+    border-radius: 8px;
+    border: none;
+    background: var(--os-blue);
+    color: #fff;
+    font-weight: 600;
+    font-size: .875rem;
+    cursor: pointer;
+}
+.os-btn-clear {
+    padding: .5rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--os-border);
+    background: var(--os-white);
+    font-size: .875rem;
+    font-weight: 500;
+    color: var(--os-muted);
+    text-decoration: none;
+}
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="os-dash">
+    <!-- 1 Header + top filters -->
+    <div class="os-card os-dash-header">
+        <h1 class="os-dash-title">Dashboard</h1>
+        <p class="os-dash-sub">Monitor and manage all appointment activities for your assigned office.</p>
+        <div class="os-controls">
+            <form method="get" action="{{ url_for('office_staff.dashboard') }}" id="os-top-filters">
+                <label class="visually-hidden" for="os-filter-date">Date</label>
+                <select class="os-select" id="os-filter-date" name="date" onchange="this.form.submit()">
+                    <option value="all" {% if date_filter == 'all' %}selected{% endif %}>All dates</option>
+                    <option value="today" {% if date_filter == 'today' %}selected{% endif %}>Today</option>
+                    <option value="upcoming" {% if date_filter == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                    <option value="past" {% if date_filter == 'past' %}selected{% endif %}>Past</option>
+                </select>
+                <label class="visually-hidden" for="os-filter-status">Status</label>
+                <select class="os-select" id="os-filter-status" name="status" onchange="this.form.submit()">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All status</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    <option value="no_show" {% if status_filter == 'no_show' %}selected{% endif %}>No show</option>
+                </select>
+                {% if search_query %}
+                <input type="hidden" name="search" value="{{ search_query }}">
+                {% endif %}
+            </form>
+            <button type="button" class="os-btn-refresh" onclick="window.location.reload()" title="Refresh data">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- 2 Summary cards -->
+    <div class="os-summary-grid">
+        <div class="os-sum-card">
+            <div class="os-sum-val">{{ total_appointments }}</div>
+            <div class="os-sum-label">Total appointments</div>
+            <div class="os-sum-sub">All time</div>
+        </div>
+        <div class="os-sum-card">
+            <div class="os-sum-val">{{ pending_count }}</div>
+            <div class="os-sum-label">Pending</div>
+            <div class="os-sum-sub">Awaiting action</div>
+        </div>
+        <div class="os-sum-card">
+            <div class="os-sum-val">{{ confirmed_count }}</div>
+            <div class="os-sum-label">Confirmed</div>
+            <div class="os-sum-sub">Scheduled</div>
+        </div>
+        <div class="os-sum-card">
+            <div class="os-sum-val">{{ completed_count }}</div>
+            <div class="os-sum-label">Completed</div>
+            <div class="os-sum-sub">Finished</div>
+        </div>
+        <div class="os-sum-card">
+            <div class="os-sum-val">{{ cancelled_noshow_total }}</div>
+            <div class="os-sum-label">Cancelled / No show</div>
+            <div class="os-sum-sub">{{ cancelled_count }} + {{ no_show_count }} records</div>
+        </div>
+    </div>
+
+    <!-- 3 Today's appointments -->
+    <div class="os-card os-section" id="today-appointments">
+        <div class="os-section-h">
+            <i class="bi bi-calendar-day"></i>
+            Today’s appointments
+            <span class="text-muted fw-normal ms-1">({{ today.strftime('%b %d, %Y') }})</span>
+        </div>
+        {% if today_appointments %}
+        <div class="os-table-wrap">
+            <table class="os-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Citizen</th>
+                        <th>Service</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in today_appointments %}
+                    <tr>
+                        <td class="fw-semibold text-nowrap">{{ a.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td>{{ a.citizen_name }}</td>
+                        <td>{{ a.service }}</td>
+                        <td>
+                            <span class="os-badge os-badge-{{ a.status }}">{{ a.status|replace('_', ' ') }}</span>
+                        </td>
+                        <td>
+                            <a class="os-btn-view" href="{{ url_for('office_staff.view_appointment', appointment_id=a.id) }}">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="os-empty">
+            <i class="bi bi-calendar-x d-block mb-2 fs-3 text-muted"></i>
+            No appointments scheduled for today.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 4 & 5 Charts -->
+    <div class="os-charts-row">
+        <div class="os-card os-chart-card">
+            <div class="os-chart-title"><i class="bi bi-pie-chart"></i> Appointment status</div>
+            <div class="os-chart-canvas" style="position:relative;height:260px;">
+                <canvas id="osStatusDonut" aria-label="Status distribution"></canvas>
+            </div>
+        </div>
+        <div class="os-card os-chart-card">
+            <div class="os-chart-title"><i class="bi bi-graph-up"></i> Weekly appointment trend</div>
+            <p class="small text-muted mb-2 px-1">Scheduled appointments by day (this week, Mon–Fri)</p>
+            <div class="os-chart-canvas" style="position:relative;height:260px;">
+                <canvas id="osWeeklyLine" aria-label="Weekly trend"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6 Upcoming -->
+    <div class="os-card os-section" id="upcoming-appointments">
+        <div class="os-section-h">
+            <i class="bi bi-calendar-week"></i>
+            Upcoming appointments
+            <span class="text-muted fw-normal ms-1">(next 14 days)</span>
+        </div>
+        {% if upcoming_appointments %}
+        <div class="os-table-wrap">
+            <table class="os-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Citizen</th>
+                        <th>Service</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in upcoming_appointments %}
+                    <tr>
+                        <td class="text-nowrap">{{ a.appointment_date.strftime('%b %d') }}</td>
+                        <td class="text-nowrap">{{ a.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td>{{ a.citizen_name }}</td>
+                        <td>{{ a.service }}</td>
+                        <td><span class="os-badge os-badge-{{ a.status }}">{{ a.status|replace('_', ' ') }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="os-empty">No upcoming appointments in the next two weeks.</div>
+        {% endif %}
+    </div>
+
+    <!-- 7 Quick actions -->
+    <div class="os-card os-section">
+        <div class="os-section-h"><i class="bi bi-lightning-charge"></i> Quick actions</div>
+        <div class="os-actions">
+            <a class="os-action-btn os-action-btn--primary" href="{{ url_for('office_staff.appointment_requests') }}"><i class="bi bi-list-ul"></i> View appointments</a>
+            <a class="os-action-btn" href="{{ url_for('office_staff.schedule_calendar') }}"><i class="bi bi-calendar3"></i> Open calendar</a>
+            <a class="os-action-btn" href="{{ url_for('office_staff.appointment_requests', status='pending') }}"><i class="bi bi-funnel"></i> Filter pending</a>
+            <a class="os-action-btn" href="{{ url_for('office_staff.appointment_requests', status='pending') }}"><i class="bi bi-check2-circle"></i> Confirm appointment</a>
+            <a class="os-action-btn" href="{{ url_for('office_staff.appointment_requests', status='confirmed') }}"><i class="bi bi-check-all"></i> Mark completed</a>
+        </div>
+    </div>
+
+    <!-- 8 Alerts -->
+    <div class="os-card os-section">
+        <div class="os-section-h"><i class="bi bi-bell"></i> Notifications &amp; alerts</div>
+        <div class="os-alerts">
+            <ul>
+                <li><strong>{{ new_requests_count }}</strong> new appointment request{% if new_requests_count != 1 %}s{% endif %} (pending, last 48 hours)</li>
+                <li><strong>{{ pending_count }}</strong> pending confirmation{% if pending_count != 1 %}s{% endif %} (awaiting staff action)</li>
+                <li><strong>{{ no_show_today_count }}</strong> no-show{% if no_show_today_count != 1 %}s{% endif %} recorded for today</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 9 Performance -->
+    <div class="os-insights">
+        <div class="os-insight-card">
+            <div class="os-insight-val">{{ avg_appointments_per_day }}</div>
+            <div class="os-insight-label">Average appointments per day <span class="text-muted">(last 30 days, by date)</span></div>
+        </div>
+        <div class="os-insight-card">
+            <div class="os-insight-val">{{ completion_rate_pct }}%</div>
+            <div class="os-insight-label">Completion rate <span class="text-muted">(completed ÷ completed + cancelled + no-show)</span></div>
+        </div>
+        <div class="os-insight-card">
+            <div class="os-insight-val">{{ no_show_rate_pct }}%</div>
+            <div class="os-insight-label">No-show rate <span class="text-muted">(of all appointments)</span></div>
+        </div>
+    </div>
+
+    <!-- All appointments (filtered) -->
+    <div class="os-card os-section os-filter-card" id="all-appointments">
+        <div class="os-section-h"><i class="bi bi-table"></i> All appointments</div>
+        <form method="get" class="os-filter-bar">
+            <div class="os-search-wrap">
+                <i class="bi bi-search"></i>
+                <input type="search" name="search" placeholder="Search number, citizen, service, contact…" value="{{ search_query }}">
+            </div>
+            <select class="os-select" name="status">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All status</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                <option value="no_show" {% if status_filter == 'no_show' %}selected{% endif %}>No show</option>
+            </select>
+            <select class="os-select" name="date">
+                <option value="all" {% if date_filter == 'all' %}selected{% endif %}>All dates</option>
+                <option value="today" {% if date_filter == 'today' %}selected{% endif %}>Today</option>
+                <option value="upcoming" {% if date_filter == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                <option value="past" {% if date_filter == 'past' %}selected{% endif %}>Past</option>
+            </select>
+            <button type="submit" class="os-btn-apply">Apply</button>
+            {% if search_query or status_filter != 'all' or date_filter != 'all' %}
+            <a href="{{ url_for('office_staff.dashboard') }}" class="os-btn-clear">Clear</a>
+            {% endif %}
+        </form>
+        {% if appointments %}
+        <div class="os-table-wrap">
+            <table class="os-table">
+                <thead>
+                    <tr>
+                        <th>Number</th>
+                        <th>Citizen</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+                        <td class="font-monospace small">{{ a.appointment_number }}</td>
+                        <td>{{ a.citizen_name }}</td>
+                        <td>{{ a.service }}</td>
+                        <td class="text-nowrap">{{ a.appointment_date.strftime('%b %d, %Y') }}</td>
+                        <td class="text-nowrap">{{ a.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td><span class="os-badge os-badge-{{ a.status }}">{{ a.status|replace('_', ' ') }}</span></td>
+                        <td><a class="os-btn-view" href="{{ url_for('office_staff.view_appointment', appointment_id=a.id) }}">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="os-empty">
+            {% if search_query or status_filter != 'all' or date_filter != 'all' %}
+            No appointments match your filters.
+            {% else %}
+            No appointments yet.
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    const payload = {{ {
+        'weeklyLabels': weekly_labels,
+        'weeklyData': weekly_counts,
+        'pending': pending_count,
+        'confirmed': confirmed_count,
+        'completed': completed_count,
+        'cancelled': cancelled_count,
+        'noShow': no_show_count
+    }|tojson|safe }};
+
+    const statusLabels = ['Pending', 'Confirmed', 'Completed', 'Cancelled', 'No show'];
+    const statusData = [
+        payload.pending,
+        payload.confirmed,
+        payload.completed,
+        payload.cancelled,
+        payload.noShow
+    ];
+    const statusColors = ['#CA8A04', '#2563EB', '#16A34A', '#DC2626', '#6B7280'];
+
+    const donutCtx = document.getElementById('osStatusDonut');
+    if (donutCtx && statusData.some(function(v) { return v > 0; })) {
+        new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusData,
+                    backgroundColor: statusColors,
+                    borderWidth: 2,
+                    borderColor: '#FFFFFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } }
+                },
+                cutout: '58%'
+            }
+        });
+    } else if (donutCtx) {
+        donutCtx.parentElement.innerHTML = '<p class="os-empty mb-0">No status data to chart yet.</p>';
+    }
+
+    const lineCtx = document.getElementById('osWeeklyLine');
+    if (lineCtx) {
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: payload.weeklyLabels,
+                datasets: [{
+                    label: 'Appointments',
+                    data: payload.weeklyData,
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#2563EB'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

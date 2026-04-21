@@ -1,0 +1,253 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ office_name }} — Appointment requests{% endblock %}
+{% block page_title %}Appointment requests{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/office_staff/sidebar.html' %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-content { background: #F5F7FA !important; }
+.dashboard-container .sidebar-modern + .main-content,
+.dashboard-container:has(.sidebar-modern) .main-content { margin-left: 0 !important; }
+.ar-page { max-width: 1400px; margin: 0 auto; }
+.ar-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.ar-header { padding: 1.5rem 1.75rem; }
+.ar-title { font-size: 1.5rem; font-weight: 700; color: #111827; margin: 0 0 .35rem 0; }
+.ar-sub { color: #6B7280; font-size: .9375rem; margin: 0; }
+.ar-controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #E5E7EB; align-items: center; }
+.ar-controls form { display: flex; flex-wrap: wrap; gap: .75rem; flex: 1; align-items: center; }
+.ar-input, .ar-select {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: .5rem .75rem;
+    font-size: .875rem;
+    background: #fff;
+}
+.ar-input { min-width: 200px; flex: 1; max-width: 320px; }
+.ar-btn {
+    border: 1px solid #E5E7EB;
+    background: #fff;
+    border-radius: 8px;
+    padding: .5rem 1rem;
+    font-size: .875rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+.ar-btn-primary { background: #2563EB; border-color: #2563EB; color: #fff; }
+.ar-summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+@media (max-width: 1100px) { .ar-summary { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { .ar-summary { grid-template-columns: 1fr 1fr; } }
+.ar-sum { padding: 1.2rem 1.35rem; border-radius: 12px; border: 1px solid #E5E7EB; background: #fff; }
+.ar-sum-num { font-size: 1.65rem; font-weight: 700; color: #111827; }
+.ar-sum-lbl { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #6B7280; margin-top: .25rem; }
+.ar-sum-sub { font-size: .8rem; color: #9CA3AF; margin-top: .2rem; }
+.ar-section-h {
+    padding: 1rem 1.35rem;
+    border-bottom: 1px solid #E5E7EB;
+    font-weight: 600;
+    font-size: 1rem;
+    color: #111827;
+}
+.ar-table-wrap { overflow-x: auto; }
+.ar-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.ar-table th {
+    text-align: left;
+    padding: .75rem 1rem;
+    background: #FAFBFC;
+    color: #6B7280;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    border-bottom: 1px solid #E5E7EB;
+}
+.ar-table td { padding: .8rem 1rem; border-bottom: 1px solid #E5E7EB; vertical-align: middle; }
+.ar-table tbody tr:hover { background: #FAFBFC; }
+.ar-badge {
+    display: inline-block;
+    padding: .22rem .55rem;
+    border-radius: 6px;
+    font-size: .72rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+.ar-badge-pending { background: #FEF9C3; color: #CA8A04; }
+.ar-badge-confirmed { background: #DBEAFE; color: #2563EB; }
+.ar-badge-completed { background: #DCFCE7; color: #16A34A; }
+.ar-badge-cancelled { background: #FEE2E2; color: #DC2626; }
+.ar-badge-no_show { background: #F3F4F6; color: #6B7280; }
+.ar-link { color: #2563EB; font-weight: 600; font-size: .8125rem; text-decoration: none; }
+.ar-link:hover { text-decoration: underline; }
+.ar-notify { padding: 1rem 1.35rem 1.25rem; }
+.ar-notify ul { margin: 0; padding-left: 1.2rem; font-size: .875rem; color: #374151; line-height: 1.65; }
+.ar-pag {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: 1rem 1.35rem;
+    border-top: 1px solid #E5E7EB;
+    font-size: .875rem;
+    color: #6B7280;
+}
+.ar-pag a {
+    padding: .45rem .9rem;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #111827;
+    font-weight: 500;
+}
+.ar-pag a:hover { background: #F9FAFB; }
+.ar-pag a.disabled { pointer-events: none; opacity: .45; }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="ar-page">
+    <div class="ar-card ar-header">
+        <h1 class="ar-title">Appointment requests</h1>
+        <p class="ar-sub">Manage and process all appointment bookings for your office.</p>
+        <div class="ar-controls">
+            <form method="get" action="{{ url_for('office_staff.appointment_requests') }}">
+                <input type="search" name="search" class="ar-input" placeholder="Search name, number, service, contact…" value="{{ search_query }}">
+                <select class="ar-select" name="status">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All status</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    <option value="no_show" {% if status_filter == 'no_show' %}selected{% endif %}>No show</option>
+                </select>
+                <select class="ar-select" name="date">
+                    <option value="all" {% if date_filter == 'all' %}selected{% endif %}>All dates</option>
+                    <option value="today" {% if date_filter == 'today' %}selected{% endif %}>Today</option>
+                    <option value="upcoming" {% if date_filter == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                    <option value="past" {% if date_filter == 'past' %}selected{% endif %}>Past</option>
+                </select>
+                <button type="submit" class="ar-btn ar-btn-primary">Apply</button>
+                {% if search_query or status_filter != 'all' or date_filter != 'all' %}
+                <a href="{{ url_for('office_staff.appointment_requests') }}" class="ar-btn">Clear</a>
+                {% endif %}
+            </form>
+            <button type="button" class="ar-btn" onclick="window.location.reload()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+        </div>
+    </div>
+
+    <div class="ar-summary">
+        <div class="ar-sum">
+            <div class="ar-sum-num">{{ total_appointments }}</div>
+            <div class="ar-sum-lbl">Total requests</div>
+            <div class="ar-sum-sub">Appointments</div>
+        </div>
+        <div class="ar-sum">
+            <div class="ar-sum-num">{{ pending_count }}</div>
+            <div class="ar-sum-lbl">Pending</div>
+            <div class="ar-sum-sub">Awaiting action</div>
+        </div>
+        <div class="ar-sum">
+            <div class="ar-sum-num">{{ confirmed_count }}</div>
+            <div class="ar-sum-lbl">Confirmed</div>
+            <div class="ar-sum-sub">Scheduled</div>
+        </div>
+        <div class="ar-sum">
+            <div class="ar-sum-num">{{ completed_count }}</div>
+            <div class="ar-sum-lbl">Completed</div>
+            <div class="ar-sum-sub">Done</div>
+        </div>
+        <div class="ar-sum">
+            <div class="ar-sum-num">{{ cancelled_noshow_total }}</div>
+            <div class="ar-sum-lbl">No show / Cancelled</div>
+            <div class="ar-sum-sub">{{ cancelled_count }} + {{ no_show_count }} records</div>
+        </div>
+    </div>
+
+    <div class="ar-card">
+        <div class="ar-section-h"><i class="bi bi-inbox me-2 text-primary"></i>Requests</div>
+        {% if appointments %}
+        <div class="ar-table-wrap">
+            <table class="ar-table">
+                <thead>
+                    <tr>
+                        <th>Appointment no.</th>
+                        <th>Citizen</th>
+                        <th>Contact</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+                        <td class="font-monospace small">{{ a.appointment_number }}</td>
+                        <td>{{ a.citizen_name }}</td>
+                        <td>{{ a.contact_number }}</td>
+                        <td>{{ a.service }}</td>
+                        <td class="text-nowrap">{{ a.appointment_date.strftime('%b %d, %Y') }}</td>
+                        <td class="text-nowrap">{{ a.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td>{{ a.duration_minutes or 30 }} min</td>
+                        <td><span class="ar-badge ar-badge-{{ a.status }}">{{ a.status|replace('_', ' ') }}</span></td>
+                        <td><a class="ar-link" href="{{ url_for('office_staff.view_appointment', appointment_id=a.id) }}">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="ar-pag">
+            <span>Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
+            <div class="d-flex gap-2">
+                {% if pagination.has_prev %}
+                <a href="{{ url_for('office_staff.appointment_requests', page=pagination.prev_num, search=search_query, status=status_filter, date=date_filter) }}">Previous</a>
+                {% else %}
+                <span class="ar-btn disabled">Previous</span>
+                {% endif %}
+                {% if pagination.has_next %}
+                <a href="{{ url_for('office_staff.appointment_requests', page=pagination.next_num, search=search_query, status=status_filter, date=date_filter) }}">Next</a>
+                {% else %}
+                <span class="ar-btn disabled">Next</span>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="p-5 text-center text-muted small">
+            {% if search_query or status_filter != 'all' or date_filter != 'all' %}
+            No requests match your filters.
+            {% else %}
+            No appointment requests yet.
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="ar-card ar-notify">
+        <div class="ar-section-h border-0 pt-3"><i class="bi bi-bell me-2 text-primary"></i>Notifications &amp; activity</div>
+        <ul>
+            <li><strong>{{ new_requests_count }}</strong> new booking(s) — pending, submitted in the last 48 hours</li>
+            <li><strong>{{ pending_confirmations }}</strong> pending confirmation(s) — awaiting staff action</li>
+        </ul>
+        {% if recent_notifications %}
+        <p class="small text-muted mb-1 mt-3 fw-semibold">Recent system notifications</p>
+        <ul class="list-unstyled mb-0 small">
+            {% for n in recent_notifications %}
+            <li class="mb-2 border-bottom border-light pb-2">
+                <span class="text-dark">{{ n.title }}</span>
+                <span class="text-muted"> — {{ n.message[:120] }}{% if n.message|length > 120 %}…{% endif %}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

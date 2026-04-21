@@ -1,0 +1,331 @@
+{% extends "admin/layout.html" %}
+{% block title %}Personnel Schedule{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/mho_staff/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<style>
+    body { font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; }
+    .page-container {
+        width: 100%; max-width: 100%; margin: 0;
+        padding: clamp(1rem, 2vw, 1.75rem) clamp(0.75rem, 2vw, 1.5rem) 2rem;
+        text-align: left; box-sizing: border-box;
+    }
+    .page-container .row { text-align: left; }
+    .page-container > .d-flex.justify-content-between { align-items: flex-start !important; width: 100%; flex-wrap: wrap; gap: 1rem; }
+    .page-container > .d-flex > div:first-child { flex: 1 1 220px; min-width: 0; }
+    .mho-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); padding: 1rem; }
+    .title { font-size: clamp(1.35rem, 2.5vw, 1.5rem); font-weight: 900; color: #111827; margin: 0; text-align: left; }
+    .subtitle { color: #6b7280; margin: .25rem 0 0; font-size: .9rem; text-align: left; max-width: 52rem; }
+    .controls { text-align: left; }
+    .controls .form-control, .controls .form-select { border-radius: 10px; padding: .6rem .75rem; }
+    .btn-clean { border-radius: 10px; font-weight: 800; }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+        gap: .9rem; margin: 1rem 0; width: 100%;
+    }
+    .kpi { padding: 1rem; text-align: left; }
+    .kpi-label { color: #6b7280; font-size: .8rem; font-weight: 800; margin-bottom: .35rem; }
+    .kpi-value { font-size: 1.45rem; font-weight: 900; color: #0f172a; line-height: 1.1; }
+    .kpi-sub { margin-top: .25rem; font-size: .76rem; color: #6b7280; }
+
+    .table-wrap { border: 1px solid #eef2f7; border-radius: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .sched-table { min-width: 720px; }
+    .sched-table thead th { font-size: .76rem; color: #64748b; text-transform: uppercase; letter-spacing: .45px; background: #f8fafc; border-bottom: 1px solid #e5e7eb; padding: .75rem .85rem; white-space: nowrap; }
+    .sched-table tbody td { padding: .8rem .85rem; font-size: .875rem; color: #334155; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .clip { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #475569; }
+    .status-pill { font-size: .75rem; font-weight: 900; padding: .2rem .6rem; border-radius: 999px; display: inline-flex; }
+    .st-on { background: #dbeafe; color: #1d4ed8; }
+    .st-off { background: #e5e7eb; color: #374151; }
+    .st-noshow { background: #f3f4f6; color: #6b7280; }
+    .st-completed { background: #dcfce7; color: #166534; }
+    .st-cancelled { background: #fee2e2; color: #991b1b; }
+</style>
+
+<div class="page-container">
+    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+        <div>
+            <h1 class="title">Personnel Schedule</h1>
+            <p class="subtitle">Manage staff schedules, assignments, and availability.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary btn-clean" data-bs-toggle="modal" data-bs-target="#scheduleModal" id="btnOpenAddSchedule">Add shift</button>
+            <a href="{{ url_for('mho_staff.assign_personnel') }}" class="btn btn-outline-primary btn-clean">Assign to vehicle</a>
+        </div>
+    </div>
+
+    <div class="mho-card controls mt-3">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Date Picker</label>
+                <input class="form-control" type="date" name="date" value="{{ filters.date if filters else '' }}">
+                <div class="form-text">Calendar uses your browser locale; display is often dd/mm/yyyy.</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Role Filter</label>
+                <select class="form-select" name="role">
+                    <option value="">All Roles</option>
+                    <option value="doctor" {% if filters and filters.role=='doctor' %}selected{% endif %}>Doctor</option>
+                    <option value="nurse" {% if filters and filters.role=='nurse' %}selected{% endif %}>Nurse</option>
+                    <option value="driver" {% if filters and filters.role=='driver' %}selected{% endif %}>Driver</option>
+                    <option value="medical staff" {% if filters and filters.role=='medical staff' %}selected{% endif %}>Medical Staff</option>
+                    <option value="paramedic" {% if filters and filters.role=='paramedic' %}selected{% endif %}>Paramedic</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">View (Status Filter)</label>
+                <select class="form-select" name="status">
+                    <option value="">All Status</option>
+                    <option value="on duty" {% if filters and filters.status=='on duty' %}selected{% endif %}>On Duty</option>
+                    <option value="assigned" {% if filters and filters.status=='assigned' %}selected{% endif %}>Assigned</option>
+                    <option value="completed" {% if filters and filters.status=='completed' %}selected{% endif %}>Completed</option>
+                    <option value="cancelled" {% if filters and filters.status=='cancelled' %}selected{% endif %}>Cancelled</option>
+                    <option value="off duty" {% if filters and filters.status=='off duty' %}selected{% endif %}>Off Duty (no show)</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2 flex-wrap mt-1">
+                <button class="btn btn-primary btn-clean" type="submit">Filter</button>
+                <a href="{{ url_for('mho_staff.personnel_schedule') }}" class="btn btn-outline-secondary btn-clean">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="mho-card kpi">
+            <div class="kpi-label">Total Schedules</div>
+            <div class="kpi-value">{{ summary.total_schedules if summary else 0 }}</div>
+            <div class="kpi-sub">Assignments</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">On Duty Today</div>
+            <div class="kpi-value">{{ summary.on_duty_today if summary else 0 }}</div>
+            <div class="kpi-sub">Staff</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Available Today</div>
+            <div class="kpi-value">{{ summary.available_today if summary else 0 }}</div>
+            <div class="kpi-sub">Staff</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Off Duty</div>
+            <div class="kpi-value">{{ summary.off_duty if summary else 0 }}</div>
+            <div class="kpi-sub">Staff</div>
+        </div>
+    </div>
+
+    <div class="mho-card mb-3">
+        <h5 class="fw-bold mb-3">Schedule View (Core)</h5>
+        <div class="table-wrap table-responsive">
+            <table class="table sched-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Personnel</th>
+                        <th>Role</th>
+                        <th>Assignment</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if schedule_rows %}
+                        {% for row in schedule_rows %}
+                            {% set s_class = 'st-off' %}
+                            {% set s_text = row.status.replace('_',' ').title() %}
+                            {% if row.status == 'scheduled' %}
+                                {% set s_class = 'st-on' %}
+                                {% set s_text = 'On Duty' %}
+                            {% elif row.status == 'no_show' %}
+                                {% set s_class = 'st-noshow' %}
+                                {% set s_text = 'Off Duty' %}
+                            {% elif row.status == 'completed' %}
+                                {% set s_class = 'st-completed' %}
+                            {% elif row.status == 'cancelled' %}
+                                {% set s_class = 'st-cancelled' %}
+                            {% endif %}
+                            <tr>
+                                <td>{{ row.date.strftime('%b %d, %Y') if row.date else 'N/A' }}</td>
+                                <td>{{ row.time.strftime('%I:%M %p') if row.time else 'N/A' }}</td>
+                                <td class="clip" title="{{ row.personnel_name }}">{{ row.personnel_name }}</td>
+                                <td>{{ row.role.title() if row.role else 'N/A' }}</td>
+                                <td class="clip" title="{{ row.assignment }}">{{ row.assignment }}</td>
+                                <td><span class="status-pill {{ s_class }}">{{ s_text }}</span></td>
+                                <td class="text-nowrap">
+                                    <a href="{{ url_for('mho_staff.medical_personnel_details', personnel_id=row.personnel_id) }}" class="btn btn-outline-primary btn-clean btn-sm">View</a>
+                                    {% if row.status != 'cancelled' %}
+                                    <button type="button" class="btn btn-outline-secondary btn-clean btn-sm btn-edit-schedule" data-schedule-id="{{ row.schedule_id }}">Edit</button>
+                                    <form method="post" action="{{ url_for('mho_staff.personnel_schedule_cancel', sid=row.schedule_id) }}" class="d-inline" onsubmit="return confirm('Cancel this schedule? It will show as Removed (cancelled).');">
+                                        <input type="hidden" name="return_date" value="{{ filters.date if filters else '' }}">
+                                        <input type="hidden" name="return_role" value="{{ filters.role if filters else '' }}">
+                                        <input type="hidden" name="return_status" value="{{ filters.status if filters else '' }}">
+                                        <input type="hidden" name="return_page" value="{{ pagination.page if pagination else 1 }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-clean btn-sm">Remove</button>
+                                    </form>
+                                    {% else %}
+                                    <span class="small text-muted">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="7" class="text-center text-muted py-5">No schedules found.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="small text-muted">Status Types: On Duty • Off Duty • Assigned • Completed • Cancelled</div>
+            <div class="d-flex align-items-center gap-2">
+                {% if pagination and pagination.has_prev %}
+                    <a href="{{ url_for('mho_staff.personnel_schedule', page=pagination.prev_num, date=filters.date, role=filters.role, status=filters.status) }}" class="btn btn-outline-secondary btn-clean btn-sm">Previous</a>
+                {% endif %}
+                <span class="small text-muted">Page {{ pagination.page if pagination else 1 }} of {{ pagination.pages if pagination else 1 }}</span>
+                {% if pagination and pagination.has_next %}
+                    <a href="{{ url_for('mho_staff.personnel_schedule', page=pagination.next_num, date=filters.date, role=filters.role, status=filters.status) }}" class="btn btn-outline-secondary btn-clean btn-sm">Next</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="mho-card">
+        <h6 class="fw-bold mb-2">Today's Personnel Panel</h6>
+        {% if today_personnel %}
+            <ul class="mb-0" style="padding-left: 1.1rem;">
+                {% for p in today_personnel %}
+                <li>{{ p.role.title() if p.role else 'Staff' }} – {{ p.name }} ({{ p.assignment }}) at {{ p.time.strftime('%I:%M %p') if p.time else 'TBD' }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="small text-muted">No on-duty shifts or today&rsquo;s dispatch assignments listed.</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add / Edit schedule -->
+<div class="modal fade" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 14px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="scheduleModalTitle">Add shift</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="scheduleForm" method="post" action="{{ url_for('mho_staff.personnel_schedule_add') }}">
+                <div class="modal-body pt-2">
+                    <input type="hidden" name="return_date" value="{{ filters.date if filters else '' }}">
+                    <input type="hidden" name="return_role" value="{{ filters.role if filters else '' }}">
+                    <input type="hidden" name="return_status" value="{{ filters.status if filters else '' }}">
+                    <input type="hidden" name="return_page" value="{{ pagination.page if pagination else 1 }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Personnel</label>
+                        <select class="form-select" name="personnel_id" id="schedPersonnel" required>
+                            <option value="">— Select —</option>
+                            {% for p in all_personnel %}
+                            <option value="{{ p.id }}">{{ p.get_full_name() }} ({{ (p.role or '')|replace('_',' ')|title }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Date</label>
+                        <input class="form-control" type="date" name="schedule_date" id="schedDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Shift type</label>
+                        <select class="form-select" name="shift_type" id="schedShift">
+                            <option value="morning">Morning</option>
+                            <option value="afternoon">Afternoon</option>
+                            <option value="night">Night</option>
+                            <option value="full_day">Full day</option>
+                        </select>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Start</label>
+                            <input class="form-control" type="time" name="start_time" id="schedStart" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">End</label>
+                            <input class="form-control" type="time" name="end_time" id="schedEnd" required>
+                        </div>
+                    </div>
+                    <div class="mb-0 mt-3">
+                        <label class="form-label fw-semibold small">Assignment / notes <span class="text-muted fw-normal">(e.g. AMB-002)</span></label>
+                        <textarea class="form-control" name="notes" id="schedNotes" rows="2" placeholder="Vehicle code, station, or instructions"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary btn-clean" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary btn-clean" id="schedSubmitBtn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const form = document.getElementById('scheduleForm');
+    if (!form) return;
+    const addUrl = {{ url_for('mho_staff.personnel_schedule_add') | tojson }};
+    const editDataTpl = {{ url_for('mho_staff.personnel_schedule_edit_data', sid=0) | tojson }}.replace(/\/0\/edit-data$/, '/{id}/edit-data');
+    const updateUrlTpl = {{ url_for('mho_staff.personnel_schedule_update', sid=0) | tojson }}.replace(/\/0\/update$/, '/{id}/update');
+    const modalEl = document.getElementById('scheduleModal');
+    const titleEl = document.getElementById('scheduleModalTitle');
+    const personnelSel = document.getElementById('schedPersonnel');
+    const dateInp = document.getElementById('schedDate');
+    const shiftSel = document.getElementById('schedShift');
+    const startInp = document.getElementById('schedStart');
+    const endInp = document.getElementById('schedEnd');
+    const notesTa = document.getElementById('schedNotes');
+
+    function defaultDate() {
+        var f = {{ (filters.date if filters and filters.date else '') | tojson }};
+        if (f) return f;
+        var t = new Date();
+        return t.toISOString().slice(0, 10);
+    }
+
+    document.getElementById('btnOpenAddSchedule').addEventListener('click', function () {
+        titleEl.textContent = 'Add shift';
+        form.action = addUrl;
+        personnelSel.disabled = false;
+        personnelSel.value = '';
+        dateInp.value = defaultDate();
+        shiftSel.value = 'morning';
+        startInp.value = '06:00';
+        endInp.value = '14:00';
+        notesTa.value = '';
+    });
+
+    document.querySelectorAll('.btn-edit-schedule').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = this.getAttribute('data-schedule-id');
+            if (!id) return;
+            var url = editDataTpl.replace('{id}', id);
+            fetch(url, { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    titleEl.textContent = 'Edit schedule';
+                    form.action = updateUrlTpl.replace('{id}', id);
+                    personnelSel.disabled = false;
+                    personnelSel.value = String(d.personnel_id);
+                    dateInp.value = d.date;
+                    shiftSel.value = d.shift_type || 'morning';
+                    startInp.value = d.start_time || '';
+                    endInp.value = d.end_time || '';
+                    notesTa.value = d.notes || '';
+                    var m = bootstrap.Modal.getOrCreateInstance(modalEl);
+                    m.show();
+                })
+                .catch(function () { alert('Could not load schedule.'); });
+        });
+    });
+})();
+</script>
+{% endblock %}
+

@@ -1,0 +1,113 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}Request Mayor's Clearance{% endblock %}
+
+{% block citizen_content %}
+<div class="container-fluid mt-3 px-4">
+    <div class="form-card-landscape">
+        <form method="POST" action="{{ url_for('public.mayors_clearance') }}" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-header-inside">
+                <div class="text-center">
+                    <div class="header-icon-landscape">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <h1 class="page-title-landscape">Request Mayor's Clearance</h1>
+                    <p class="page-subtitle-landscape">Upload required documents to submit your request</p>
+                </div>
+            </div>
+            
+            <div class="form-section-landscape">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label-landscape">Requester Name</label>
+                        {{ form.requester_name(class="form-input-landscape", readonly=True) }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-landscape">Contact Number <span class="text-danger">*</span></label>
+                        {{ form.contact_number(class="form-input-landscape", placeholder="09123456789") }}
+                        {% if form.contact_number.errors %}
+                            <div class="error-message-landscape">
+                                {% for error in form.contact_number.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label-landscape">Purpose <span class="text-danger">*</span></label>
+                        {{ form.purpose(class="form-input-landscape") }}
+                        {% if form.purpose.errors %}
+                            <div class="error-message-landscape">
+                                {% for error in form.purpose.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12">
+                        <h5 class="mb-3"><i class="fas fa-file-upload me-2"></i>Required Documents</h5>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label-landscape">Police Clearance <span class="text-danger">*</span></label>
+                        {{ form.police_clearance(class="form-input-landscape", accept=".pdf,.jpg,.jpeg,.png") }}
+                        {% if form.police_clearance.errors %}
+                            <div class="error-message-landscape">
+                                {% for error in form.police_clearance.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="hint-text-landscape">PDF or Image file</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-landscape">Barangay Clearance <span class="text-danger">*</span></label>
+                        {{ form.barangay_clearance(class="form-input-landscape", accept=".pdf,.jpg,.jpeg,.png") }}
+                        {% if form.barangay_clearance.errors %}
+                            <div class="error-message-landscape">
+                                {% for error in form.barangay_clearance.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="hint-text-landscape">PDF or Image file</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-landscape">Official Receipt (₱50) <span class="text-danger">*</span></label>
+                        {{ form.official_receipt(class="form-input-landscape", accept=".pdf,.jpg,.jpeg,.png") }}
+                        {% if form.official_receipt.errors %}
+                            <div class="error-message-landscape">
+                                {% for error in form.official_receipt.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="hint-text-landscape">Proof of payment</small>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Processing Time:</strong> 25 Minutes | <strong>Fee:</strong> ₱50.00
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions-landscape">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Request
+                    </button>
+                    <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

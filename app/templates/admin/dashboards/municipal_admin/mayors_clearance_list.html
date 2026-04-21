@@ -1,0 +1,288 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+{% block title %}Mayor's Clearance{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid px-3 px-md-4 py-4" style="background: var(--ma-bg);" id="mc-list-root"
+     data-url-clearance-detail="{{ url_for('municipal_admin.mayors_clearance_detail_json', clearance_id=999001) }}"
+     data-url-clearance-approve="{{ url_for('municipal_admin.approve_mayors_clearance', clearance_id=999001) }}"
+     data-url-clearance-reject="{{ url_for('municipal_admin.reject_mayors_clearance', clearance_id=999001) }}">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2 class="mb-1" style="color: var(--ma-primary);">
+                <i class="bi bi-file-earmark-check me-2"></i>Mayor's Clearance
+            </h2>
+            <p class="text-muted mb-0">Manage and process clearance requests submitted by citizens.</p>
+        </div>
+    </div>
+
+    <div class="table-card mb-4">
+        <form method="GET" class="row g-3 align-items-end" id="mayorsClearanceFiltersForm">
+            <div class="col-md-4">
+                <label class="form-label">Search Request</label>
+                <input type="text"
+                       name="search"
+                       class="form-control"
+                       placeholder="Search by Request ID or Applicant Name"
+                       value="{{ current_search or '' }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Filter by Status</label>
+                <select class="form-select" name="status">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>All Statuses</option>
+                    <option value="submitted" {% if current_status == 'submitted' %}selected{% endif %}>Submitted</option>
+                    <option value="verified" {% if current_status == 'verified' %}selected{% endif %}>For Verification</option>
+                    <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>Released / Completed</option>
+                    <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Filter by Date</label>
+                <div class="d-flex gap-2">
+                    <input type="date" name="date_from" class="form-control" value="{{ date_from or '' }}">
+                    <input type="date" name="date_to" class="form-control" value="{{ date_to or '' }}">
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-card">
+        {% if clearances %}
+        <div class="table-responsive">
+            <table class="ma-table">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Applicant Name</th>
+                        <th>Purpose</th>
+                        <th>Date Submitted</th>
+                        <th>OR Number</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for clearance in clearances %}
+                    {% set st = clearance.status|lower %}
+                    {% if st in ['completed', 'approved'] %}{% set status_class = 'status-completed' %}
+                    {% elif st == 'verified' %}{% set status_class = 'status-submitted' %}
+                    {% elif st == 'rejected' %}{% set status_class = 'status-rejected' %}
+                    {% else %}{% set status_class = 'status-pending' %}{% endif %}
+                    <tr>
+                        <td>{{ clearance.request_id }}</td>
+                        <td>{{ clearance.requester_name or (clearance.citizen.get_full_name() if clearance.citizen else 'N/A') }}</td>
+                        <td>Mayor's Clearance</td>
+                        <td>{{ clearance.submitted_date.strftime('%b %d, %Y') if clearance.submitted_date else 'N/A' }}</td>
+                        <td>
+                            {% if clearance.official_receipt_filename %}
+                                OR Available
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td><span class="status-badge {{ status_class }}">{{ clearance.status|replace('_',' ')|title }}</span></td>
+                        <td><button type="button" class="ma-btn-view btn btn-sm mc-open-view" data-id="{{ clearance.id }}">View</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagination and pagination.pages > 1 %}
+        <nav class="ma-pagination" aria-label="Mayor's Clearance pagination">
+            <a href="{{ url_for('municipal_admin.mayors_clearance_list', status=current_status, page=pagination.prev_num, search=current_search, date_from=date_from, date_to=date_to) }}"
+               class="{% if not pagination.has_prev %}disabled{% endif %}">← Previous</a>
+            <span class="ma-pagination-page">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+            <a href="{{ url_for('municipal_admin.mayors_clearance_list', status=current_status, page=pagination.next_num, search=current_search, date_from=date_from, date_to=date_to) }}"
+               class="{% if not pagination.has_next %}disabled{% endif %}">Next →</a>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 2.5rem;"></i>
+            <p class="mt-2 mb-0 text-muted">No Mayor's Clearance requests found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="mcDetailModal" tabindex="-1" aria-labelledby="mcDetailModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="h5 mb-0" id="mcDetailModalTitle">Mayor's Clearance</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-2" id="mcDetailModalBody">
+                <div class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm" role="status"></div></div>
+            </div>
+            <div class="modal-footer border-0 pt-0" id="mcDetailModalFooter">
+                <button type="button" class="btn btn-light me-auto" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.mc-sec { border: 1px solid #E5E7EB; border-radius: 10px; background: #fff; padding: .9rem 1rem; margin-bottom: .75rem; }
+.mc-sec-title { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #64748B; margin-bottom: .55rem; }
+.mc-item { margin-bottom: .35rem; font-size: .88rem; color: #111827; }
+.mc-item:last-child { margin-bottom: 0; }
+.mc-item--doc {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+.mc-doc-label { flex: 1; min-width: 0; }
+.mc-doc-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .5rem;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var root = document.getElementById('mc-list-root');
+    var form = document.getElementById('mayorsClearanceFiltersForm');
+    if (!form || !root) return;
+
+    var status = form.querySelector('select[name="status"]');
+    var search = form.querySelector('input[name="search"]');
+    var dateFrom = form.querySelector('input[name="date_from"]');
+    var dateTo = form.querySelector('input[name="date_to"]');
+    var detailTpl = root.getAttribute('data-url-clearance-detail') || '';
+    var approveTpl = root.getAttribute('data-url-clearance-approve') || '';
+    var rejectTpl = root.getAttribute('data-url-clearance-reject') || '';
+    var modalEl = document.getElementById('mcDetailModal');
+    var bodyEl = document.getElementById('mcDetailModalBody');
+    var titleEl = document.getElementById('mcDetailModalTitle');
+    var footerEl = document.getElementById('mcDetailModalFooter');
+
+    function submitForm() {
+        if (form.requestSubmit) form.requestSubmit();
+        else form.submit();
+    }
+    function esc(s) {
+        if (s == null || s === '') return '';
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+    function idUrl(tpl, id) { return tpl.replace('999001', String(id)); }
+    function statusClass(status) {
+        var s = (status || '').toLowerCase();
+        if (s === 'rejected') return 'status-rejected';
+        if (s === 'verified') return 'status-submitted';
+        if (s === 'approved' || s === 'completed') return 'status-completed';
+        return 'status-pending';
+    }
+    function docLine(label, filename, url) {
+        if (filename && url) {
+            return '<div class="mc-item mc-item--doc">' +
+                '<span class="mc-doc-label"><strong>' + esc(label) + '</strong></span>' +
+                '<span class="mc-doc-actions">' +
+                '<a href="' + esc(url) + '" target="_blank" rel="noopener" class="btn btn-sm btn-primary">View</a>' +
+                '<a href="' + esc(url) + '" download class="btn btn-sm btn-outline-secondary">Download</a>' +
+                '</span></div>';
+        }
+        return '<div class="mc-item"><strong>' + esc(label) + '</strong> <span class="text-muted">Not uploaded</span></div>';
+    }
+    function renderBody(d) {
+        var ver = d.verification_complete ? '<span class="badge bg-success ms-1">COMPLETE</span>' : '<span class="badge bg-warning text-dark ms-1">INCOMPLETE</span>';
+        return ''
+            + '<div class="mb-3"><span class="status-badge ' + statusClass(d.status) + '">' + esc(d.status_display) + '</span></div>'
+            + '<section class="mc-sec"><h3 class="mc-sec-title">Applicant Information</h3>'
+            + '<div class="mc-item"><strong>Applicant Name:</strong> ' + esc(d.applicant_name) + '</div>'
+            + '<div class="mc-item"><strong>Contact Number:</strong> ' + esc(d.contact_number) + '</div>'
+            + '<div class="mc-item"><strong>Date Submitted:</strong> ' + esc(d.submitted_date) + '</div>'
+            + '</section>'
+            + '<section class="mc-sec"><h3 class="mc-sec-title">Required Documents</h3>'
+            + docLine('Police Clearance', d.police_clearance_filename, d.police_clearance_url)
+            + docLine('Barangay Clearance', d.barangay_clearance_filename, d.barangay_clearance_url)
+            + docLine('Official Receipt (₱50)', d.official_receipt_filename, d.official_receipt_url)
+            + '</section>'
+            + '<section class="mc-sec"><h3 class="mc-sec-title">Verification &amp; Payment Status</h3>'
+            + '<div class="mc-item"><strong>Verification Status:</strong> ' + ver + '</div>'
+            + '<div class="mc-item"><strong>Police Clearance:</strong> ' + (d.has_police ? '<span class="text-success">✔ Verified</span>' : '<span class="text-danger">✖ Missing</span>') + '</div>'
+            + '<div class="mc-item"><strong>Barangay Clearance:</strong> ' + (d.has_barangay ? '<span class="text-success">✔ Verified</span>' : '<span class="text-danger">✖ Missing</span>') + '</div>'
+            + '<div class="mc-item"><strong>Payment (₱50.00):</strong> ' + (d.has_or ? '<span class="text-success">Paid</span>' : '<span class="text-danger">Unpaid</span>') + '</div>'
+            + '<div class="mc-item"><strong>OR Document:</strong> ' + (d.has_or ? '<span class="text-success">✔ Uploaded</span>' : '<span class="text-danger">✖ Not Uploaded</span>') + '</div>'
+            + '</section>'
+            + '<section class="mc-sec mb-0"><h3 class="mc-sec-title">Approval</h3>'
+            + '<p class="mb-0 small text-muted">Approve or reject after verifying all required documents and payment.</p>'
+            + '</section>';
+    }
+    function wireFooter(id) {
+        var approveBtn = footerEl.querySelector('.mc-approve');
+        var rejectBtn = footerEl.querySelector('.mc-reject');
+        if (approveBtn) {
+            approveBtn.addEventListener('click', function () {
+                if (!confirm("Approve this Mayor's Clearance request?")) return;
+                fetch(idUrl(approveTpl, id), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) { if (data.success) { alert('Clearance approved successfully'); location.reload(); } else { alert('Error: ' + (data.message || 'Unknown')); } });
+            });
+        }
+        if (rejectBtn) {
+            rejectBtn.addEventListener('click', function () {
+                var reason = prompt('Please provide rejection reason:');
+                if (!reason) return;
+                fetch(idUrl(rejectTpl, id), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rejection_reason: reason })
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) { if (data.success) { alert('Clearance rejected'); location.reload(); } else { alert('Error: ' + (data.message || 'Unknown')); } });
+            });
+        }
+    }
+
+    if (status) status.addEventListener('change', submitForm);
+    if (dateFrom) dateFrom.addEventListener('change', submitForm);
+    if (dateTo) dateTo.addEventListener('change', submitForm);
+
+    if (search) {
+        var t = null;
+        search.addEventListener('input', function () {
+            window.clearTimeout(t);
+            t = window.setTimeout(submitForm, 450);
+        });
+    }
+
+    root.querySelectorAll('.mc-open-view').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            if (!id || !modalEl || !bodyEl || !titleEl || !footerEl) return;
+            titleEl.textContent = "Mayor's Clearance";
+            bodyEl.innerHTML = '<div class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm" role="status"></div></div>';
+            footerEl.innerHTML = '<button type="button" class="btn btn-light me-auto" data-bs-dismiss="modal">Close</button>';
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+
+            fetch(idUrl(detailTpl, id), { credentials: 'same-origin' })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                .then(function (res) {
+                    if (!res.ok || !res.j.success) throw new Error((res.j && res.j.message) || 'Could not load details.');
+                    var d = res.j;
+                    titleEl.textContent = "Request ID: " + (d.request_id || '');
+                    bodyEl.innerHTML = renderBody(d);
+                    if (d.can_approve) {
+                        footerEl.innerHTML = '<button type="button" class="btn btn-light me-auto" data-bs-dismiss="modal">Close</button>' +
+                            '<button type="button" class="btn btn-outline-danger mc-reject">Reject</button>' +
+                            '<button type="button" class="btn btn-outline-success mc-approve">Approve</button>';
+                        wireFooter(d.id);
+                    }
+                })
+                .catch(function (err) {
+                    bodyEl.innerHTML = '<p class="text-danger mb-0">' + esc(err && err.message ? err.message : 'Could not load details.') + '</p>';
+                });
+        });
+    });
+});
+</script>
+{% endblock %}

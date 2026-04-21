@@ -1,0 +1,377 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Create Notification - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="page-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="page-title">
+                            <i class="bi bi-plus-circle me-3 text-primary"></i>
+                            Create Notification
+                        </h1>
+                        <p class="page-subtitle text-muted">Send notifications to users and citizens</p>
+                    </div>
+                    <div class="page-actions">
+                        <a href="{{ url_for('admin.notifications') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Back to Notifications
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Notification Form -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bell me-2"></i>
+                        Notification Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('admin.create_notification') }}">
+                        <!-- Target Type Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Target Audience</label>
+                            <div class="target-type-options">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="target_type" id="target_all" value="all" checked>
+                                    <label class="form-check-label" for="target_all">
+                                        <i class="bi bi-globe me-2 text-primary"></i>All Users
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="target_type" id="target_admin" value="admin">
+                                    <label class="form-check-label" for="target_admin">
+                                        <i class="bi bi-shield me-2 text-warning"></i>Admin Users Only
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="target_type" id="target_citizen" value="citizen">
+                                    <label class="form-check-label" for="target_citizen">
+                                        <i class="bi bi-people me-2 text-success"></i>Citizens Only
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="target_type" id="target_specific" value="specific">
+                                    <label class="form-check-label" for="target_specific">
+                                        <i class="bi bi-person me-2 text-info"></i>Specific User/Citizen
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Specific User Selection (Hidden by default) -->
+                        <div class="mb-4" id="specific-user-section" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Select Admin User</label>
+                                    <select class="form-select" name="user_id" id="user-select">
+                                        <option value="">Choose an admin user...</option>
+                                        {% for user in users %}
+                                            <option value="{{ user.id }}">{{ user.get_full_name() }} ({{ user.username }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Select Citizen</label>
+                                    <select class="form-select" name="citizen_id" id="citizen-select">
+                                        <option value="">Choose a citizen...</option>
+                                        {% for citizen in citizens %}
+                                            <option value="{{ citizen.id }}">{{ citizen.get_full_name() }} ({{ citizen.valid_id_number }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notification Title -->
+                        <div class="mb-3">
+                            <label for="title" class="form-label fw-bold">Notification Title</label>
+                            <input type="text" class="form-control form-control-lg" id="title" name="title" 
+                                   placeholder="Enter notification title" required>
+                            <div class="form-text">Keep it concise and descriptive</div>
+                        </div>
+
+                        <!-- Notification Message -->
+                        <div class="mb-3">
+                            <label for="message" class="form-label fw-bold">Notification Message</label>
+                            <textarea class="form-control" id="message" name="message" rows="4" 
+                                      placeholder="Enter detailed notification message" required></textarea>
+                            <div class="form-text">Provide clear and actionable information</div>
+                        </div>
+
+                        <!-- Notification Type -->
+                        <div class="mb-3">
+                            <label for="notification_type" class="form-label fw-bold">Notification Type</label>
+                            <select class="form-select" id="notification_type" name="notification_type" required>
+                                <option value="">Select notification type...</option>
+                                <option value="system">System Notification</option>
+                                <option value="complaint">Complaint Update</option>
+                                <option value="permit">Permit Update</option>
+                                <option value="payment">Payment Update</option>
+                                <option value="appointment">Appointment Update</option>
+                                <option value="document_request">Document Request Update</option>
+                                <option value="announcement">Announcement</option>
+                                <option value="maintenance">System Maintenance</option>
+                                <option value="emergency">Emergency Alert</option>
+                            </select>
+                        </div>
+
+                        <!-- Priority Level -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Priority Level</label>
+                            <div class="priority-options">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="priority" id="priority_low" value="low">
+                                    <label class="form-check-label" for="priority_low">
+                                        <span class="badge bg-secondary">Low</span>
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="priority" id="priority_normal" value="normal" checked>
+                                    <label class="form-check-label" for="priority_normal">
+                                        <span class="badge bg-primary">Normal</span>
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="priority" id="priority_high" value="high">
+                                    <label class="form-check-label" for="priority_high">
+                                        <span class="badge bg-warning">High</span>
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="priority" id="priority_urgent" value="urgent">
+                                    <label class="form-check-label" for="priority_urgent">
+                                        <span class="badge bg-danger">Urgent</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preview Section -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Preview</label>
+                            <div class="notification-preview border rounded p-3 bg-light">
+                                <div class="d-flex align-items-start">
+                                    <div class="notification-icon me-3">
+                                        <i class="bi bi-bell fs-4 text-primary" id="preview-icon"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <h6 class="mb-1" id="preview-title">Notification Title</h6>
+                                        <p class="mb-1 text-muted" id="preview-message">Notification message will appear here...</p>
+                                        <span class="badge" id="preview-priority">Normal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-outline-secondary" onclick="resetForm()">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Reset Form
+                            </button>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-send me-2"></i>Send Notification
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-200);
+}
+
+.page-title {
+    font-weight: 800;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.target-type-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.target-type-options .form-check-inline {
+    margin-right: 0;
+}
+
+.priority-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.priority-options .form-check-inline {
+    margin-right: 0;
+}
+
+.notification-preview {
+    transition: all 0.3s ease;
+}
+
+.notification-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    flex-shrink: 0;
+}
+
+.form-control-lg {
+    font-size: 1.1rem;
+    padding: 0.75rem 1rem;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        padding: 1.5rem;
+    }
+    
+    .page-actions {
+        margin-top: 1rem;
+    }
+    
+    .target-type-options,
+    .priority-options {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .target-type-options .form-check-inline,
+    .priority-options .form-check-inline {
+        margin-right: 0;
+        margin-bottom: 0.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const targetTypeInputs = document.querySelectorAll('input[name="target_type"]');
+    const specificUserSection = document.getElementById('specific-user-section');
+    const userSelect = document.getElementById('user-select');
+    const citizenSelect = document.getElementById('citizen-select');
+    
+    // Handle target type changes
+    targetTypeInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            if (this.value === 'specific') {
+                specificUserSection.style.display = 'block';
+            } else {
+                specificUserSection.style.display = 'none';
+                userSelect.value = '';
+                citizenSelect.value = '';
+            }
+        });
+    });
+    
+    // Handle user/citizen selection
+    userSelect.addEventListener('change', function() {
+        if (this.value) {
+            citizenSelect.value = '';
+        }
+    });
+    
+    citizenSelect.addEventListener('change', function() {
+        if (this.value) {
+            userSelect.value = '';
+        }
+    });
+    
+    // Live preview updates
+    const titleInput = document.getElementById('title');
+    const messageInput = document.getElementById('message');
+    const notificationTypeSelect = document.getElementById('notification_type');
+    const priorityInputs = document.querySelectorAll('input[name="priority"]');
+    
+    titleInput.addEventListener('input', updatePreview);
+    messageInput.addEventListener('input', updatePreview);
+    notificationTypeSelect.addEventListener('change', updatePreview);
+    priorityInputs.forEach(input => {
+        input.addEventListener('change', updatePreview);
+    });
+    
+    function updatePreview() {
+        const title = titleInput.value || 'Notification Title';
+        const message = messageInput.value || 'Notification message will appear here...';
+        const type = notificationTypeSelect.value;
+        const priority = document.querySelector('input[name="priority"]:checked')?.value || 'normal';
+        
+        document.getElementById('preview-title').textContent = title;
+        document.getElementById('preview-message').textContent = message;
+        
+        // Update priority badge
+        const priorityBadge = document.getElementById('preview-priority');
+        priorityBadge.textContent = priority.charAt(0).toUpperCase() + priority.slice(1);
+        priorityBadge.className = `badge bg-${getPriorityColor(priority)}`;
+        
+        // Update icon based on type
+        const icon = document.getElementById('preview-icon');
+        icon.className = `bi ${getTypeIcon(type)} fs-4 text-primary`;
+    }
+    
+    function getPriorityColor(priority) {
+        switch (priority) {
+            case 'urgent': return 'danger';
+            case 'high': return 'warning';
+            case 'normal': return 'primary';
+            case 'low': return 'secondary';
+            default: return 'primary';
+        }
+    }
+    
+    function getTypeIcon(type) {
+        switch (type) {
+            case 'complaint': return 'bi-exclamation-triangle';
+            case 'permit': return 'bi-file-earmark-check';
+            case 'payment': return 'bi-credit-card';
+            case 'appointment': return 'bi-calendar-check';
+            case 'document_request': return 'bi-file-text';
+            case 'system': return 'bi-gear';
+            case 'announcement': return 'bi-megaphone';
+            case 'maintenance': return 'bi-wrench';
+            case 'emergency': return 'bi-exclamation-triangle-fill';
+            default: return 'bi-bell';
+        }
+    }
+});
+
+function resetForm() {
+    document.querySelector('form').reset();
+    document.getElementById('specific-user-section').style.display = 'none';
+    document.getElementById('preview-title').textContent = 'Notification Title';
+    document.getElementById('preview-message').textContent = 'Notification message will appear here...';
+    document.getElementById('preview-priority').textContent = 'Normal';
+    document.getElementById('preview-priority').className = 'badge bg-primary';
+    document.getElementById('preview-icon').className = 'bi bi-bell fs-4 text-primary';
+}
+</script>
+{% endblock %}

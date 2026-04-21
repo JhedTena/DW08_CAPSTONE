@@ -1,0 +1,18 @@
+<svg width="150" height="150" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="75" cy="75" r="75" fill="#e9ecef" stroke="#dee2e6" stroke-width="2"/>
+  
+  <!-- Person icon -->
+  <g fill="#6c757d">
+    <!-- Head -->
+    <circle cx="75" cy="60" r="20"/>
+    
+    <!-- Body -->
+    <path d="M 45 95 Q 75 75 105 95 L 105 130 L 45 130 Z"/>
+  </g>
+  
+  <!-- Text -->
+  <text x="75" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#6c757d">
+    No Photo
+  </text>
+</svg>

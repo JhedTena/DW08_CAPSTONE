@@ -1,0 +1,711 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}My Services Progress{% endblock %}
+
+{% block page_title %}Services Progress{% endblock %}
+
+{% block citizen_content %}
+<div class="citizen-content">
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="services-header">
+                <div class="header-content">
+                    <h1 class="page-title">My Services Progress</h1>
+                    <p class="page-subtitle">Track the status of all your submitted services and requests</p>
+                </div>
+                <div class="header-stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Total Services</span>
+                        <span class="stat-value">{{ status_counts.total }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Pending</span>
+                        <span class="stat-value">{{ status_counts.submitted }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Citizen ID</span>
+                        <span class="stat-value">{{ current_user.valid_id_number }} <span class="verified-badge">Verified</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Filter Tabs -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-status="all">
+                    All Services
+                    <span class="tab-count">{{ status_counts.total }}</span>
+                </button>
+                <button class="filter-tab" data-status="submitted">
+                    Submitted
+                    <span class="tab-count">{{ status_counts.submitted }}</span>
+                </button>
+                <button class="filter-tab" data-status="under_review">
+                    Under Review
+                    <span class="tab-count">{{ status_counts.under_review }}</span>
+                </button>
+                <button class="filter-tab" data-status="accepted">
+                    Accepted
+                    <span class="tab-count">{{ status_counts.accepted }}</span>
+                </button>
+                <button class="filter-tab" data-status="rejected">
+                    Rejected
+                    <span class="tab-count">{{ status_counts.rejected }}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Services Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="table-container">
+                {% if all_services %}
+                <table class="services-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Service Type</th>
+                            <th>Status</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Priority</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for service in all_services %}
+                        <tr class="service-row" data-status="{{ service.status }}">
+                            <td>
+                                <div class="service-type">
+                                    <span class="type-label">
+                                        {{ (page - 1) * per_page + loop.index }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="service-type">
+                                    <span class="type-label">{{ service.type }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ service.status }}">
+                                    {% if service.status in ['submitted', 'pending'] %}
+                                        Submitted
+                                    {% elif service.status in ['under_review', 'in_progress', 'under_investigation', 'processing', 'scheduled'] %}
+                                        Under Review
+                                    {% elif service.status in ['approved', 'completed', 'resolved', 'ready', 'delivered', 'confirmed', 'paid'] %}
+                                        Accepted
+                                    {% else %}
+                                        Rejected
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="category-text">{{ service.title }}</span>
+                            </td>
+                            <td>
+                                <span class="description-text">{{ service.description }}</span>
+                            </td>
+                            <td>
+                                <span class="date-text">{{ service.date.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                            </td>
+                            <td>
+                                {% if service.priority and service.priority != 'medium' %}
+                                <span class="priority-badge priority-{{ service.priority }}">
+                                    {{ service.priority.title() }}
+                                </span>
+                                {% else %}
+                                <span class="priority-badge priority-none">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <h3>No Services Yet</h3>
+                    <p>You haven't submitted any services or requests yet. Start by exploring the services on your dashboard!</p>
+                    <a href="{{ url_for('citizen.dashboard') }}" class="btn-primary">
+                        Go to Dashboard
+                    </a>
+                </div>
+                {% endif %}
+                {% if total_pages > 1 %}
+                <div class="pagination-wrapper">
+                    <div class="pagination-info">
+                        {% if total_services > 0 %}
+                            {% set start_index = (page - 1) * per_page + 1 %}
+                            {% set end_index = (page - 1) * per_page + all_services|length %}
+                            Showing {{ start_index }}–{{ end_index }} of {{ total_services }} services
+                        {% else %}
+                            Showing 0 of 0 services
+                        {% endif %}
+                    </div>
+                    <nav aria-label="Services pagination">
+                        <ul class="pagination justify-content-center mb-0">
+                            <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('citizen.services_progress', page=page-1) }}" tabindex="-1">‹</a>
+                            </li>
+                            {% for p in range(1, total_pages + 1) %}
+                            <li class="page-item {% if p == page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('citizen.services_progress', page=p) }}">{{ p }}</a>
+                            </li>
+                            {% endfor %}
+                            <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('citizen.services_progress', page=page+1) }}">›</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<style>
+/* Modern Minimalist Dashboard Styles */
+:root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-tertiary: #f1f3f5;
+    --text-primary: #212529;
+    --text-secondary: #6c757d;
+    --text-tertiary: #adb5bd;
+    --border-color: #e9ecef;
+    --border-radius: 12px;
+    --border-radius-sm: 8px;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08);
+    --transition: all 0.2s ease;
+    --status-submitted: #ffc107;
+    --status-review: #0dcaf0;
+    --status-accepted: #198754;
+    --status-rejected: #dc3545;
+    --priority-high: #dc3545;
+}
+
+/* Page Header */
+.services-header {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    margin-bottom: 1.5rem;
+}
+
+.header-content {
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin: 0;
+    font-weight: 400;
+}
+
+.header-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--border-color);
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    background: var(--bg-tertiary);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.verified-badge {
+    font-size: 0.75rem;
+    color: var(--status-accepted);
+    font-weight: 500;
+    margin-left: 0.5rem;
+}
+
+/* Filter Tabs */
+.filter-tabs {
+    display: flex;
+    gap: 0.5rem;
+    background: var(--bg-secondary);
+    padding: 0.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+
+.filter-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+.filter-tab:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.filter-tab.active {
+    background: #f8f9fa;
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+    box-shadow: var(--shadow-md);
+}
+
+.tab-count {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.125rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.filter-tab.active .tab-count {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Table Container */
+.table-container {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+/* Services Table */
+.services-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.services-table thead {
+    background: var(--bg-secondary);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.services-table th {
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.services-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: var(--transition);
+}
+
+.services-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.services-table tbody tr:hover {
+    background: var(--bg-secondary);
+}
+
+.services-table td {
+    padding: 1.125rem 1.25rem;
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+/* Service Type */
+.service-type {
+    display: flex;
+    align-items: center;
+}
+
+.type-label {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+/* Status Badge */
+.status-badge {
+    display: inline-block;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--border-radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: capitalize;
+    letter-spacing: 0.02em;
+}
+
+.status-submitted,
+.status-pending {
+    background: rgba(255, 193, 7, 0.1);
+    color: #b8860b;
+}
+
+.status-under_review,
+.status-in_progress,
+.status-under_investigation,
+.status-processing,
+.status-scheduled {
+    background: rgba(13, 202, 240, 0.1);
+    color: #0a58ca;
+}
+
+.status-approved,
+.status-completed,
+.status-resolved,
+.status-ready,
+.status-delivered,
+.status-confirmed,
+.status-paid {
+    background: rgba(25, 135, 84, 0.1);
+    color: #146c43;
+}
+
+.status-rejected,
+.status-cancelled,
+.status-closed,
+.status-expired,
+.status-no_show,
+.status-overdue {
+    background: rgba(220, 53, 69, 0.1);
+    color: #b02a37;
+}
+
+/* Category and Description */
+.category-text {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.description-text {
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* Date */
+.date-text {
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+/* Priority Badge */
+.priority-badge {
+    display: inline-block;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--border-radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.priority-high,
+.priority-urgent {
+    background: rgba(220, 53, 69, 0.1);
+    color: #b02a37;
+}
+
+.priority-medium {
+    background: rgba(255, 193, 7, 0.1);
+    color: #b8860b;
+}
+
+.priority-low {
+    background: rgba(13, 202, 240, 0.1);
+    color: #0a58ca;
+}
+
+.priority-none {
+    color: var(--text-tertiary);
+    background: transparent;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.empty-icon {
+    font-size: 3rem;
+    color: var(--text-tertiary);
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+    margin: 0 0 1.5rem 0;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.btn-primary {
+    display: inline-block;
+    padding: 0.625rem 1.5rem;
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    border-radius: var(--border-radius-sm);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+    background: var(--text-secondary);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .services-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .services-table thead,
+    .services-table tbody,
+    .services-table tr,
+    .services-table td,
+    .services-table th {
+        display: block;
+    }
+    
+    .services-table thead {
+        display: none;
+    }
+    
+    .services-table tbody tr {
+        margin-bottom: 1rem;
+        background: var(--bg-primary);
+        border-radius: var(--border-radius-sm);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border-color);
+        padding: 1rem;
+    }
+    
+    .services-table td {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .services-table td:last-child {
+        border-bottom: none;
+    }
+    
+    .services-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-right: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .services-header {
+        padding: 1.5rem;
+    }
+    
+    .page-title {
+        font-size: 1.5rem;
+    }
+    
+    .header-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .filter-tabs {
+        flex-direction: column;
+    }
+    
+    .filter-tab {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 576px) {
+    .services-header {
+        padding: 1.25rem;
+    }
+    
+    .header-stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .stat-card {
+        padding: 1rem;
+    }
+}
+
+/* Minimal pagination */
+.pagination-wrapper {
+    padding: 0.75rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.pagination-info {
+    font-size: 0.8rem;
+    color: var(--text-tertiary);
+}
+
+.pagination .page-link {
+    border-radius: 999px !important;
+    border: 1px solid var(--border-color);
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    background-color: var(--bg-primary);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--text-primary);
+    border-color: var(--text-primary);
+    color: #fff;
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.4;
+    cursor: default;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Status mapping for filtering
+    const statusMapping = {
+        'submitted': ['submitted', 'pending'],
+        'under_review': ['under_review', 'in_progress', 'under_investigation', 'processing', 'scheduled'],
+        'accepted': ['approved', 'completed', 'resolved', 'ready', 'delivered', 'confirmed', 'paid'],
+        'rejected': ['rejected', 'cancelled', 'closed', 'expired', 'no_show', 'overdue']
+    };
+    
+    // Filter tabs functionality
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const serviceRows = document.querySelectorAll('.service-row');
+    
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            const status = this.getAttribute('data-status');
+            
+            // Update active tab
+            filterTabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter rows
+            serviceRows.forEach(row => {
+                const rowStatus = row.getAttribute('data-status');
+                let shouldShow = false;
+                
+                if (status === 'all') {
+                    shouldShow = true;
+                } else if (statusMapping[status]) {
+                    shouldShow = statusMapping[status].includes(rowStatus);
+                }
+                
+                if (shouldShow) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+    
+    // Add data labels for mobile responsive table
+    if (window.innerWidth <= 992) {
+        const headers = ['No.', 'Service Type', 'Status', 'Category', 'Description', 'Date', 'Priority'];
+        serviceRows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            cells.forEach((cell, index) => {
+                cell.setAttribute('data-label', headers[index]);
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

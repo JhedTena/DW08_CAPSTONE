@@ -1,0 +1,240 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Complaint Details{% endblock %}
+
+{% block page_title %}Complaint Details{% endblock %}
+
+{% block admin_content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Complaint Details
+                    </h1>
+                    <p class="text-muted">Complaint #{{ complaint.id }} - {{ complaint.title }}</p>
+                </div>
+                <a href="{{ url_for('admin.complaints') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Complaints
+                </a>
+            </div>
+
+            <!-- Complaint Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Complaint Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Title:</label>
+                            <p class="mb-0">{{ complaint.title }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Status:</label>
+                            <div class="mb-0">
+                                {% if complaint.status == 'submitted' %}
+                                    <span class="badge bg-warning">Submitted</span>
+                                {% elif complaint.status == 'under_investigation' %}
+                                    <span class="badge bg-info">Under Investigation</span>
+                                {% elif complaint.status == 'resolved' %}
+                                    <span class="badge bg-success">Resolved</span>
+                                {% elif complaint.status == 'closed' %}
+                                    <span class="badge bg-secondary">Closed</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Type:</label>
+                            <p class="mb-0">{{ complaint.complaint_type.replace('_', ' ').title() }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Severity:</label>
+                            <div class="mb-0">
+                                {% if complaint.severity == 'critical' %}
+                                    <span class="badge bg-danger">Critical</span>
+                                {% elif complaint.severity == 'high' %}
+                                    <span class="badge bg-warning">High</span>
+                                {% elif complaint.severity == 'medium' %}
+                                    <span class="badge bg-info">Medium</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Low</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Description:</label>
+                        <p class="mb-0">{{ complaint.description }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Location:</label>
+                        <p class="mb-0">{{ complaint.location }}</p>
+                    </div>
+                    
+                    <!-- Display photo if available -->
+                    {% if complaint.photo_filename %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Evidence Photo:</label>
+                        <div class="text-center">
+                            <img src="{{ url_for('static', filename='uploads/complaint_photos/' + complaint.photo_filename) }}" 
+                                 alt="Complaint Photo" 
+                                 class="img-fluid rounded shadow-sm" 
+                                 style="max-height: 400px; max-width: 100%; cursor: pointer;"
+                                 data-bs-toggle="modal" 
+                                 data-bs-target="#photoModal">
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-image"></i> Click to view full size
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Submitted Date:</label>
+                            <p class="mb-0">{{ complaint.submitted_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                        {% if complaint.resolved_date %}
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Resolved Date:</label>
+                            <p class="mb-0">{{ complaint.resolved_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if complaint.resolution_notes %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Resolution Notes:</label>
+                        <p class="mb-0">{{ complaint.resolution_notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Citizen Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Citizen Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Name:</label>
+                            <p class="mb-0">{{ complaint.citizen.get_full_name() }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Citizen ID:</label>
+                            <p class="mb-0">{{ complaint.citizen.valid_id_number }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Email:</label>
+                            <p class="mb-0">{{ complaint.citizen.email }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Phone:</label>
+                            <p class="mb-0">{{ complaint.citizen.phone_number or 'Not provided' }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Address:</label>
+                        <p class="mb-0">{{ complaint.citizen.get_full_address() }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assignment Information -->
+            {% if complaint.assigned_user %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Assigned To</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Admin User:</label>
+                            <p class="mb-0">{{ complaint.assigned_user.get_full_name() }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Username:</label>
+                            <p class="mb-0">{{ complaint.assigned_user.username }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Update Status Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Update Status</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('admin.update_complaint_status', complaint_id=complaint.id) }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="status" class="form-label">Status:</label>
+                                <select class="form-select" id="status" name="status" required>
+                                    <option value="submitted" {% if complaint.status == 'submitted' %}selected{% endif %}>Submitted</option>
+                                    <option value="under_investigation" {% if complaint.status == 'under_investigation' %}selected{% endif %}>Under Investigation</option>
+                                    <option value="resolved" {% if complaint.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                                    <option value="closed" {% if complaint.status == 'closed' %}selected{% endif %}>Closed</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="resolution_notes" class="form-label">Resolution Notes:</label>
+                            <textarea class="form-control" id="resolution_notes" name="resolution_notes" rows="3" 
+                                      placeholder="Add resolution details or investigation notes...">{{ complaint.resolution_notes or '' }}</textarea>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Update Status
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Photo Modal -->
+{% if complaint.photo_filename %}
+<div class="modal fade" id="photoModal" tabindex="-1" aria-labelledby="photoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="photoModalLabel">
+                    <i class="bi bi-image"></i> Complaint Evidence Photo
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img src="{{ url_for('static', filename='uploads/complaint_photos/' + complaint.photo_filename) }}" 
+                     alt="Complaint Photo" 
+                     class="img-fluid rounded">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

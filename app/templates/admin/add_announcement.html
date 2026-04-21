@@ -1,0 +1,145 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Add Announcement{% endblock %}
+
+{% block page_title %}Add Announcement{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="bi bi-megaphone me-2 text-primary"></i>
+                        Create New Announcement
+                    </h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.announcements') }}">Announcements</a></li>
+                            <li class="breadcrumb-item active">Add New</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div>
+                    <a href="{{ url_for('admin.announcements') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-earmark-text me-2"></i>
+                        Announcement Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('admin.add_announcement') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Title Field -->
+                        <div class="mb-4">
+                            <label for="title" class="form-label fw-bold">
+                                <i class="bi bi-card-heading me-1"></i>Title
+                                <span class="text-danger">*</span>
+                            </label>
+                            {{ form.title(class='form-control' + (' is-invalid' if form.title.errors else ''), placeholder='Enter announcement title') }}
+                            {% if form.title.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.title.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                A clear, concise title that summarizes the announcement
+                            </small>
+                        </div>
+
+                        <!-- Content Field -->
+                        <div class="mb-4">
+                            <label for="content" class="form-label fw-bold">
+                                <i class="bi bi-file-text me-1"></i>Content
+                                <span class="text-danger">*</span>
+                            </label>
+                            {{ form.content(class='form-control' + (' is-invalid' if form.content.errors else ''), rows='10', placeholder='Enter the full announcement content...') }}
+                            {% if form.content.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.content.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Provide detailed information about the announcement
+                            </small>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <a href="{{ url_for('admin.announcements') }}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-check-circle me-2"></i>Create Announcement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+                    <h6 class="card-title text-primary">
+                        <i class="bi bi-info-circle me-2"></i>Important Notes
+                    </h6>
+                    <ul class="mb-0">
+                        <li>New announcements are automatically set to <strong>Active</strong> status</li>
+                        <li>Active announcements will be visible on the public announcements page</li>
+                        <li>You can toggle the status after creation to make it inactive</li>
+                        <li>All fields marked with <span class="text-danger">*</span> are required</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-label {
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+}
+
+.card {
+    border: none;
+    border-radius: var(--border-radius-lg);
+}
+
+.card-header {
+    border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0 !important;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 200px;
+}
+</style>
+{% endblock %}
+

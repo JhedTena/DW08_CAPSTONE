@@ -1,0 +1,1294 @@
+{% extends layout_template|default('layout.html') %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
+<style>
+:root {
+    --primary: #4A90E2;
+    --primary-light: #E8F4FD;
+    --primary-hover: #357ABD;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --success: #10B981;
+    --error: #EF4444;
+}
+
+.vehicle-request-container {
+    min-height: calc(100vh - 200px);
+    padding: 1rem 0;
+}
+
+/* Landscape Header */
+.header-icon-landscape {
+    width: 28px;
+    height: 28px;
+    background: transparent;
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+}
+
+.header-icon-landscape i {
+    font-size: 0.9rem;
+    color: var(--primary);
+}
+
+.page-title-landscape {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.15rem;
+    display: inline-flex;
+    align-items: center;
+}
+
+.page-subtitle-landscape {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    margin-bottom: 0;
+}
+
+/* Landscape Form Card */
+.form-card-landscape {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 1rem;
+    max-width: 640px;
+}
+
+.form-header-inside {
+    padding: 1rem 1rem 0.75rem 1rem;
+    border-bottom: 1px solid var(--gray-200);
+    margin-bottom: 0.5rem;
+}
+
+.form-header-inside .text-center {
+    text-align: left !important;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.form-section-landscape {
+    padding: 0 1rem 1rem 1rem;
+}
+
+.form-content-wrapper {
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Form Category Sections */
+.form-category-section {
+    margin-bottom: 1.25rem;
+}
+
+.form-category-section:last-of-type {
+    margin-bottom: 0.75rem;
+}
+
+/* Multi-step Form Styles */
+.form-step {
+    display: none;
+}
+
+.form-step.active {
+    display: block;
+}
+
+/* Progress Bar Infographic at Top */
+.progress-infographic {
+    background: transparent;
+    border-radius: 0;
+    padding: 0.75rem 1rem;
+    margin: 0 1rem 0.75rem 1rem;
+    box-shadow: none;
+    border: none;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.progress-steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    margin: 0 1rem;
+}
+
+.progress-steps::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--gray-200);
+    z-index: 0;
+    transform: translateY(-50%);
+}
+
+.progress-steps .progress-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 2px;
+    background: var(--primary);
+    z-index: 1;
+    transform: translateY(-50%);
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.progress-step {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.progress-step-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    transition: all 0.3s ease;
+    margin-bottom: 0.3rem;
+}
+
+.progress-step.active .progress-step-circle {
+    background: var(--primary);
+    border-color: var(--primary);
+    transform: scale(1.05);
+}
+
+.progress-step.completed .progress-step-circle {
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.progress-step-circle i {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    transition: all 0.3s ease;
+}
+
+.progress-step.active .progress-step-circle i,
+.progress-step.completed .progress-step-circle i {
+    color: white;
+}
+
+.progress-step-label {
+    font-size: 0.55rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: all 0.3s ease;
+    line-height: 1.2;
+}
+
+.progress-step.active .progress-step-label {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.progress-step.completed .progress-step-label {
+    color: var(--success);
+}
+
+.step-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.btn-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    min-width: 120px;
+    justify-content: center;
+}
+
+.btn-step-back {
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    color: var(--gray-700);
+}
+
+.btn-step-back:hover {
+    border-color: var(--gray-400);
+    color: var(--gray-900);
+    text-decoration: none;
+}
+
+.btn-step-next {
+    background: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+    box-shadow: 0 1px 2px rgba(74, 144, 226, 0.15);
+}
+
+.btn-step-next:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: white;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+}
+
+.btn-step-next:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Landscape Form Labels */
+.form-label-landscape {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: 0.4rem;
+}
+
+/* Landscape Form Inputs */
+.form-input-landscape,
+.form-select-landscape {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    background: white;
+    transition: all 0.2s;
+}
+
+.form-input-landscape:focus,
+.form-select-landscape:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.08);
+}
+
+.form-input-landscape.is-invalid,
+.form-select-landscape.is-invalid {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.form-textarea-landscape {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    resize: vertical;
+    transition: all 0.2s;
+    min-height: 80px;
+    background: white;
+}
+
+.form-textarea-landscape:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.08);
+}
+
+.hint-text-landscape {
+    display: none;
+}
+
+.error-message-landscape {
+    color: var(--error);
+    font-size: 0.7rem;
+    margin-top: 0.2rem;
+}
+
+.char-counter-landscape {
+    color: var(--gray-600);
+    font-size: 0.7rem;
+}
+
+/* Info Alert */
+.info-alert-landscape {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+}
+
+.info-alert-landscape i {
+    color: #3B82F6;
+    font-size: 1rem;
+}
+
+.info-alert-landscape span {
+    color: #1E40AF;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Landscape File Upload */
+.file-upload-wrapper-landscape {
+    position: relative;
+}
+
+.form-file-landscape {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.file-upload-label-landscape {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.875rem;
+    background: white;
+    border: 1.5px dashed var(--gray-300);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    justify-content: center;
+}
+
+.file-upload-label-landscape:hover {
+    background: var(--gray-50);
+    border-color: var(--primary);
+}
+
+.file-upload-label-landscape i {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    transition: color 0.2s;
+}
+
+.file-upload-label-landscape:hover i {
+    color: var(--primary);
+}
+
+.file-upload-label-landscape span {
+    color: var(--gray-600);
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+
+/* Landscape Buttons */
+.form-actions-landscape {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.btn-cancel-landscape {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.5rem;
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 8px;
+    color: var(--gray-700);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    min-width: 120px;
+}
+
+.btn-cancel-landscape:hover {
+    border-color: var(--gray-400);
+    color: var(--gray-900);
+    text-decoration: none;
+}
+
+.btn-submit-landscape {
+    padding: 0.6rem 1.5rem;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 1px 2px rgba(74, 144, 226, 0.15);
+    min-width: 120px;
+}
+
+.btn-submit-landscape:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+}
+
+.btn-submit-landscape:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Landscape Info Blocks */
+.info-blocks-landscape {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.info-block-landscape {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1.25rem;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    flex: 1;
+    min-width: 180px;
+    max-width: 280px;
+}
+
+.info-block-landscape i {
+    font-size: 1.25rem;
+    color: var(--primary);
+}
+
+.info-block-landscape div {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-block-landscape strong {
+    font-size: 0.7rem;
+    color: var(--gray-600);
+    margin-bottom: 0.1rem;
+}
+
+.info-block-landscape span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .form-section-landscape {
+        padding: 1.25rem;
+    }
+    
+    .info-blocks-landscape {
+        flex-direction: column;
+    }
+    
+    .info-block-landscape {
+        max-width: 100%;
+    }
+    
+    .progress-infographic {
+        padding: 0.625rem 0.875rem;
+    }
+    
+    .progress-steps {
+        margin: 0 0.75rem;
+    }
+    
+    .progress-step-circle {
+        width: 26px;
+        height: 26px;
+    }
+    
+    .progress-step-circle i {
+        font-size: 0.7rem;
+    }
+    
+    .progress-step-label {
+        font-size: 0.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .progress-infographic {
+        padding: 0.5rem 0.5rem;
+    }
+    
+    .progress-steps {
+        margin: 0 0.5rem;
+    }
+    
+    .progress-step-circle {
+        width: 24px;
+        height: 24px;
+    }
+    
+    .progress-step-circle i {
+        font-size: 0.65rem;
+    }
+    
+    .progress-step-label {
+        font-size: 0.45rem;
+    }
+    
+    .step-navigation {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .btn-step {
+        width: 100%;
+    }
+    
+    .page-title-landscape {
+        font-size: 1.5rem;
+    }
+    
+    .form-section-landscape {
+        padding: 1rem;
+    }
+    
+    .form-actions-landscape {
+        flex-direction: column;
+    }
+    
+    .btn-cancel-landscape,
+    .btn-submit-landscape {
+        width: 100%;
+    }
+}
+
+/* Availability Status Styles */
+.availability-status-landscape {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.availability-status-landscape.available {
+    background: #D1FAE5;
+    color: #065F46;
+    border: 1px solid #10B981;
+}
+
+.availability-status-landscape.unavailable {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #EF4444;
+}
+
+.availability-status-landscape.checking {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #F59E0B;
+}
+
+.availability-status-landscape i {
+    font-size: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="vehicle-request-container emayor-form-container">
+    <div class="container-fluid px-3">
+        <!-- Landscape Form Card -->
+        <div class="form-card-landscape" style="margin: 0 auto;">
+            <form method="POST" action="{{ url_for('public.vehicle_request') }}" enctype="multipart/form-data" id="vehicleRequestForm">
+                {{ form.hidden_tag() }}
+                {% if request.args.get('embed') %}<input type="hidden" name="embed" value="1">{% endif %}
+                
+                <!-- Header Inside Form -->
+                <div class="form-header-inside form-header-with-close">
+                    <button type="button" class="form-close-btn-inside" onclick="if(window.parent!==window){window.parent.postMessage('closeServiceModal','*');}else{window.location.href='{{ url_for('public.citizen_services') }}';}" aria-label="Close">&times;</button>
+                    <div>
+                        <h1 class="page-title-landscape">
+                            <div class="header-icon-landscape">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            Request Government Vehicle
+                        </h1>
+                        <p class="page-subtitle-landscape">Request vehicles or ambulance services</p>
+                    </div>
+                </div>
+                
+                <!-- Progress Infographic -->
+                <div class="progress-infographic">
+                    <div class="progress-steps">
+                        <div class="progress-line" id="progressLine" style="width: 0%;"></div>
+                        <div class="progress-step active" id="progressStep1">
+                            <div class="progress-step-circle">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            <div class="progress-step-label">Personal & Vehicle</div>
+                        </div>
+                        <div class="progress-step" id="progressStep2">
+                            <div class="progress-step-circle">
+                                <i class="bi bi-calendar-event"></i>
+                            </div>
+                            <div class="progress-step-label">Schedule & Details</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section-landscape">
+                    <!-- Step 1: Personal Information & Vehicle Details -->
+                    <div class="form-step active" id="step1">
+                        <div class="row g-2 justify-content-center">
+                            <div class="col-12 form-content-wrapper">
+                                <!-- Personal Information -->
+                                <div class="form-category-section">
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label class="form-label-landscape">Your Name</label>
+                                            {{ form.requester_name(class="form-input-landscape", readonly=True) }}
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label-landscape">Contact Number <span class="text-danger">*</span></label>
+                                            {{ form.contact_number(class="form-input-landscape", placeholder="09123456789", id="contactNumber") }}
+                                            {% if form.contact_number.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.contact_number.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Vehicle Details -->
+                                <div class="form-category-section">
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label class="form-label-landscape">Vehicle Type <span class="text-danger">*</span></label>
+                                            {{ form.vehicle_type(class="form-select-landscape", id="vehicleType") }}
+                                            {% if form.vehicle_type.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.vehicle_type.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-12" id="serviceVehicleFields" style="display: none;">
+                                            <label class="form-label-landscape">Purpose</label>
+                                            {{ form.purpose(class="form-textarea-landscape", rows="3", placeholder="Describe the purpose of your vehicle request", id="purposeTextarea") }}
+                                            {% if form.purpose.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.purpose.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label-landscape">Destination <span class="text-danger">*</span></label>
+                                            <div style="position: relative;">
+                                                {{ form.destination(class="form-input-landscape", placeholder="Enter destination location", id="destination", autocomplete="off") }}
+                                                <div id="destinationSuggestions" class="location-suggestions-landscape" style="display: none;"></div>
+                                            </div>
+                                            {% if form.destination.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.destination.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step Navigation -->
+                                <div class="step-navigation">
+                                    <div></div>
+                                    <button type="button" class="btn-step btn-step-next" id="nextStep1">
+                                        Next
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Schedule, Patient Details & Documents -->
+                    <div class="form-step" id="step2">
+                        <div class="row g-2 justify-content-center">
+                            <div class="col-12 form-content-wrapper">
+                                <!-- Schedule -->
+                                <div class="form-category-section">
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <label class="form-label-landscape">Date <span class="text-danger">*</span></label>
+                                            {{ form.requested_date(class="form-input-landscape", type="date", id="requestedDate", min="") }}
+                                            {% if form.requested_date.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.requested_date.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label-landscape">Time <span class="text-danger">*</span></label>
+                                            {{ form.requested_time(class="form-input-landscape", type="time", id="requestedTime") }}
+                                            {% if form.requested_time.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.requested_time.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Availability Status -->
+                                    <div class="row g-2 mt-2" id="availabilitySection" style="display: none;">
+                                        <div class="col-12">
+                                            <div id="availabilityStatus" class="availability-status-landscape"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Patient Information -->
+                                <div class="form-category-section" id="ambulanceFields" style="display: none;">
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label class="form-label-landscape">Patient Name</label>
+                                            {{ form.patient_name(class="form-input-landscape", placeholder="Patient's full name") }}
+                                            {% if form.patient_name.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.patient_name.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label-landscape">Illness Description</label>
+                                            {{ form.illness_description(class="form-textarea-landscape", rows="3", placeholder="Describe the patient's condition") }}
+                                            {% if form.illness_description.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.illness_description.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Supporting Documents -->
+                                <div class="form-category-section">
+                                    <div class="row g-2">
+                                        <div class="col-12" id="indigencyCertSection" style="display: none;">
+                                            <label class="form-label-landscape">Certificate of Indigency</label>
+                                            <div class="file-upload-wrapper-landscape">
+                                                {{ form.indigency_cert(class="form-file-landscape", id="indigencyCertFile") }}
+                                                <label for="indigencyCertFile" class="file-upload-label-landscape">
+                                                    <i class="fas fa-cloud-upload-alt"></i>
+                                                    <span id="indigencyLabel">Choose file</span>
+                                                </label>
+                                            </div>
+                                            {% if form.indigency_cert.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.indigency_cert.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label-landscape">Request Letter (Optional)</label>
+                                            <div class="file-upload-wrapper-landscape">
+                                                {{ form.request_letter(class="form-file-landscape", id="requestLetterFile") }}
+                                                <label for="requestLetterFile" class="file-upload-label-landscape">
+                                                    <i class="fas fa-cloud-upload-alt"></i>
+                                                    <span id="letterLabel">Choose file</span>
+                                                </label>
+                                            </div>
+                                            {% if form.request_letter.errors %}
+                                                <div class="error-message-landscape">
+                                                    {% for error in form.request_letter.errors %}{{ error }}{% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step Navigation -->
+                                <div class="step-navigation">
+                                    <button type="button" class="btn-step btn-step-back" id="backStep2">
+                                        <i class="fas fa-arrow-left"></i>
+                                        Back
+                                    </button>
+                                    <div class="form-actions-landscape" style="border: none; padding: 0; margin: 0;">
+                                        {{ form.submit(class="btn-submit-landscape") }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.location-suggestions-landscape {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.location-suggestion-item-landscape {
+    padding: 0.6rem 0.75rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--gray-100);
+    transition: background-color 0.2s;
+}
+
+.location-suggestion-item-landscape:hover {
+    background-color: var(--gray-50);
+}
+
+.location-suggestion-item-landscape:last-child {
+    border-bottom: none;
+}
+
+.location-suggestion-name-landscape {
+    font-weight: 600;
+    color: var(--gray-900);
+    font-size: 0.85rem;
+    margin-bottom: 0.2rem;
+}
+
+.location-suggestion-address-landscape {
+    font-size: 0.75rem;
+    color: var(--gray-600);
+}
+
+.location-suggestions-loading-landscape {
+    padding: 0.75rem;
+    text-align: center;
+    color: var(--gray-600);
+    font-size: 0.8rem;
+}
+
+.location-suggestions-empty-landscape {
+    padding: 0.75rem;
+    text-align: center;
+    color: var(--gray-500);
+    font-size: 0.8rem;
+}
+</style>
+
+<script>
+// Free Nominatim API for Philippine location autocomplete
+function initLocationAutocomplete() {
+    const destinationInput = document.getElementById('destination');
+    const suggestionsContainer = document.getElementById('destinationSuggestions');
+    
+    if (!destinationInput || !suggestionsContainer) return;
+    
+    let searchTimeout;
+    let currentRequest = null;
+    
+    destinationInput.addEventListener('input', function() {
+        const query = this.value.trim();
+        
+        // Clear previous timeout
+        clearTimeout(searchTimeout);
+        
+        // Hide suggestions if input is empty
+        if (query.length < 2) {
+            suggestionsContainer.style.display = 'none';
+            return;
+        }
+        
+        // Debounce search requests (wait 300ms after user stops typing)
+        searchTimeout = setTimeout(() => {
+            searchLocations(query);
+        }, 300);
+    });
+    
+    // Hide suggestions when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!destinationInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+            suggestionsContainer.style.display = 'none';
+        }
+    });
+    
+    function searchLocations(query) {
+        // Cancel previous request if still pending
+        if (currentRequest) {
+            currentRequest.abort();
+        }
+        
+        // Show loading state
+        suggestionsContainer.innerHTML = '<div class="location-suggestions-loading-landscape">Searching locations...</div>';
+        suggestionsContainer.style.display = 'block';
+        
+        // Build Nominatim API URL - restricted to Philippines
+        const url = `https://nominatim.openstreetmap.org/search?` +
+            `format=json&` +
+            `q=${encodeURIComponent(query + ', Philippines')}&` +
+            `countrycodes=ph&` +
+            `limit=8&` +
+            `addressdetails=1&` +
+            `extratags=1`;
+        
+        // Create new request
+        currentRequest = new AbortController();
+        
+        fetch(url, {
+            signal: currentRequest.signal,
+            headers: {
+                'User-Agent': 'iNagcarlan-E-Services/1.0' // Required by Nominatim
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.length > 0) {
+                displaySuggestions(data);
+            } else {
+                suggestionsContainer.innerHTML = '<div class="location-suggestions-empty-landscape">No locations found. Try a different search term.</div>';
+            }
+        })
+        .catch(error => {
+            if (error.name !== 'AbortError') {
+                console.error('Location search error:', error);
+                suggestionsContainer.innerHTML = '<div class="location-suggestions-empty-landscape">Error searching locations. Please try again.</div>';
+            }
+        });
+    }
+    
+    function displaySuggestions(results) {
+        suggestionsContainer.innerHTML = '';
+        
+        results.forEach(result => {
+            const item = document.createElement('div');
+            item.className = 'location-suggestion-item-landscape';
+            
+            const name = result.display_name.split(',')[0] || result.name || 'Location';
+            const address = result.display_name || '';
+            
+            item.innerHTML = `
+                <div class="location-suggestion-name-landscape">${name}</div>
+                <div class="location-suggestion-address-landscape">${address}</div>
+            `;
+            
+            item.addEventListener('click', function() {
+                destinationInput.value = result.display_name;
+                suggestionsContainer.style.display = 'none';
+                destinationInput.focus();
+            });
+            
+            suggestionsContainer.appendChild(item);
+        });
+    }
+}
+
+// Set minimum date to tomorrow
+document.addEventListener('DOMContentLoaded', function() {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const minDate = tomorrow.toISOString().split('T')[0];
+    const dateInput = document.getElementById('requestedDate');
+    if (dateInput) {
+        dateInput.min = minDate;
+    }
+    
+    // Initialize location autocomplete
+    initLocationAutocomplete();
+    
+    // Initialize field visibility
+    toggleVehicleFields();
+    
+    // File upload labels
+    const indigencyFile = document.getElementById('indigencyCertFile');
+    const letterFile = document.getElementById('requestLetterFile');
+    const indigencyLabel = document.getElementById('indigencyLabel');
+    const letterLabel = document.getElementById('letterLabel');
+    
+    if (indigencyFile && indigencyLabel) {
+        indigencyFile.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                indigencyLabel.textContent = this.files[0].name;
+            } else {
+                indigencyLabel.textContent = 'Choose file';
+            }
+        });
+    }
+    
+    if (letterFile && letterLabel) {
+        letterFile.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                letterLabel.textContent = this.files[0].name;
+            } else {
+                letterLabel.textContent = 'Choose file';
+            }
+        });
+    }
+    
+    // Form validation
+    setupFormValidation();
+    
+    // Availability checking
+    setupAvailabilityChecking();
+    
+    // Multi-step form navigation
+    setupMultiStepForm();
+});
+
+// Toggle fields based on vehicle type selection
+function toggleVehicleFields() {
+    const vehicleType = document.getElementById('vehicleType');
+    const ambulanceFields = document.getElementById('ambulanceFields');
+    const serviceVehicleFields = document.getElementById('serviceVehicleFields');
+    const indigencyCertSection = document.getElementById('indigencyCertSection');
+    
+    if (vehicleType && ambulanceFields && serviceVehicleFields) {
+        if (vehicleType.value === 'ambulance') {
+            ambulanceFields.style.display = 'block';
+            serviceVehicleFields.style.display = 'none';
+            if (indigencyCertSection) indigencyCertSection.style.display = 'block';
+        } else {
+            ambulanceFields.style.display = 'none';
+            serviceVehicleFields.style.display = 'block';
+            if (indigencyCertSection) indigencyCertSection.style.display = 'none';
+        }
+    }
+}
+
+const vehicleTypeSelect = document.getElementById('vehicleType');
+if (vehicleTypeSelect) {
+    vehicleTypeSelect.addEventListener('change', toggleVehicleFields);
+}
+
+function setupFormValidation() {
+    const form = document.getElementById('vehicleRequestForm');
+    const contactNumber = document.getElementById('contactNumber') || document.getElementById('contact_number');
+    
+    if (contactNumber) {
+        contactNumber.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').slice(0, 11);
+        });
+    }
+    
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const submitBtn = form.querySelector('input[type="submit"]');
+            if (submitBtn) {
+                submitBtn.value = 'Processing...';
+                submitBtn.disabled = true;
+            }
+        });
+    }
+}
+
+function setupMultiStepForm() {
+    const nextStep1 = document.getElementById('nextStep1');
+    const backStep2 = document.getElementById('backStep2');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    
+    if (!nextStep1 || !backStep2 || !step1 || !step2) {
+        return; // Elements not found, form might not be in multi-step mode
+    }
+    
+    // Validate step 1 before proceeding
+    nextStep1.addEventListener('click', function() {
+        // Validate required fields in step 1
+        const contactNumber = document.getElementById('contactNumber');
+        const vehicleType = document.getElementById('vehicleType');
+        const destination = document.getElementById('destination');
+        
+        let isValid = true;
+        
+        // Remove previous error styling
+        [contactNumber, vehicleType, destination].forEach(field => {
+            if (field) {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        // Validate contact number
+        if (!contactNumber.value || contactNumber.value.length !== 11 || !contactNumber.value.startsWith('09')) {
+            if (contactNumber) contactNumber.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        // Validate vehicle type
+        if (!vehicleType.value) {
+            if (vehicleType) vehicleType.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        // Validate destination
+        if (!destination.value || destination.value.trim() === '') {
+            if (destination) destination.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        if (isValid) {
+            // Move to step 2
+            step1.classList.remove('active');
+            step2.classList.add('active');
+            
+            // Update progress infographic
+            updateProgressIndicator(2);
+            
+            // Update field visibility when moving to step 2
+            toggleVehicleFields();
+        } else {
+            // Show error message
+            alert('Please fill in all required fields correctly before proceeding.');
+        }
+    });
+    
+    // Go back to step 1
+    backStep2.addEventListener('click', function() {
+        step2.classList.remove('active');
+        step1.classList.add('active');
+        
+        // Update progress infographic
+        updateProgressIndicator(1);
+    });
+}
+
+function updateProgressIndicator(activeStep) {
+    const progressStep1 = document.getElementById('progressStep1');
+    const progressStep2 = document.getElementById('progressStep2');
+    const progressLine = document.getElementById('progressLine');
+    
+    if (activeStep === 1) {
+        progressStep1.classList.add('active');
+        progressStep1.classList.remove('completed');
+        progressStep2.classList.remove('active');
+        progressStep2.classList.remove('completed');
+        if (progressLine) progressLine.style.width = '0%';
+    } else if (activeStep === 2) {
+        // Keep step 1 active (blue) instead of changing to completed (green)
+        progressStep1.classList.add('active');
+        progressStep1.classList.remove('completed');
+        progressStep2.classList.add('active');
+        progressStep2.classList.remove('completed');
+        if (progressLine) progressLine.style.width = '100%';
+    }
+}
+
+function setupAvailabilityChecking() {
+    const vehicleType = document.getElementById('vehicleType');
+    const requestedDate = document.getElementById('requestedDate');
+    const requestedTime = document.getElementById('requestedTime');
+    const availabilitySection = document.getElementById('availabilitySection');
+    const availabilityStatus = document.getElementById('availabilityStatus');
+    
+    let checkTimeout;
+    
+    function checkAvailability() {
+        if (!vehicleType.value || !requestedDate.value || !requestedTime.value) {
+            availabilitySection.style.display = 'none';
+            return;
+        }
+        
+        // Only check for ambulance
+        if (vehicleType.value !== 'ambulance') {
+            availabilitySection.style.display = 'none';
+            return;
+        }
+        
+        availabilitySection.style.display = 'block';
+        availabilityStatus.className = 'availability-status-landscape checking';
+        availabilityStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking ambulance availability...';
+        
+        // Debounce the API call
+        clearTimeout(checkTimeout);
+        checkTimeout = setTimeout(() => {
+            fetch('/api/check-vehicle-availability', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    vehicle_type: vehicleType.value,
+                    requested_date: requestedDate.value,
+                    requested_time: requestedTime.value
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.available) {
+                    availabilityStatus.className = 'availability-status-landscape available';
+                    availabilityStatus.innerHTML = '<i class="fas fa-check-circle"></i> ' + data.message + (data.available_count ? ` (${data.available_count} available)` : '');
+                } else {
+                    availabilityStatus.className = 'availability-status-landscape unavailable';
+                    availabilityStatus.innerHTML = '<i class="fas fa-times-circle"></i> ' + data.message;
+                }
+            })
+            .catch(error => {
+                availabilityStatus.className = 'availability-status-landscape unavailable';
+                availabilityStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error checking availability';
+            });
+        }, 500);
+    }
+    
+    if (vehicleType) vehicleType.addEventListener('change', function() {
+        toggleVehicleFields();
+        checkAvailability();
+    });
+    if (requestedDate) requestedDate.addEventListener('change', checkAvailability);
+    if (requestedTime) requestedTime.addEventListener('input', checkAvailability);
+}
+</script>
+<script>
+(function () {
+    var p = new URLSearchParams(window.location.search);
+    if (p.get('embed') === '1' && p.get('submitted') === '1' && window.parent !== window) {
+        window.parent.postMessage({
+            type: 'eMayorSubmitted',
+            body: 'Your vehicle request has been received. You will be notified once it is reviewed.'
+        }, '*');
+    }
+})();
+</script>
+{% endblock %}

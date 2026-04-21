@@ -1,0 +1,811 @@
+{% extends layout_template|default('layout.html') %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
+<style>
+:root {
+    --primary: #4A90E2;
+    --primary-light: #E8F4FD;
+    --primary-hover: #357ABD;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --success: #10B981;
+    --error: #EF4444;
+}
+
+.appointment-container {
+    min-height: calc(100vh - 200px);
+    padding: 1rem 0;
+}
+
+.form-content-wrapper {
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.form-card-landscape {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 1rem;
+    max-width: 640px;
+}
+
+.form-header-inside {
+    padding: 1rem 1rem 0.75rem 1rem;
+    border-bottom: 1px solid var(--gray-200);
+    margin-bottom: 0.5rem;
+}
+
+.form-header-inside .text-center {
+    text-align: left !important;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.form-section-landscape {
+    padding: 0 1rem 1rem 1rem;
+}
+
+.header-icon-landscape {
+    width: 28px;
+    height: 28px;
+    background: transparent;
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+}
+
+.header-icon-landscape i {
+    font-size: 0.9rem;
+    color: var(--primary);
+}
+
+.page-title-landscape {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.15rem;
+    display: inline-flex;
+    align-items: center;
+}
+
+.page-subtitle-landscape {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    margin-bottom: 0;
+}
+
+.form-step {
+    display: none;
+}
+
+.form-step.active {
+    display: block;
+}
+
+/* Progress Bar Infographic at Top */
+.progress-infographic {
+    background: transparent;
+    border-radius: 0;
+    padding: 0.75rem 1rem;
+    margin: 0 1rem 0.75rem 1rem;
+    box-shadow: none;
+    border: none;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.progress-steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    margin: 0 1rem;
+}
+
+.progress-steps::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--gray-200);
+    z-index: 0;
+    transform: translateY(-50%);
+}
+
+.progress-steps .progress-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 2px;
+    background: var(--primary);
+    z-index: 1;
+    transform: translateY(-50%);
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.progress-step {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.progress-step-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    transition: all 0.3s ease;
+    margin-bottom: 0.3rem;
+}
+
+.progress-step.active .progress-step-circle {
+    background: var(--primary);
+    border-color: var(--primary);
+    transform: scale(1.05);
+}
+
+.progress-step.completed .progress-step-circle {
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.progress-step-circle i {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    transition: all 0.3s ease;
+}
+
+.progress-step.active .progress-step-circle i,
+.progress-step.completed .progress-step-circle i {
+    color: white;
+}
+
+.progress-step-label {
+    font-size: 0.55rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: all 0.3s ease;
+    line-height: 1.2;
+}
+
+.progress-step.active .progress-step-label {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.progress-step.completed .progress-step-label {
+    color: var(--success);
+}
+
+.step-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.btn-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    min-width: 120px;
+    justify-content: center;
+}
+
+.btn-step-back {
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    color: var(--gray-700);
+}
+
+.btn-step-back:hover {
+    border-color: var(--gray-400);
+    color: var(--gray-900);
+    text-decoration: none;
+}
+
+.btn-step-next {
+    background: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+    box-shadow: 0 1px 2px rgba(74, 144, 226, 0.15);
+}
+
+.btn-step-next:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: white;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+}
+
+.btn-step-next:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.form-label-landscape {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: 0.4rem;
+}
+
+.form-input-landscape,
+.form-select-landscape {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    background: white;
+    transition: all 0.2s;
+}
+
+.form-input-landscape:focus,
+.form-select-landscape:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.08);
+}
+
+.form-textarea-landscape {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    resize: vertical;
+    transition: all 0.2s;
+    min-height: 80px;
+    background: white;
+}
+
+.form-textarea-landscape:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.08);
+}
+
+.btn-submit-landscape {
+    padding: 0.6rem 1.5rem;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 1px 2px rgba(74, 144, 226, 0.15);
+    min-width: 120px;
+}
+
+.btn-submit-landscape:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+}
+
+.btn-submit-landscape:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.availability-status {
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.availability-status.available {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.availability-status.unavailable {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.availability-status.checking {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.hint-text-landscape {
+    display: none;
+}
+
+.error-message-landscape {
+    color: var(--error);
+    font-size: 0.7rem;
+    margin-top: 0.2rem;
+}
+
+/* Form Category Sections */
+.form-category-section {
+    margin-bottom: 1.25rem;
+}
+
+.form-category-section:last-of-type {
+    margin-bottom: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .progress-infographic {
+        padding: 0.5rem 0.5rem;
+    }
+    
+    .progress-steps {
+        margin: 0 0.5rem;
+    }
+    
+    .progress-step-circle {
+        width: 24px;
+        height: 24px;
+    }
+    
+    .progress-step-circle i {
+        font-size: 0.65rem;
+    }
+    
+    .progress-step-label {
+        font-size: 0.45rem;
+    }
+    
+    .step-navigation {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .btn-step {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="appointment-container emayor-form-container">
+    <div class="container-fluid px-3">
+        <!-- Form Card -->
+        <div class="form-card-landscape" style="margin: 0 auto;">
+            <form id="appointmentForm">
+                <!-- Header Inside Form -->
+                <div class="form-header-inside form-header-with-close">
+                    <button type="button" class="form-close-btn-inside" onclick="if(window.parent!==window){window.parent.postMessage('closeServiceModal','*');}else{window.location.href='{{ url_for('public.citizen_services') }}';}" aria-label="Close">&times;</button>
+                    <div>
+                        <h1 class="page-title-landscape">
+                            <div class="header-icon-landscape">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            Book Appointment
+                        </h1>
+                        <p class="page-subtitle-landscape">Select office, service, date, and time</p>
+                    </div>
+                </div>
+                
+                <!-- Progress Infographic -->
+                <div class="progress-infographic">
+                    <div class="progress-steps">
+                        <div class="progress-line" id="progressLine" style="width: 0%;"></div>
+                        <div class="progress-step active" id="progressStep1">
+                            <div class="progress-step-circle">
+                                <i class="bi bi-building"></i>
+                            </div>
+                            <div class="progress-step-label">Office & Service</div>
+                        </div>
+                        <div class="progress-step" id="progressStep2">
+                            <div class="progress-step-circle">
+                                <i class="bi bi-calendar-event"></i>
+                            </div>
+                            <div class="progress-step-label">Date & Time</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section-landscape">
+                    <!-- Step 1: Office & Service Selection -->
+                    <div class="form-step active" id="step1">
+                        <div class="row g-2 justify-content-center">
+                            <div class="col-12 form-content-wrapper">
+                                <!-- Office Selection -->
+                                <div class="form-category-section">
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label for="office" class="form-label-landscape">
+                                                Office <span class="text-danger">*</span>
+                                            </label>
+                                            <select id="office" name="office" class="form-select-landscape" required>
+                                                <option value="">Select an office...</option>
+                                                {% for office_key, office_data in offices.items() %}
+                                                <option value="{{ office_key }}" {% if selected_office == office_key %}selected{% endif %}>
+                                                    {{ office_data.name }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Service Selection -->
+                                <div class="form-category-section">
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label for="service" class="form-label-landscape">
+                                                Service <span class="text-danger">*</span>
+                                            </label>
+                                            <select id="service" name="service" class="form-select-landscape" required disabled>
+                                                <option value="">Select an office first...</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step Navigation -->
+                                <div class="step-navigation">
+                                    <div></div>
+                                    <button type="button" class="btn-step btn-step-next" id="nextStep1">
+                                        Next
+                                        <i class="bi bi-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Date, Time & Purpose -->
+                    <div class="form-step" id="step2">
+                        <div class="row g-2 justify-content-center">
+                            <div class="col-12 form-content-wrapper">
+                                <!-- Schedule -->
+                                <div class="form-category-section">
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <label for="appointment_date" class="form-label-landscape">
+                                                Date <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="date" id="appointment_date" name="appointment_date" class="form-input-landscape" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="appointment_time" class="form-label-landscape">
+                                                Time <span class="text-danger">*</span>
+                                            </label>
+                                            <select id="appointment_time" name="appointment_time" class="form-select-landscape" required>
+                                                <option value="">Select a time...</option>
+                                                {% for time in available_times %}
+                                                    {% if time.value is defined %}
+                                                    <option value="{{ time.value }}">{{ time.display }}</option>
+                                                    {% else %}
+                                                    <option value="{{ time }}">{{ time }}</option>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </select>
+                                            <div id="availabilityStatus" class="availability-status" style="display: none; margin-top: 0.5rem;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Contact Number -->
+                                <div class="form-category-section">
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label for="contact_number" class="form-label-landscape">
+                                                Contact Number <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="tel" id="contact_number" name="contact_number" class="form-input-landscape" required placeholder="09123456789">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Purpose -->
+                                <div class="form-category-section">
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label for="purpose" class="form-label-landscape">
+                                                Purpose <span class="text-danger">*</span>
+                                            </label>
+                                            <textarea id="purpose" name="purpose" class="form-textarea-landscape" required placeholder="Describe the purpose of your appointment"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step Navigation -->
+                                <div class="step-navigation">
+                                    <button type="button" class="btn-step btn-step-back" id="backStep2">
+                                        <i class="bi bi-arrow-left"></i>
+                                        Back
+                                    </button>
+                                    <button type="submit" class="btn-step btn-step-next" id="submitBtn">
+                                        <i class="bi bi-check-circle"></i>
+                                        Book Appointment
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Office Services Data -->
+<script type="application/json" id="office-services-data">
+{{ offices | tojson }}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const appointmentEmbed = {% if request.args.get('embed') %}true{% else %}false{% endif %};
+    const officeSelect = document.getElementById('office');
+    const serviceSelect = document.getElementById('service');
+    const dateInput = document.getElementById('appointment_date');
+    const timeSelect = document.getElementById('appointment_time');
+    const availabilityStatus = document.getElementById('availabilityStatus');
+    const contactNumberInput = document.getElementById('contact_number');
+    const form = document.getElementById('appointmentForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // Step navigation elements
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const progressStep1 = document.getElementById('progressStep1');
+    const progressStep2 = document.getElementById('progressStep2');
+    const progressLine = document.getElementById('progressLine');
+    const nextStep1Btn = document.getElementById('nextStep1');
+    const backStep2Btn = document.getElementById('backStep2');
+
+    // Office services data - load from JSON script tag
+    const officeServicesData = document.getElementById('office-services-data');
+    const officeServices = officeServicesData ? JSON.parse(officeServicesData.textContent) : {};
+    
+    // Extract services from office data
+    const officeServicesMap = {};
+    for (const [officeKey, officeData] of Object.entries(officeServices)) {
+        if (officeData && officeData.services) {
+            officeServicesMap[officeKey] = officeData.services;
+        }
+    }
+
+    // Set minimum date (tomorrow) in Philippine time
+    const now = new Date();
+    // Convert to Philippine time (UTC+8)
+    const phTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Manila"}));
+    const tomorrow = new Date(phTime);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0, 0, 0, 0);
+    dateInput.min = tomorrow.toISOString().split('T')[0];
+
+    // Pre-fill contact number if user has one
+    {% if current_user.is_authenticated and current_user.phone_number %}
+    if (contactNumberInput && !contactNumberInput.value) {
+        contactNumberInput.value = '{{ current_user.phone_number }}';
+    }
+    {% endif %}
+
+    // Validate contact number format
+    contactNumberInput.addEventListener('blur', function() {
+        const value = this.value.trim();
+        if (value && value.length < 7) {
+            this.setCustomValidity('Please enter a valid contact number (at least 7 digits)');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+
+    // Update progress bar
+    function updateProgress(currentStep) {
+        if (currentStep === 1) {
+            progressLine.style.width = '0%';
+            progressStep1.classList.add('active');
+            progressStep1.classList.remove('completed');
+            progressStep2.classList.remove('active');
+            progressStep2.classList.remove('completed');
+        } else if (currentStep === 2) {
+            progressLine.style.width = '100%';
+            // Keep step 1 active (blue) instead of changing to completed (green)
+            progressStep1.classList.add('active');
+            progressStep1.classList.remove('completed');
+            progressStep2.classList.add('active');
+            progressStep2.classList.remove('completed');
+        }
+    }
+
+    // Handle office selection
+    officeSelect.addEventListener('change', function() {
+        const selectedOffice = this.value;
+        serviceSelect.innerHTML = '<option value="">Select a service...</option>';
+        serviceSelect.disabled = !selectedOffice;
+
+        if (selectedOffice && officeServicesMap[selectedOffice]) {
+            const selectedService = '{{ selected_service|default("") }}';
+            officeServicesMap[selectedOffice].forEach(function(service) {
+                const option = document.createElement('option');
+                option.value = service;
+                option.textContent = service;
+                if (selectedService && service === selectedService) {
+                    option.selected = true;
+                }
+                serviceSelect.appendChild(option);
+            });
+        }
+    });
+
+    // Step navigation
+    nextStep1Btn.addEventListener('click', function() {
+        // Validate step 1
+        if (!officeSelect.value || !serviceSelect.value) {
+            alert('Please select both office and service before proceeding.');
+            return;
+        }
+        
+        // Move to step 2
+        step1.classList.remove('active');
+        step2.classList.add('active');
+        updateProgress(2);
+    });
+
+    backStep2Btn.addEventListener('click', function() {
+        // Move back to step 1
+        step2.classList.remove('active');
+        step1.classList.add('active');
+        updateProgress(1);
+    });
+
+    // Check availability when date or time changes
+    let availabilityCheckTimeout;
+    function checkAvailability() {
+        const office = officeSelect.value;
+        const date = dateInput.value;
+        const time = timeSelect.value;
+
+        if (!office || !date || !time) {
+            availabilityStatus.style.display = 'none';
+            return;
+        }
+
+        availabilityStatus.style.display = 'block';
+        availabilityStatus.className = 'availability-status checking';
+        availabilityStatus.textContent = 'Checking availability...';
+
+        clearTimeout(availabilityCheckTimeout);
+        availabilityCheckTimeout = setTimeout(function() {
+            fetch('{{ url_for("public.check_appointment_availability") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    office: office,
+                    appointment_date: date,
+                    appointment_time: time
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.available) {
+                    availabilityStatus.className = 'availability-status available';
+                    availabilityStatus.textContent = '✓ Time slot is available';
+                } else {
+                    availabilityStatus.className = 'availability-status unavailable';
+                    availabilityStatus.textContent = '✗ ' + (data.message || 'Time slot is already booked');
+                }
+            })
+            .catch(error => {
+                availabilityStatus.className = 'availability-status unavailable';
+                availabilityStatus.textContent = '✗ Error checking availability';
+            });
+        }, 500);
+    }
+
+    dateInput.addEventListener('change', checkAvailability);
+    timeSelect.addEventListener('change', checkAvailability);
+
+    // Handle form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = {
+            office: officeSelect.value,
+            service: serviceSelect.value,
+            appointment_date: dateInput.value,
+            appointment_time: timeSelect.value,
+            contact_number: document.getElementById('contact_number').value,
+            purpose: document.getElementById('purpose').value
+        };
+
+        // Validate
+        if (!formData.office || !formData.service || !formData.appointment_date || 
+            !formData.appointment_time || !formData.contact_number || !formData.purpose) {
+            alert('Please fill in all required fields.');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Booking...';
+
+        fetch('{{ url_for("public.book_appointment") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (appointmentEmbed && window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'eMayorSubmitted',
+                        body: 'Your appointment request has been received. You will be notified once it is reviewed.'
+                    }, '*');
+                } else {
+                    alert('Appointment booked successfully! Appointment Number: ' + data.appointment_number);
+                    window.location.href = '{{ url_for("citizen.services_progress") }}';
+                }
+            } else {
+                alert('Error: ' + (data.error || 'Failed to book appointment'));
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i>Book Appointment';
+            }
+        })
+        .catch(error => {
+            alert('An error occurred. Please try again.');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-circle"></i>Book Appointment';
+        });
+    });
+
+    // Initialize office selection if pre-selected
+    const selectedOffice = '{{ selected_office|default("") }}';
+    if (selectedOffice && officeSelect.value === selectedOffice) {
+        officeSelect.dispatchEvent(new Event('change'));
+    }
+});
+</script>
+{% endblock %}

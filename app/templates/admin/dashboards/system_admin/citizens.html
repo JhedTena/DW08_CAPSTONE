@@ -1,0 +1,172 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Citizens{% endblock %}
+{% block page_title %}Citizens{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cz-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .cz-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .cz-card-h { border-bottom:1px solid #e5e7eb; padding:1rem 1.25rem; }
+  .cz-kpi-label { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:#64748b; }
+  .cz-kpi-val { font-size:1.5rem; font-weight:700; color:#1e293b; }
+  .cz-kpi-sub { font-size:.8rem; color:#94a3b8; }
+  .cz-table thead th {
+    font-size:.6875rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#64748b;
+    background:#f8fafc; border-bottom:1px solid #e5e7eb; padding:.7rem .75rem; vertical-align:middle; white-space:nowrap;
+  }
+  .cz-table thead th:first-child { padding-left:1.5rem; }
+  .cz-table thead th:last-child { padding-right:1.5rem; }
+</style>
+{% endblock %}
+
+{% macro page_url(p) %}{{ url_for('system_admin.citizens', page=p, search=current_search, status=current_status, verification=current_verification) }}{% endmacro %}
+
+{% block system_admin_content %}
+<div class="cz-page">
+  <div class="cz-card mb-4">
+    <div class="cz-card-h d-flex flex-wrap align-items-start justify-content-between gap-3">
+      <div>
+        <h1 class="h4 mb-1">Citizens</h1>
+        <p class="text-muted small mb-0">Manage registered citizen accounts and verification status.</p>
+      </div>
+      <form method="get" action="{{ url_for('system_admin.citizens') }}" class="d-flex flex-wrap gap-2 align-items-end">
+        <div>
+          <label class="form-label small text-muted mb-0">Search citizen</label>
+          <input type="search" name="search" class="form-control form-control-sm" value="{{ current_search }}" placeholder="Name, email, phone, barangay…">
+        </div>
+        <div>
+          <label class="form-label small text-muted mb-0">Account status</label>
+          <select name="status" class="form-select form-select-sm">
+            <option value="all" {% if current_status == 'all' %}selected{% endif %}>All</option>
+            <option value="active" {% if current_status == 'active' %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if current_status == 'inactive' %}selected{% endif %}>Inactive</option>
+            <option value="suspended" {% if current_status == 'suspended' %}selected{% endif %}>Suspended</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label small text-muted mb-0">Verification</label>
+          <select name="verification" class="form-select form-select-sm">
+            <option value="all" {% if current_verification == 'all' %}selected{% endif %}>All</option>
+            <option value="verified" {% if current_verification == 'verified' %}selected{% endif %}>Verified</option>
+            <option value="pending" {% if current_verification == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="rejected" {% if current_verification == 'rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+        <a href="{{ url_for('system_admin.citizens') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="cz-card p-3 h-100">
+        <div class="cz-kpi-label">Total citizens</div>
+        <div class="cz-kpi-val">{{ total_citizens }}</div>
+        <div class="cz-kpi-sub">Registered</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cz-card p-3 h-100">
+        <div class="cz-kpi-label">Verified</div>
+        <div class="cz-kpi-val text-success">{{ verified_count }}</div>
+        <div class="cz-kpi-sub">Approved</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cz-card p-3 h-100">
+        <div class="cz-kpi-label">Unverified</div>
+        <div class="cz-kpi-val text-warning">{{ unverified_count }}</div>
+        <div class="cz-kpi-sub">Pending</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cz-card p-3 h-100">
+        <div class="cz-kpi-label">Inactive / disabled</div>
+        <div class="cz-kpi-val text-secondary">{{ inactive_disabled }}</div>
+        <div class="cz-kpi-sub">Cannot sign in</div>
+      </div>
+    </div>
+  </div>
+  {% if rejected_count %}
+  <div class="alert alert-light border small mb-4 py-2"><strong>{{ rejected_count }}</strong> citizen(s) with rejected verification.</div>
+  {% endif %}
+
+  <div class="cz-card">
+    <div class="cz-card-h"><h2 class="h6 mb-0">Citizen directory</h2></div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 cz-table">
+        <thead>
+          <tr>
+            <th scope="col">Citizen ID</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Address</th>
+            <th scope="col">Verified</th>
+            <th scope="col">Status</th>
+            <th scope="col">Registered</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if citizens %}
+            {% for c in citizens %}
+            {% set v = citizen_verification_value(c) %}
+            {% set a = citizen_account_value(c) %}
+            <tr>
+              <td class="ps-4 font-monospace small">{{ citizen_display_id(c) }}</td>
+              <td>{{ c.get_full_name() }}</td>
+              <td class="small">{{ c.email }}</td>
+              <td class="small">{{ c.phone_number or '—' }}</td>
+              <td class="small">{{ c.barangay or '—' }}</td>
+              <td>
+                {% if v == 'verified' %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">Verified</span>
+                {% elif v == 'rejected' %}
+                  <span class="badge bg-danger-subtle text-danger border">Rejected</span>
+                {% else %}
+                  <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if a == 'suspended' %}
+                  <span class="badge bg-danger-subtle text-danger border">Suspended</span>
+                {% elif a == 'inactive' %}
+                  <span class="badge bg-secondary-subtle text-secondary border">Inactive</span>
+                {% else %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                {% endif %}
+              </td>
+              <td class="small text-nowrap">{% if c.created_at %}{{ c.created_at.strftime('%b %d, %Y') }}{% else %}—{% endif %}</td>
+              <td class="pe-4 text-end">
+                <a href="{{ url_for('system_admin.view_citizen', citizen_id=c.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="9" class="text-center text-muted py-5">No citizens match your filters.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% if pagination and pagination.pages > 1 %}
+    <div class="d-flex justify-content-between align-items-center px-4 py-3 border-top">
+      <span class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+      <div class="btn-group btn-group-sm">
+        {% if pagination.has_prev %}
+        <a class="btn btn-outline-secondary" href="{{ page_url(pagination.prev_num) }}">Previous</a>
+        {% else %}
+        <button class="btn btn-outline-secondary" disabled>Previous</button>
+        {% endif %}
+        {% if pagination.has_next %}
+        <a class="btn btn-outline-secondary" href="{{ page_url(pagination.next_num) }}">Next</a>
+        {% else %}
+        <button class="btn btn-outline-secondary" disabled>Next</button>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "admin/layout.html" %}
+{% block title %}Print Approval Letter{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body" id="approvalLetter">
+                    <!-- Approval Letter Content -->
+                    <div class="text-center mb-4">
+                        <img src="{{ url_for('static', filename='images/Nagcarlan-512px.png') }}" alt="Municipality Logo" style="max-width: 100px;">
+                        <h3>iNagcarlan E-mayor and Citizen Services</h3>
+                        <h4>Approval Letter</h4>
+                    </div>
+
+                    <div class="mb-4">
+                        <p><strong>Date:</strong> {{ request.approved_date.strftime('%B %d, %Y') if request.approved_date else datetime.now().strftime('%B %d, %Y') }}</p>
+                        <p><strong>Request ID:</strong> #{{ request.id }}</p>
+                        <p><strong>Request Type:</strong> {{ request_type.replace('_request', '').title() }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <p><strong>To:</strong> {{ request.requester_name }}</p>
+                        {% if request.citizen %}
+                            <p>{{ request.citizen.get_full_address() }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <p><strong>Subject:</strong> Approval of {{ request_type.replace('_request', '').title() }} Request</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <p>Dear {{ request.requester_name }},</p>
+                        <p>This is to inform you that your {{ request_type.replace('_request', '').title() }} request has been approved by the Municipal Government of Nagcarlan.</p>
+                        
+                        {% if request_type == 'facility' %}
+                            <p><strong>Facility Type:</strong> {{ request.facility_type }}</p>
+                            <p><strong>Requested Date:</strong> {{ request.requested_date.strftime('%B %d, %Y') }}</p>
+                            <p><strong>Requested Time:</strong> {{ request.requested_time.strftime('%I:%M %p') }}</p>
+                            {% if request.fees %}
+                                <p><strong>Fees:</strong> {{ request.fees }}</p>
+                            {% endif %}
+                        {% elif request_type == 'vehicle' %}
+                            <p><strong>Vehicle Type:</strong> {{ request.vehicle_type.replace('_', ' ').title() }}</p>
+                            <p><strong>Destination:</strong> {{ request.destination }}</p>
+                            <p><strong>Requested Date:</strong> {{ request.requested_date.strftime('%B %d, %Y') }}</p>
+                            <p><strong>Requested Time:</strong> {{ request.requested_time.strftime('%I:%M %p') }}</p>
+                            {% if request.patient_name %}
+                                <p><strong>Patient Name:</strong> {{ request.patient_name }}</p>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <p>Please visit the municipal office to complete the necessary procedures and receive your approval documents.</p>
+                        <p>Thank you for your cooperation.</p>
+                    </div>
+
+                    <div class="mb-4 mt-5">
+                        <p>Sincerely,</p>
+                        <p><strong>Municipal Secretary</strong></p>
+                        <p>Municipality of Nagcarlan</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="fas fa-print me-1"></i>Print
+            </button>
+            <a href="{{ url_for('secretary.release_requests') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .sidebar, .navbar, .btn, nav {
+        display: none !important;
+    }
+    #approvalLetter {
+        padding: 20px;
+    }
+}
+</style>
+{% endblock %}
+

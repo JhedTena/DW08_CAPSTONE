@@ -1,0 +1,549 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}Citizen Details{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid py-4">
+    <!-- Page Header - Centered -->
+    <div class="text-center mb-4">
+        <div class="mb-3">
+            <a href="{{ url_for('admin.citizens') }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>
+                Back to Citizens
+            </a>
+        </div>
+        <h2 class="mb-2">
+            <i class="fas fa-user me-2 text-primary"></i>
+            {{ citizen.get_full_name() }}
+        </h2>
+        <p class="text-muted">Citizen Information</p>
+    </div>
+
+    <!-- Quick Actions at the Top -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-10 col-xl-9">
+            <div class="card shadow border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% if not citizen.is_verified %}
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('admin.approve_citizen', citizen_id=citizen.id) }}" 
+                               class="btn btn-success w-100"
+                               onclick="return confirm('Are you sure you want to verify {{ citizen.get_full_name() }}? This will allow them to log in to the portal.')">
+                                <i class="fas fa-check me-2"></i>
+                                Verify Citizen
+                            </a>
+                        </div>
+                        {% endif %}
+                        
+                        {% if citizen.is_active %}
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('admin.deactivate_citizen', citizen_id=citizen.id) }}" 
+                               class="btn btn-warning w-100"
+                               onclick="return confirm('Are you sure you want to deactivate {{ citizen.get_full_name() }}?')">
+                                <i class="fas fa-pause me-2"></i>
+                                Deactivate
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('admin.activate_citizen', citizen_id=citizen.id) }}" 
+                               class="btn btn-success w-100"
+                               onclick="return confirm('Are you sure you want to activate {{ citizen.get_full_name() }}?')">
+                                <i class="fas fa-play me-2"></i>
+                                Activate
+                            </a>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="col-md-3 mb-2">
+                            <a href="mailto:{{ citizen.email }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-envelope me-2"></i>
+                                Send Email
+                            </a>
+                        </div>
+                        
+                        {% if not citizen.is_archived %}
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('admin.archive_citizen', citizen_id=citizen.id) }}" 
+                               class="btn btn-outline-warning w-100"
+                               onclick="return confirm('Are you sure you want to archive {{ citizen.get_full_name() }}? This will deactivate their account.')">
+                                <i class="fas fa-archive me-2"></i>
+                                Archive
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('admin.restore_citizen', citizen_id=citizen.id) }}" 
+                               class="btn btn-success w-100"
+                               onclick="return confirm('Are you sure you want to restore {{ citizen.get_full_name() }}?')">
+                                <i class="fas fa-undo me-2"></i>
+                                Restore
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('admin.delete_citizen', citizen_id=citizen.id) }}" 
+                               class="btn btn-danger w-100"
+                               onclick="return confirm('WARNING: This will permanently delete {{ citizen.get_full_name() }} and all their data. This action cannot be undone. Are you absolutely sure?')">
+                                <i class="fas fa-trash-alt me-2"></i>
+                                Delete
+                            </a>
+                        </div>
+                        {% endif %}
+                        
+                        {% if citizen.email %}
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('admin.unpromote_citizen', citizen_id=citizen.id) }}" 
+                               class="btn btn-outline-secondary w-100"
+                               onclick="return confirm('Are you sure you want to remove the sub-admin role from {{ citizen.get_full_name() }}? This will delete their user account.')">
+                                <i class="fas fa-user-minus me-2"></i>
+                                Remove Role
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Citizen Information - Centered -->
+    <div class="row justify-content-center">
+        <!-- Main Information -->
+        <div class="col-lg-10 col-xl-9 mb-4 fade-in">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-id-card me-2"></i>
+                        Personal Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Citizen ID</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-secondary fs-6">{{ citizen.valid_id_number }}</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Full Name</label>
+                            <p class="form-control-plaintext fs-5 fw-bold">{{ citizen.get_full_name() }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">First Name</label>
+                            <p class="form-control-plaintext">{{ citizen.first_name }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Middle Name</label>
+                            <p class="form-control-plaintext">{{ citizen.middle_name or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Last Name</label>
+                            <p class="form-control-plaintext">{{ citizen.last_name }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Birth Date</label>
+                            <p class="form-control-plaintext">{{ citizen.birth_date.strftime('%B %d, %Y') if citizen.birth_date else 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Gender</label>
+                            <p class="form-control-plaintext">{{ citizen.gender }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Civil Status</label>
+                            <p class="form-control-plaintext">{{ citizen.civil_status }}</p>
+                        </div>
+                        <div class="col-md-12 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Nationality</label>
+                            <p class="form-control-plaintext">{{ citizen.nationality or 'Not specified' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Information -->
+            <div class="card shadow mt-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        Address Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">House Number</label>
+                            <p class="form-control-plaintext">{{ citizen.house_number or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Street</label>
+                            <p class="form-control-plaintext">{{ citizen.street or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-3 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Postal Code</label>
+                            <p class="form-control-plaintext">{{ citizen.postal_code or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-12 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Complete Address</label>
+                            <p class="form-control-plaintext fs-6">{{ citizen.get_full_address() }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="card shadow mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-phone me-2"></i>
+                        Contact Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Email Address</label>
+                            <p class="form-control-plaintext">
+                                <a href="mailto:{{ citizen.email }}" class="text-decoration-none">{{ citizen.email }}</a>
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Phone Number</label>
+                            <p class="form-control-plaintext">{{ citizen.phone_number or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Emergency Contact</label>
+                            <p class="form-control-plaintext">{{ citizen.emergency_contact_name or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Emergency Phone</label>
+                            <p class="form-control-plaintext">{{ citizen.emergency_contact_phone or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-12 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Relationship</label>
+                            <p class="form-control-plaintext">{{ citizen.emergency_contact_relationship or 'Not specified' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employment Information -->
+            <div class="card shadow mt-4">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-briefcase me-2"></i>
+                        Employment Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Occupation</label>
+                            <p class="form-control-plaintext">{{ citizen.occupation or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Employer</label>
+                            <p class="form-control-plaintext">{{ citizen.employer or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label fw-bold text-muted d-block">Monthly Income</label>
+                            <p class="form-control-plaintext">{{ citizen.monthly_income or 'Not specified' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Citizen Services Overview -->
+            <div class="card shadow mt-4 services-overview">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>
+                        Citizen Services Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 mb-3 text-center">
+                            <div class="service-count-box">
+                                <h4 class="text-warning mb-1">{{ citizen.complaints|length if citizen.complaints else 0 }}</h4>
+                                <small class="text-muted">Complaints</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 mb-3 text-center">
+                            <div class="service-count-box">
+                                <h4 class="text-dark mb-1">{{ citizen.appointments|length if citizen.appointments else 0 }}</h4>
+                                <small class="text-muted">Appointments</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Complaints -->
+            {% if citizen.complaints and citizen.complaints|length > 0 %}
+            <div class="card shadow mt-4 service-section">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Complaints ({{ citizen.complaints|length }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Severity</th>
+                                    <th>Submitted Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for complaint in citizen.complaints %}
+                                <tr>
+                                    <td>{{ complaint.complaint_type.replace('_', ' ').title() if complaint.complaint_type else 'N/A' }}</td>
+                                    <td>{{ complaint.title if complaint.title else 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if complaint.status == 'resolved' else 'warning' if complaint.status == 'under_investigation' else 'secondary' }}">
+                                            {{ complaint.status.replace('_', ' ').title() if complaint.status else 'N/A' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'danger' if complaint.severity == 'critical' else 'warning' if complaint.severity == 'high' else 'info' if complaint.severity == 'medium' else 'secondary' }}">
+                                            {{ complaint.severity.title() if complaint.severity else 'N/A' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ complaint.submitted_date.strftime('%B %d, %Y') if complaint.submitted_date else 'N/A' }}</td>
+                                    <td>
+                                        <a href="{{ url_for('admin.view_complaint', complaint_id=complaint.id) }}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow mt-4 service-section">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Complaints (0)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-0">No complaints found for this citizen.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Appointments -->
+            {% if citizen.appointments and citizen.appointments|length > 0 %}
+            <div class="card shadow mt-4 service-section">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>
+                        Appointments ({{ citizen.appointments|length }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Date & Time</th>
+                                    <th>Status</th>
+                                    <th>Notes</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in citizen.appointments %}
+                                <tr>
+                                    <td>{{ appointment.office.replace('_', ' ').title() if appointment.office else 'N/A' }}</td>
+                                    <td>
+                                        {% if appointment.appointment_date and appointment.appointment_time %}
+                                            {{ appointment.appointment_date.strftime('%B %d, %Y') }} at {{ appointment.appointment_time.strftime('%I:%M %p') }}
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if appointment.status == 'completed' else 'info' if appointment.status == 'confirmed' else 'warning' if appointment.status == 'scheduled' else 'danger' if appointment.status == 'cancelled' else 'secondary' }}">
+                                            {{ appointment.status.replace('_', ' ').title() if appointment.status else 'N/A' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ appointment.notes[:30] if appointment.notes else 'No notes' }}{% if appointment.notes and appointment.notes|length > 30 %}...{% endif %}</td>
+                                    <td>
+                                        <a href="{{ url_for('admin.view_appointment', appointment_id=appointment.id) }}" class="btn btn-sm btn-dark">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow mt-4 service-section">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>
+                        Appointments (0)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-0">No appointments found for this citizen.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Account Status -->
+            <div class="card shadow mt-4">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Account Status
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted d-block">Verification Status</label>
+                        <div>
+                            {% if citizen.is_verified %}
+                                <span class="badge bg-success fs-6">Verified</span>
+                                {% if citizen.verification_date %}
+                                    <br><small class="text-muted">Verified on {{ citizen.verification_date.strftime('%B %d, %Y') if citizen.verification_date else 'Unknown date' }}</small>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-warning fs-6">Pending Verification</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted d-block">Account Status</label>
+                        <div>
+                            {% if citizen.is_active %}
+                                <span class="badge bg-primary fs-6">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger fs-6">Inactive</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted d-block">Registration Date</label>
+                        <p class="mb-0">{{ citizen.created_at.strftime('%B %d, %Y') if citizen.created_at else 'Not specified' }}</p>
+                        <small class="text-muted">{{ citizen.created_at.strftime('%I:%M %p') if citizen.created_at else '' }}</small>
+                    </div>
+
+                    {% if citizen.last_login %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted d-block">Last Login</label>
+                        <p class="mb-0">{{ citizen.last_login.strftime('%B %d, %Y') if citizen.last_login else 'Not specified' }}</p>
+                        <small class="text-muted">{{ citizen.last_login.strftime('%I:%M %p') if citizen.last_login else '' }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}
+
+<style>
+/* Center Layout Improvements */
+.container-fluid {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Improved spacing for centered layout */
+.card {
+    margin-bottom: 1.5rem;
+}
+
+.card-header h5, .card-header h6 {
+    margin-bottom: 0;
+}
+
+/* Better breadcrumb styling */
+.breadcrumb {
+    background-color: transparent;
+    padding: 0.5rem 1rem;
+    margin-bottom: 0;
+}
+
+/* Service count boxes */
+.service-count-box {
+    padding: 1rem;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    transition: transform 0.2s;
+}
+
+.service-count-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+/* Smooth animations */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+.slide-in-left {
+    animation: slideInLeft 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Improve table responsiveness */
+.table-responsive {
+    border-radius: 0.5rem;
+}
+
+/* Button spacing */
+.btn {
+    margin-bottom: 0.5rem;
+}
+</style>

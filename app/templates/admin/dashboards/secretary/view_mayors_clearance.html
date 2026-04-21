@@ -1,0 +1,327 @@
+{% extends "admin/layout.html" %}
+{% block title %}Mayor's Clearance — {{ clearance.request_id }}{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% macro mc_status_label(status) -%}
+    {%- if status == 'submitted' -%}For Verification
+    {%- elif status == 'verified' -%}Verified
+    {%- elif status == 'approved' -%}Approved
+    {%- elif status in ('completed', 'released') -%}Released
+    {%- elif status == 'rejected' -%}Rejected
+    {%- else -%}{{ status|replace('_', ' ')|title }}
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro mc_status_badge_class(status) -%}
+    {%- if status == 'submitted' -%}mcv-badge mcv-badge--verification
+    {%- elif status == 'verified' -%}mcv-badge mcv-badge--verified
+    {%- elif status == 'approved' -%}mcv-badge mcv-badge--approved
+    {%- elif status in ('completed', 'released') -%}mcv-badge mcv-badge--released
+    {%- elif status == 'rejected' -%}mcv-badge mcv-badge--rejected
+    {%- else -%}mcv-badge bg-secondary
+    {%- endif -%}
+{%- endmacro %}
+
+{% set c = clearance.citizen %}
+{% set has_police = clearance.police_clearance_filename %}
+{% set has_barangay = clearance.barangay_clearance_filename %}
+{% set has_receipt = clearance.official_receipt_filename %}
+{% set all_docs = has_police and has_barangay and has_receipt %}
+
+{% block admin_content %}
+<div class="container-fluid mcv-page">
+    <div class="mcv-layout">
+        <header class="mcv-header">
+            <div>
+                <p class="mcv-kicker"><a href="{{ url_for('secretary.mayors_clearance_list') }}" class="mcv-back">← Mayor's Clearance</a></p>
+                <h1 class="mcv-title">Request {{ clearance.request_id }}</h1>
+                <p class="mcv-sub">Details, documents, and secretary verification.</p>
+            </div>
+            <span class="{{ mc_status_badge_class(clearance.status) }}">{{ mc_status_label(clearance.status) }}</span>
+        </header>
+
+        <section class="mcv-workflow" aria-label="Workflow">
+            <h2 class="mcv-section-title">Workflow</h2>
+            <p class="mcv-flow-line">
+                Submitted <span class="mcv-flow-arrow" aria-hidden="true">→</span>
+                For Verification <span class="mcv-flow-role">(Secretary)</span>
+                <span class="mcv-flow-arrow" aria-hidden="true">→</span>
+                Verified
+                <span class="mcv-flow-arrow" aria-hidden="true">→</span>
+                Approved <span class="mcv-flow-role">(Mayor)</span>
+                <span class="mcv-flow-arrow" aria-hidden="true">→</span>
+                Released
+            </p>
+        </section>
+
+        <div class="mcv-grid">
+            <section class="mcv-card" id="mcv-citizen" aria-labelledby="mcv-citizen-h">
+                <h2 id="mcv-citizen-h" class="mcv-card-title">Citizen information</h2>
+                <dl class="mcv-dl">
+                    <div><dt>Full name</dt><dd>{{ clearance.requester_name or '—' }}</dd></div>
+                    <div><dt>Address / Barangay</dt><dd>{% if c %}{{ c.get_full_address() or '—' }}{% else %}—{% endif %}</dd></div>
+                    <div><dt>Contact number</dt><dd>{{ clearance.contact_number or '—' }}</dd></div>
+                </dl>
+            </section>
+
+            <section class="mcv-card" id="mcv-requirements" aria-labelledby="mcv-req-h">
+                <h2 id="mcv-req-h" class="mcv-card-title">Submitted requirements</h2>
+                <ul class="mcv-checklist">
+                    <li class="{% if has_police %}mcv-checklist__ok{% else %}mcv-checklist__no{% endif %}">Police Clearance</li>
+                    <li class="{% if has_barangay %}mcv-checklist__ok{% else %}mcv-checklist__no{% endif %}">Barangay Clearance</li>
+                    <li class="{% if has_receipt %}mcv-checklist__ok{% else %}mcv-checklist__no{% endif %}">Official Receipt (₱50)</li>
+                </ul>
+                <div class="mcv-doc-links">
+                    {% if has_police %}
+                    <a class="btn btn-sm btn-primary" href="{{ url_for('static', filename='uploads/mayors_clearance/' + clearance.police_clearance_filename) }}" target="_blank" rel="noopener">Open police clearance</a>
+                    {% endif %}
+                    {% if has_barangay %}
+                    <a class="btn btn-sm btn-primary" href="{{ url_for('static', filename='uploads/mayors_clearance/' + clearance.barangay_clearance_filename) }}" target="_blank" rel="noopener">Open barangay clearance</a>
+                    {% endif %}
+                    {% if has_receipt %}
+                    <a class="btn btn-sm btn-primary" href="{{ url_for('static', filename='uploads/mayors_clearance/' + clearance.official_receipt_filename) }}" target="_blank" rel="noopener">Open official receipt (₱50)</a>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="mcv-card" aria-labelledby="mcv-info-h">
+                <h2 id="mcv-info-h" class="mcv-card-title">Request information</h2>
+                <dl class="mcv-dl">
+                    <div><dt>Purpose</dt><dd>{{ clearance.purpose or '—' }}</dd></div>
+                    <div><dt>Date submitted</dt><dd>{{ clearance.submitted_date.strftime('%b %d, %Y %H:%M') if clearance.submitted_date else '—' }}</dd></div>
+                </dl>
+            </section>
+
+            <section class="mcv-card mcv-card--wide" aria-labelledby="mcv-ver-h">
+                <h2 id="mcv-ver-h" class="mcv-card-title">Verification <span class="mcv-role-pill">Secretary</span></h2>
+                <ul class="mcv-bullets">
+                    <li>Check completeness of documents</li>
+                    <li>Validate authenticity before forwarding</li>
+                </ul>
+                <p class="mcv-status-line"><strong>Current status:</strong> <span class="{{ mc_status_badge_class(clearance.status) }}">{{ mc_status_label(clearance.status) }}</span></p>
+                {% if clearance.status == 'verified' %}
+                <p class="mcv-note">This request is pending approval by the Municipal Admin / Mayor.</p>
+                {% elif clearance.status == 'approved' %}
+                <p class="mcv-note">Approved — you may release the clearance to the citizen when ready.</p>
+                {% elif clearance.status in ('completed', 'released') %}
+                <p class="mcv-note">Released to the citizen.</p>
+                {% endif %}
+            </section>
+        </div>
+
+        {% if clearance.rejection_reason %}
+        <div class="mcv-alert mcv-alert--danger" role="status">
+            <strong>Rejection reason</strong> — {{ clearance.rejection_reason }}
+        </div>
+        {% endif %}
+
+        <footer class="mcv-actions">
+            <a href="{{ url_for('secretary.mayors_clearance_list') }}" class="btn btn-light mcv-btn-secondary">Back to list</a>
+            <div class="mcv-actions__main" id="mcv-action-buttons">
+                {% if clearance.status == 'submitted' %}
+                <button type="button" class="btn btn-outline-secondary mcv-btn" id="mcv-btn-verify-docs">Verify documents</button>
+                <button type="button" class="btn btn-outline-primary mcv-btn" id="mcv-btn-mark-verified">Mark as verified</button>
+                <button type="button" class="btn mcv-btn-primary" id="mcv-btn-forward" disabled>Forward for approval</button>
+                <button type="button" class="btn btn-outline-danger mcv-btn" id="mcv-btn-reject">Reject</button>
+                {% elif clearance.status == 'approved' %}
+                <button type="button" class="btn mcv-btn-primary" id="mcv-btn-release">Release clearance</button>
+                {% endif %}
+            </div>
+        </footer>
+    </div>
+</div>
+
+{% if clearance.status == 'submitted' %}
+<script>
+(function () {
+    var forwardReady = false;
+    var forwardBtn = document.getElementById('mcv-btn-forward');
+    var markBtn = document.getElementById('mcv-btn-mark-verified');
+    var verifyDocsBtn = document.getElementById('mcv-btn-verify-docs');
+    var rejectBtn = document.getElementById('mcv-btn-reject');
+    var cid = {{ clearance.id|tojson }};
+
+    function postJson(url, body) {
+        return fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: body ? JSON.stringify(body) : '{}'
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); });
+    }
+
+    if (verifyDocsBtn) {
+        verifyDocsBtn.addEventListener('click', function () {
+            document.getElementById('mcv-requirements').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+    if (markBtn) {
+        markBtn.addEventListener('click', function () {
+            forwardReady = true;
+            markBtn.classList.remove('btn-outline-primary');
+            markBtn.classList.add('btn-primary');
+            if (forwardBtn) forwardBtn.disabled = false;
+        });
+    }
+    if (forwardBtn) {
+        forwardBtn.addEventListener('click', function () {
+            if (!forwardReady) return;
+            if (!confirm('Mark this request as verified and forward it to the Municipal Admin / Mayor for approval?')) return;
+            postJson('/admin/secretary/mayors-clearance/verify/' + cid, null).then(function (res) {
+                if (res.ok && res.data.success) {
+                    window.location.reload();
+                } else {
+                    alert(res.data.message || 'Could not forward request.');
+                }
+            });
+        });
+    }
+    if (rejectBtn) {
+        rejectBtn.addEventListener('click', function () {
+            var reason = window.prompt('Rejection reason (citizen will be notified):');
+            if (!reason || !reason.trim()) return;
+            postJson('/admin/secretary/mayors-clearance/reject/' + cid, { rejection_reason: reason.trim() }).then(function (res) {
+                if (res.ok && res.data.success) {
+                    window.location.reload();
+                } else {
+                    alert(res.data.message || 'Could not reject request.');
+                }
+            });
+        });
+    }
+})();
+</script>
+{% elif clearance.status == 'approved' %}
+<script>
+document.getElementById('mcv-btn-release').addEventListener('click', function () {
+    if (!confirm('Release this clearance to the citizen?')) return;
+    fetch('/admin/secretary/mayors-clearance/release/{{ clearance.id }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: '{}'
+    }).then(function (r) { return r.json(); }).then(function (data) {
+        if (data.success) window.location.reload();
+        else alert(data.message || 'Error');
+    });
+});
+</script>
+{% endif %}
+
+<style>
+.mcv-page {
+    --mcv-white: #FFFFFF;
+    --mcv-bg: #F5F7FA;
+    --mcv-border: #E5E7EB;
+    --mcv-text: #111827;
+    --mcv-muted: #6B7280;
+    background: var(--mcv-bg);
+    padding: 1.5rem 0 2.5rem;
+    min-height: 70vh;
+}
+.mcv-layout { max-width: 960px; margin: 0 auto; padding: 0 0.75rem; }
+.mcv-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.mcv-kicker { margin: 0 0 0.35rem 0; font-size: 0.8125rem; }
+.mcv-back { color: #2563EB; text-decoration: none; font-weight: 500; }
+.mcv-back:hover { text-decoration: underline; }
+.mcv-title { font-size: 1.35rem; font-weight: 700; color: var(--mcv-text); margin: 0 0 0.25rem 0; }
+.mcv-sub { font-size: 0.875rem; color: var(--mcv-muted); margin: 0; }
+
+.mcv-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+}
+.mcv-badge--verification { background: #FEF3C7; color: #92400E; }
+.mcv-badge--verified { background: #DBEAFE; color: #1E40AF; }
+.mcv-badge--approved { background: #D1FAE5; color: #065F46; }
+.mcv-badge--released { background: #F3F4F6; color: #4B5563; }
+.mcv-badge--rejected { background: #FEE2E2; color: #991B1B; }
+
+.mcv-workflow { margin-bottom: 1.25rem; }
+.mcv-section-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mcv-muted); margin: 0 0 0.65rem 0; }
+.mcv-flow-line {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--mcv-text);
+    background: var(--mcv-white);
+    border: 1px solid var(--mcv-border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+}
+.mcv-flow-arrow { color: var(--mcv-muted); margin: 0 0.2rem; }
+.mcv-flow-role { color: var(--mcv-muted); font-size: 0.75rem; font-weight: 500; }
+
+.mcv-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    margin-bottom: 1.25rem;
+}
+.mcv-card {
+    background: var(--mcv-white);
+    border: 1px solid var(--mcv-border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+}
+.mcv-card--wide { grid-column: 1 / -1; }
+.mcv-card-title { font-size: 0.95rem; font-weight: 600; color: var(--mcv-text); margin: 0 0 0.85rem 0; }
+.mcv-role-pill {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--mcv-bg);
+    color: var(--mcv-muted);
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    vertical-align: middle;
+}
+
+.mcv-dl { margin: 0; }
+.mcv-dl > div { display: grid; grid-template-columns: 8rem 1fr; gap: 0.5rem 1rem; padding: 0.5rem 0; border-bottom: 1px solid #F3F4F6; font-size: 0.875rem; }
+.mcv-dl > div:last-child { border-bottom: none; }
+.mcv-dl dt { color: var(--mcv-muted); font-weight: 500; margin: 0; }
+.mcv-dl dd { margin: 0; color: var(--mcv-text); word-break: break-word; }
+
+.mcv-checklist { list-style: none; margin: 0 0 0.75rem 0; padding: 0; font-size: 0.875rem; }
+.mcv-checklist li { padding: 0.35rem 0; padding-left: 1.5rem; position: relative; }
+.mcv-checklist__ok::before { content: '✔'; position: absolute; left: 0; color: #059669; font-weight: 700; }
+.mcv-checklist__no::before { content: '✗'; position: absolute; left: 0; color: #DC2626; font-weight: 700; }
+.mcv-doc-links { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; }
+
+.mcv-bullets { margin: 0 0 1rem 1rem; padding: 0; font-size: 0.875rem; color: var(--mcv-text); line-height: 1.5; }
+.mcv-status-line { font-size: 0.875rem; margin: 0 0 0.5rem 0; color: var(--mcv-text); }
+.mcv-note { font-size: 0.8125rem; color: var(--mcv-muted); margin: 0; }
+
+.mcv-alert { border-radius: 8px; padding: 0.85rem 1rem; font-size: 0.875rem; margin-bottom: 1.25rem; }
+.mcv-alert--danger { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+
+.mcv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--mcv-border);
+}
+.mcv-actions__main { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; flex: 1; }
+.mcv-btn-secondary { border: 1px solid var(--mcv-border); border-radius: 8px; }
+.mcv-btn { border-radius: 8px; font-size: 0.875rem; font-weight: 500; }
+.mcv-btn-primary { background: #2563EB; border-color: #2563EB; color: #fff; border-radius: 8px; font-weight: 600; }
+.mcv-btn-primary:hover { background: #1D4ED8; border-color: #1D4ED8; color: #fff; }
+.mcv-btn-primary:disabled { opacity: 0.45; }
+</style>
+{% endblock %}

@@ -1,0 +1,345 @@
+{% extends "admin/layout.html" %}
+{% block title %}Request Processing{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <!-- Request Processing Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-0">
+                                <i class="bi bi-clipboard-check me-2"></i>Request Processing
+                            </h2>
+                            <p class="mb-0">Process and manage citizen requests</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="processing-status">
+                                <span class="badge bg-warning fs-6 me-2">
+                                    <i class="bi bi-clock me-1"></i>{{ pending_review }} Pending
+                                </span>
+                                <button class="btn btn-outline-light btn-sm" onclick="checkProcessingMissingFiles()" title="Check for Missing Files">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>Check Missing Files
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-warning text-center">
+                <div class="card-body">
+                    <h6 class="text-warning">Pending Review</h6>
+                    <h3 class="text-warning">{{ pending_review }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-info text-center">
+                <div class="card-body">
+                    <h6 class="text-info">Under Review</h6>
+                    <h3 class="text-info">{{ under_review }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success text-center">
+                <div class="card-body">
+                    <h6 class="text-success">Approved Today</h6>
+                    <h3 class="text-success">{{ approved_today }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger text-center">
+                <div class="card-body">
+                    <h6 class="text-danger">Rejected Today</h6>
+                    <h3 class="text-danger">{{ rejected_today }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Processing Queue -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="bi bi-list-ul me-2"></i>Request Processing Queue
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if requests %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Request ID</th>
+                                        <th>Citizen</th>
+                                        <th>Request Type</th>
+                                        <th>Priority</th>
+                                        <th>Date Submitted</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for request in requests %}
+                                    <tr data-request-id="{{ request.id }}">
+                                        <td>{{ request.id }}</td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ request.citizen.first_name }} {{ request.citizen.last_name }}</strong><br>
+                                                <small class="text-muted">{{ request.citizen.email }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ request.vehicle_type.title() }} Request</span>
+                                        </td>
+                                        <td>
+                                            {% if request.priority == 'high' %}
+                                                <span class="badge bg-danger">High</span>
+                                            {% elif request.priority == 'medium' %}
+                                                <span class="badge bg-warning">Medium</span>
+                                            {% else %}
+                                                <span class="badge bg-success">Low</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ request.submitted_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>
+                                            <span class="badge bg-warning">{{ request.status.title() }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <button class="btn btn-info btn-sm me-1" data-request-id="{{ request.id }}" onclick="viewRequest(this.dataset.requestId)">
+                                                    <i class="bi bi-eye"></i> View
+                                                </button>
+                                                <button class="btn btn-success btn-sm me-1" data-request-id="{{ request.id }}" onclick="approveRequest(this.dataset.requestId)">
+                                                    <i class="bi bi-check"></i> Approve
+                                                </button>
+                                                <button class="btn btn-warning btn-sm me-1" data-request-id="{{ request.id }}" onclick="requestMoreInfo(this.dataset.requestId)">
+                                                    <i class="bi bi-question"></i> More Info
+                                                </button>
+                                                <button class="btn btn-danger btn-sm" data-request-id="{{ request.id }}" onclick="rejectRequest(this.dataset.requestId)">
+                                                    <i class="bi bi-x"></i> Reject
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted mt-3">No requests pending processing</h5>
+                            <p class="text-muted">All requests have been processed</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Guidelines -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Processing Guidelines
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Before Processing:</h6>
+                            <ul class="mb-0">
+                                <li>Review all submitted documents</li>
+                                <li>Verify citizen information</li>
+                                <li>Check request completeness</li>
+                                <li>Validate supporting documents</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Processing Actions (Based on Citizen Charter):</h6>
+                            <ul class="mb-0">
+                                <li><strong>Approve:</strong> All requirements met per charter</li>
+                                <li><strong>More Info:</strong> Additional information needed</li>
+                                <li><strong>Reject:</strong> Requirements not met per charter</li>
+                                <li><strong>View:</strong> Detailed request review</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Citizen Charter Reference -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-book me-2"></i>Citizen Charter Reference
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Vehicle Request Requirements (Per Charter):</h6>
+                            <ul class="mb-0">
+                                <li>✓ Request Letter with complete purpose</li>
+                                <li>✓ Certificate of Indigency (Barangay-issued)</li>
+                                <li>✓ Valid Government ID</li>
+                                <li>✓ Proof of residence in Nagcarlan</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Processing Standards:</h6>
+                            <ul class="mb-0">
+                                <li>⏱️ Processing Time: 1-3 working days</li>
+                                <li>📋 Classification: Simple transaction</li>
+                                <li>👥 Who may avail: Nagcarlan residents</li>
+                                <li>💰 Fees: As per municipal ordinance</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <i class="bi bi-lightbulb me-2"></i>
+                                <strong>Reference:</strong> Office of the Municipal Treasurer - Citizen Charter. 
+                                For complete requirements and process details, refer to the official citizen charter documentation.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewRequest(requestId) {
+    // Open detailed request view
+    window.open(`/admin/secretary/view-request/${requestId}`, '_blank');
+}
+
+function approveRequest(requestId) {
+    if (confirm('Are you sure you want to approve this request?')) {
+        fetch(`/admin/secretary/approve-request/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Request approved successfully');
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function requestMoreInfo(requestId) {
+    const info = prompt('What additional information is needed?');
+    if (info) {
+        fetch(`/admin/secretary/request-info/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({info: info})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Information request sent to citizen');
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function rejectRequest(requestId) {
+    const reason = prompt('Please provide reason for rejection:');
+    if (reason) {
+        fetch(`/admin/secretary/reject-request/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({reason: reason})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Request rejected');
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+// Missing Files Detection for Processing
+function checkProcessingMissingFiles() {
+    const missingFiles = [];
+    
+    // Check each request for missing files
+    document.querySelectorAll('tr[data-request-id]').forEach(row => {
+        const requestId = row.dataset.requestId;
+        const hasRequestLetter = row.querySelector('.badge.bg-primary');
+        const hasIndigencyCert = row.querySelector('.badge.bg-info');
+        
+        if (!hasRequestLetter || !hasIndigencyCert) {
+            missingFiles.push({
+                requestId: requestId,
+                missing: []
+            });
+            
+            if (!hasRequestLetter) {
+                missingFiles[missingFiles.length - 1].missing.push('Request Letter');
+            }
+            if (!hasIndigencyCert) {
+                missingFiles[missingFiles.length - 1].missing.push('Certificate of Indigency');
+            }
+        }
+    });
+    
+    if (missingFiles.length > 0) {
+        let alertMessage = 'Missing Files Detected in Processing Queue:\n\n';
+        missingFiles.forEach(item => {
+            alertMessage += `Request #${item.requestId}: Missing ${item.missing.join(', ')}\n`;
+        });
+        alertMessage += '\nPlease request these documents from citizens before processing.';
+        
+        alert(alertMessage);
+    } else {
+        alert('All requests in processing queue have complete documents!');
+    }
+}
+</script>
+{% endblock %}

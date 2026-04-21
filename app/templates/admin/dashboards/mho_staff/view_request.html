@@ -1,0 +1,156 @@
+{% extends "admin/layout.html" %}
+{% block title %}Request Details #{{ request.id }}{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/mho_staff/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<style>
+    body { font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; }
+    .page-container { max-width: 1600px; margin: 0 auto; padding: 2rem; }
+    .mho-card { background: #ffffff; border-radius: 14px; padding: 1rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); border: 1px solid #e5e7eb; }
+    .title { font-size: 1.4rem; font-weight: 900; color: #0f172a; margin: 0; }
+    .subtitle { color: #6b7280; margin: .25rem 0 0; font-size: .9rem; }
+    .kv { display: grid; grid-template-columns: 170px 1fr; gap: .35rem .75rem; font-size: .92rem; }
+    .kv .k { color: #64748b; font-weight: 800; }
+    .kv .v { color: #334155; }
+    .status-pill { font-size: .75rem; font-weight: 900; padding: .2rem .6rem; border-radius: 999px; display: inline-flex; align-items: center; }
+    .st-pending { background: #fef3c7; color: #92400e; }
+    .st-verify { background: #dbeafe; color: #1d4ed8; }
+    .st-scheduled { background: #dcfce7; color: #166534; }
+    .st-dispatched { background: #e0e7ff; color: #3730a3; }
+    .st-completed { background: #dcfce7; color: #166534; }
+    .doc-btn { border-radius: 10px; font-weight: 800; }
+</style>
+
+{% set display_status = 'Submitted' %}
+{% set status_class = 'st-pending' %}
+{% if request.status == 'pending' %}
+    {% set display_status = 'Submitted' %}
+    {% set status_class = 'st-pending' %}
+{% elif request.status == 'approved' %}
+    {% set display_status = 'For Verification' %}
+    {% set status_class = 'st-verify' %}
+{% elif request.status == 'scheduled' %}
+    {% set display_status = 'Scheduled' %}
+    {% set status_class = 'st-scheduled' %}
+{% elif request.status == 'in_transit' %}
+    {% set display_status = 'Dispatched/Ongoing' %}
+    {% set status_class = 'st-dispatched' %}
+{% elif request.status == 'completed' %}
+    {% set display_status = 'Completed' %}
+    {% set status_class = 'st-completed' %}
+{% endif %}
+
+<div class="page-container">
+    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
+        <div>
+            <h1 class="title">Vehicle Request Details</h1>
+            <p class="subtitle">VR-{{ '%04d'|format(request.id) }} • <span class="status-pill {{ status_class }}">{{ display_status }}</span></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('mho_staff.mho_scheduling') }}" class="btn btn-outline-secondary doc-btn">
+                <i class="fas fa-arrow-left me-1"></i>Back to Vehicle Requests
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="mho-card mb-3">
+                <h5 class="fw-bold mb-3">Patient Info</h5>
+                <div class="kv">
+                    <div class="k">Patient Name</div><div class="v">{{ request.patient_name or request.requester_name or 'N/A' }}</div>
+                    <div class="k">Contact Number</div><div class="v">{{ request.contact_number or 'N/A' }}</div>
+                    <div class="k">Reason</div><div class="v">{{ request.illness_description or request.purpose or 'N/A' }}</div>
+                    <div class="k">Pickup Location</div><div class="v">{{ request.pickup_location or request.address or 'N/A' }}</div>
+                    <div class="k">Destination</div><div class="v">{{ request.destination or 'N/A' }}</div>
+                    <div class="k">Requested Date</div><div class="v">{{ request.requested_date.strftime('%B %d, %Y') if request.requested_date else 'N/A' }}</div>
+                    <div class="k">Requested Time</div><div class="v">{{ request.requested_time.strftime('%I:%M %p') if request.requested_time else 'N/A' }}</div>
+                </div>
+            </div>
+
+            <div class="mho-card mb-3">
+                <h5 class="fw-bold mb-3">Documents</h5>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% if request.request_letter_filename %}
+                        <a class="btn btn-outline-primary doc-btn" target="_blank" href="{{ url_for('static', filename='uploads/vehicle_requests/' + request.request_letter_filename) }}">
+                            <i class="bi bi-file-earmark-text me-1"></i>Request Letter
+                        </a>
+                    {% else %}
+                        <span class="text-muted">Request Letter: Not uploaded</span>
+                    {% endif %}
+
+                    {% if request.indigency_cert_filename %}
+                        <a class="btn btn-outline-primary doc-btn" target="_blank" href="{{ url_for('static', filename='uploads/vehicle_requests/' + request.indigency_cert_filename) }}">
+                            <i class="bi bi-file-earmark-check me-1"></i>Certificate of Indigency
+                        </a>
+                    {% else %}
+                        <span class="text-muted">Certificate of Indigency: Not uploaded</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mho-card">
+                <h5 class="fw-bold mb-2">Verification Section</h5>
+                <div class="small text-muted mb-3">Confirm required documents are complete before scheduling.</div>
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        {% if request.request_letter_filename %}
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                        {% else %}
+                            <i class="bi bi-x-circle-fill text-danger"></i>
+                        {% endif %}
+                        <span>Request Letter</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if request.indigency_cert_filename %}
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                        {% else %}
+                            <i class="bi bi-x-circle-fill text-danger"></i>
+                        {% endif %}
+                        <span>Certificate of Indigency</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="mho-card mb-3">
+                <h5 class="fw-bold mb-2">Status Workflow</h5>
+                <div class="small text-muted">Submitted → For Verification → Scheduled → Dispatched → Completed</div>
+            </div>
+
+            <div class="mho-card mb-3">
+                <h5 class="fw-bold mb-3">Actions</h5>
+                <div class="d-grid gap-2">
+                    {% if request.status == 'approved' %}
+                        <button type="button" class="btn btn-primary doc-btn w-100 btn-open-schedule-modal"
+                                data-panel-url="{{ url_for('mho_staff.schedule_vehicle_request', request_id=request.id) }}?ajax=true"
+                                data-request-label="VR-{{ '%04d'|format(request.id) }}">
+                            <i class="bi bi-calendar-event me-1"></i>Schedule Request
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mho-card">
+                <h5 class="fw-bold mb-3">Scheduling Info</h5>
+                <div class="kv">
+                    <div class="k">Scheduled Date</div><div class="v">{{ request.scheduled_date.strftime('%B %d, %Y %I:%M %p') if request.scheduled_date else 'Not set' }}</div>
+                    <div class="k">Driver</div><div class="v">{{ request.driver_name or 'Not assigned' }}</div>
+                    <div class="k">Nurse</div><div class="v">{{ request.nurse_name or 'Not assigned' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/dashboards/mho_staff/_schedule_vehicle_modal.html' %}
+{% endblock %}
+
+{% block extra_js %}
+{% include 'admin/dashboards/mho_staff/_schedule_vehicle_modal_extra_js.html' %}
+{% endblock %}
+

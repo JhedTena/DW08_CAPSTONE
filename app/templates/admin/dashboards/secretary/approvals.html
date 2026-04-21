@@ -1,0 +1,886 @@
+{% extends "admin/layout.html" %}
+{% block title %}Verification Center{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid verification-center-minimal" id="vc-container"
+     data-url-approve-vehicle="{{ url_for('secretary.approve_vehicle_request', request_id=0) }}"
+     data-url-reject-vehicle="{{ url_for('secretary.reject_vehicle_request', request_id=0) }}"
+     data-url-reject-facility="{{ url_for('secretary.reject_facility_request', request_id=0) }}"
+     data-url-vehicle-docs="{{ url_for('secretary.vehicle_request_documents_detail_json', request_id=999001) }}"
+     data-url-facility-docs="{{ url_for('secretary.facility_request_documents_detail_json', request_id=999001) }}"
+     data-url-facility-verify="{{ url_for('secretary.verify_facility_request', request_id=999001) }}"
+     data-url-marriage-docs="{{ url_for('secretary.marriage_application_documents_detail_json', application_id=999001) }}"
+     data-url-marriage-review="{{ url_for('secretary.review_marriage_application', application_id=999001) }}"
+     data-url-marriage-reject="{{ url_for('secretary.reject_marriage_application', application_id=999001) }}"
+     data-url-marriage-schedule="{{ url_for('secretary.schedule_marriage_application', application_id=999001) }}"
+     data-url-marriage-verify-payment="{{ url_for('secretary.verify_payment_marriage', application_id=999001) }}"
+     data-url-marriage-release="{{ url_for('secretary.release_marriage_certificate', application_id=999001) }}"
+     data-url-municipal-marriage-view="{{ url_for('municipal_admin.view_marriage_application', application_id=999001) }}">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="vc-card">
+                <div class="vc-header">
+                    {% if current_type in ['facility', 'vehicle', 'marriage', 'clearance'] %}
+                    <h1 class="vc-title">
+                        {% if current_type == 'facility' %}Facility Requests
+                        {% elif current_type == 'vehicle' %}Vehicle Requests
+                        {% elif current_type == 'marriage' %}Marriage Application Requests
+                        {% elif current_type == 'clearance' %}Mayor's Clearance
+                        {% endif %}
+                    </h1>
+                    <p class="vc-subtitle">
+                        {% if current_type == 'facility' %}Verify citizen details, availability, purpose and required information. Verify &amp; Forward or Reject.
+                        {% elif current_type == 'vehicle' %}Verify schedule, vehicle availability and purpose. Verify &amp; Forward or Reject.
+                        {% elif current_type == 'marriage' %}Review and process marriage application requests.
+                        {% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="vc-body">
+
+                    <!-- Vehicle Requests (Verification) -->
+                    {% if vehicle_requests and vehicle_requests|length > 0 %}
+                    <h2 class="vc-section-title">Vehicle Requests</h2>
+                    <div class="vc-table-wrap">
+                        <table class="vc-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Citizen</th>
+                                    <th>Vehicle Type</th>
+                                    <th>Destination</th>
+                                    <th>Requested Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in vehicle_requests %}
+                                <tr>
+                                    <td>#{{ req.id }}</td>
+                                    <td>{{ req.requester_name }}</td>
+                                    <td>{{ req.vehicle_type.replace('_', ' ').title() }}</td>
+                                    <td>{{ req.destination }}</td>
+                                    <td>{{ req.requested_date.strftime('%m/%d/%Y') }}</td>
+                                    <td><span class="vc-status">{{ req.status.title() }}</span></td>
+                                    <td>
+                                        {% if req.status == 'pending' %}
+                                        {% set vehicle_type = req.vehicle_type.replace('_', ' ').title() %}
+                                        <button type="button" class="vc-btn vc-btn-primary vc-action-btn" data-action="approve-vehicle" data-request-id="{{ req.id }}" data-citizen-name="{{ req.requester_name|e }}" data-type-label="{{ vehicle_type|e }}">Verify &amp; Forward</button>
+                                        <button type="button" class="vc-btn vc-btn-reject vc-action-btn" data-action="reject-vehicle" data-request-id="{{ req.id }}" data-citizen-name="{{ req.requester_name|e }}" data-type-label="{{ vehicle_type|e }}">Reject</button>
+                                        {% endif %}
+                                        <button type="button" class="vc-btn vc-btn-view svc-open-docs" data-kind="vehicle" data-request-id="{{ req.id }}"><i class="fas fa-file-alt"></i> View</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if vehicle_pagination and vehicle_pagination.pages > 1 %}
+                    <nav class="vc-pagination" aria-label="Vehicle requests pagination">
+                        <div class="vc-pagination-inner">
+                            <a href="{{ url_for('secretary.manage_requests', status=current_status, type='vehicle', page=vehicle_pagination.prev_num) }}" class="vc-pagination-btn {% if not vehicle_pagination.has_prev %}disabled{% endif %}">Previous</a>
+                            <span class="vc-pagination-info">Page {{ vehicle_pagination.page }} of {{ vehicle_pagination.pages }} ({{ vehicle_pagination.total }} total)</span>
+                            <a href="{{ url_for('secretary.manage_requests', status=current_status, type='vehicle', page=vehicle_pagination.next_num) }}" class="vc-pagination-btn {% if not vehicle_pagination.has_next %}disabled{% endif %}">Next</a>
+                        </div>
+                    </nav>
+                    {% endif %}
+                    {% endif %}
+
+                    <!-- Facility Requests (Verification) -->
+                    {% if facility_requests and facility_requests|length > 0 %}
+                    <h2 class="vc-section-title">Facility Requests</h2>
+                    <div class="vc-table-wrap">
+                        <table class="vc-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Citizen</th>
+                                    <th>Facility Type</th>
+                                    <th>Purpose</th>
+                                    <th>Requested Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in facility_requests %}
+                                <tr>
+                                    <td>#{{ req.id }}</td>
+                                    <td>
+                                        {% if req.citizen %}
+                                            {{ req.citizen.get_full_name() }}
+                                        {% else %}
+                                            {{ req.requester_name or 'Unknown' }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ (req.facility_type or 'General').replace('_', ' ').title() }}</td>
+                                    <td>{{ (req.purpose or 'N/A')[:50] }}{% if req.purpose and req.purpose|length > 50 %}...{% endif %}</td>
+                                    <td>{{ (req.requested_date.strftime('%m/%d/%Y') if req.requested_date else req.submitted_date.strftime('%m/%d/%Y')) }}</td>
+                                    <td><span class="vc-status">{{ req.status.title() }}</span></td>
+                                    <td>
+                                        {% if req.status == 'pending' %}
+                                        {% set citizen_name = (req.citizen.get_full_name() if req.citizen else req.requester_name or 'Unknown') %}
+                                        {% set facility_type = (req.facility_type or 'General').replace('_', ' ').title() %}
+                                        <button type="button" class="vc-btn vc-btn-primary svc-open-docs" data-kind="facility" data-request-id="{{ req.id }}">Verify &amp; Forward</button>
+                                        <button type="button" class="vc-btn vc-btn-reject vc-action-btn" data-action="reject-facility" data-request-id="{{ req.id }}" data-citizen-name="{{ citizen_name|e }}" data-type-label="{{ facility_type|e }}">Reject</button>
+                                        {% endif %}
+                                        <button type="button" class="vc-btn vc-btn-view svc-open-docs" data-kind="facility" data-request-id="{{ req.id }}"><i class="fas fa-file-alt"></i> View</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if facility_pagination and facility_pagination.pages > 1 %}
+                    <nav class="vc-pagination" aria-label="Facility requests pagination">
+                        <div class="vc-pagination-inner">
+                            <a href="{{ url_for('secretary.manage_requests', status=current_status, type='facility', page=facility_pagination.prev_num) }}" class="vc-pagination-btn {% if not facility_pagination.has_prev %}disabled{% endif %}">Previous</a>
+                            <span class="vc-pagination-info">Page {{ facility_pagination.page }} of {{ facility_pagination.pages }} ({{ facility_pagination.total }} total)</span>
+                            <a href="{{ url_for('secretary.manage_requests', status=current_status, type='facility', page=facility_pagination.next_num) }}" class="vc-pagination-btn {% if not facility_pagination.has_next %}disabled{% endif %}">Next</a>
+                        </div>
+                    </nav>
+                    {% endif %}
+                    {% endif %}
+
+                    <!-- Mayor's Clearance Requests -->
+                    {% if clearance_requests and clearance_requests|length > 0 %}
+                    <h2 class="vc-section-title">Mayor's Clearance</h2>
+                    <div class="vc-table-wrap">
+                        <table class="vc-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Citizen</th>
+                                    <th>Purpose</th>
+                                    <th>Submitted Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in clearance_requests %}
+                                <tr>
+                                    <td>#{{ req.id }}</td>
+                                    <td>
+                                        {% if req.citizen %}
+                                            {{ req.citizen.get_full_name() }}
+                                        {% else %}
+                                            {{ req.requester_name or 'Unknown' }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ (req.purpose or 'N/A')[:50] }}{% if req.purpose and req.purpose|length > 50 %}...{% endif %}</td>
+                                    <td>{{ req.submitted_date.strftime('%m/%d/%Y') if req.submitted_date else 'N/A' }}</td>
+                                    <td><span class="vc-status">{{ req.status.title() }}</span></td>
+                                    <td>
+                                        <a href="{{ url_for('secretary.view_mayors_clearance', clearance_id=req.id) }}" class="vc-btn vc-btn-view"><i class="fas fa-eye"></i> View</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+
+                    <!-- Marriage Application Requests -->
+                    {% if marriage_requests and marriage_requests|length > 0 %}
+                    <h2 class="vc-section-title">Marriage Applications</h2>
+                    <div class="vc-table-wrap">
+                        <table class="vc-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Groom</th>
+                                    <th>Bride</th>
+                                    <th>Preferred Date</th>
+                                    <th>Submitted Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in marriage_requests %}
+                                <tr>
+                                    <td>#{{ req.id if req.id else 'N/A' }}</td>
+                                    <td>{{ req.groom_name if req.groom_name else 'N/A' }}</td>
+                                    <td>{{ req.bride_name if req.bride_name else 'N/A' }}</td>
+                                    <td>{{ req.preferred_wedding_date.strftime('%m/%d/%Y') if req.preferred_wedding_date else 'N/A' }}</td>
+                                    <td>{{ req.submitted_date.strftime('%m/%d/%Y') if req.submitted_date else 'N/A' }}</td>
+                                    <td><span class="vc-status">{{ req.status.title() if req.status else 'N/A' }}</span></td>
+                                    <td>
+                                        <button type="button" class="vc-btn vc-btn-view svc-open-docs" data-kind="marriage" data-request-id="{{ req.id }}"><i class="fas fa-eye"></i> View</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+
+                    {% if (not vehicle_requests or vehicle_requests|length == 0) and (not facility_requests or facility_requests|length == 0) and (not clearance_requests or clearance_requests|length == 0) and (not marriage_requests or marriage_requests|length == 0) %}
+                    <div class="vc-empty">
+                        <p class="vc-empty-title">No requests to display</p>
+                        <p class="vc-empty-text">All requests have been processed.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Vehicle / Facility documents (Verification Center) -->
+<div class="modal fade" id="svcDocModal" tabindex="-1" aria-labelledby="svcDocModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content mcl-modal-shell border-0 shadow">
+            <div class="modal-header mcl-modal-head border-0 flex-column align-items-stretch pb-0">
+                <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                    <h2 class="mcl-modal-title flex-grow-1 min-w-0" id="svcDocModalTitle">Documents</h2>
+                    <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+            <div class="modal-body mcl-modal-body" id="svcDocModalBody">
+                <div class="text-center py-5 text-muted">
+                    <div class="spinner-border text-secondary spinner-border-sm" role="status"><span class="visually-hidden">Loading…</span></div>
+                </div>
+            </div>
+            <div class="modal-footer mcl-modal-foot border-0 flex-wrap gap-2" id="svcDocModalFooter">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.verification-center-minimal {
+    --vc-bg: #fcfcfc;
+    --vc-card: #ffffff;
+    --vc-border: #eee;
+    --vc-text: #1a1a1a;
+    --vc-text-muted: #333;
+    --vc-accent: #d9e5ff;
+    --vc-primary: #16a34a;
+    --vc-primary-hover: #15803d;
+    --vc-view: #2563eb;
+    --vc-view-hover: #1d4ed8;
+    --vc-reject: #b91c1c;
+    --vc-reject-hover: #991b1b;
+    --vc-return: #9a8a7a;
+    --vc-return-hover: #8a7a6a;
+}
+.verification-center-minimal { background: var(--vc-bg); padding: 1.75rem 0; min-height: 60vh; }
+.vc-card { background: var(--vc-card); border: 1px solid var(--vc-border); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+.vc-header { padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--vc-border); background: #fefefe; }
+.vc-title { font-size: 1.2rem; font-weight: 700; color: var(--vc-text); margin: 0 0 0.35rem 0; letter-spacing: -0.01em; }
+.vc-subtitle { font-size: 0.8125rem; color: var(--vc-text); margin: 0; line-height: 1.5; font-weight: 400; }
+.vc-body { padding: 1.5rem 1.75rem; }
+.vc-filters { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.vc-select {
+    padding: 0.5rem 2rem 0.5rem 0.75rem; border: 1px solid var(--vc-border); border-radius: 8px;
+    font-size: 0.875rem; color: var(--vc-text); background: #fafafa; min-width: 160px;
+}
+.vc-select:focus { outline: none; border-color: var(--vc-accent); background: #fff; }
+.vc-section-title { font-size: 0.95rem; font-weight: 700; color: var(--vc-text); margin: 0 0 0.75rem 0; }
+.vc-table-wrap { overflow-x: auto; border: 1px solid var(--vc-border); border-radius: 8px; background: #fff; }
+.vc-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.vc-table thead { background: #fafafa; }
+.vc-table th {
+    padding: 0.7rem 1rem; text-align: left; font-weight: 600; color: var(--vc-text);
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--vc-border);
+}
+.vc-table td { padding: 0.85rem 1rem; border-bottom: 1px solid #f5f5f5; color: var(--vc-text); vertical-align: middle; font-weight: 400; }
+.vc-table tbody tr:last-child td { border-bottom: none; }
+.vc-table tbody tr:hover { background: #fcfcfc; }
+.vc-status { font-weight: 400; color: var(--vc-text); }
+.vc-btn {
+    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.75rem; border-radius: 6px;
+    font-size: 0.8rem; font-weight: 500; text-decoration: none; border: 1px solid transparent; cursor: pointer;
+    margin-right: 0.4rem; margin-bottom: 0.25rem;
+}
+.vc-btn-primary { background: var(--vc-primary); color: #fff; border-color: var(--vc-primary); }
+.vc-btn-primary:hover { background: var(--vc-primary-hover); color: #fff; border-color: var(--vc-primary-hover); }
+.vc-btn-reject { background: transparent; color: var(--vc-reject); border-color: var(--vc-reject); }
+.vc-btn-reject:hover { background: var(--vc-reject); color: #fff; border-color: var(--vc-reject); }
+.vc-btn-return { background: transparent; color: var(--vc-return); border-color: #c4b5a0; }
+.vc-btn-return:hover { background: var(--vc-return); color: #fff; }
+.vc-btn-view { background: var(--vc-view); color: #fff; border-color: var(--vc-view); }
+.vc-btn-view .fa-file-alt { color: rgba(255,255,255,0.9); }
+.vc-btn-view:hover { background: var(--vc-view-hover); color: #fff; border-color: var(--vc-view-hover); }
+.vc-btn-view:hover .fa-file-alt { color: #fff; }
+.vc-empty { text-align: center; padding: 3rem 1rem; }
+.vc-empty-title { font-size: 0.9375rem; font-weight: 600; color: var(--vc-text); margin: 0 0 0.25rem 0; }
+.vc-empty-text { font-size: 0.8125rem; color: var(--vc-text); margin: 0; font-weight: 400; }
+.vc-pagination { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--vc-border); }
+.vc-pagination-inner { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.75rem; }
+.vc-pagination-btn { padding: 0.4rem 0.85rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 500; text-decoration: none; background: #f5f5f5; color: var(--vc-text); border: 1px solid var(--vc-border); }
+.vc-pagination-btn:hover:not(.disabled) { background: #eee; color: var(--vc-text); }
+.vc-pagination-btn.disabled { opacity: 0.5; pointer-events: none; }
+.vc-pagination-info { font-size: 0.8125rem; color: var(--vc-text); opacity: 0.9; }
+button.vc-btn { font-family: inherit; }
+
+/* Doc detail modal (same layout as Mayor's Clearance list modal) */
+.mcl-modal-shell { border-radius: 12px; overflow: hidden; }
+.mcl-modal-head { padding: 1.25rem 1.25rem 0.75rem; background: #fff; }
+.mcl-modal-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    line-height: 1.35;
+    margin: 0;
+}
+.mcl-modal-body { padding: 0.5rem 1.25rem 1.25rem; background: #fafafa; }
+.mcl-modal-foot { padding: 0.75rem 1.25rem 1rem; background: #fff; border-top: 1px solid #f1f5f9 !important; }
+.mcl-sec { margin-bottom: 1.35rem; }
+.mcl-sec--last { margin-bottom: 0; }
+.mcl-sec-title {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+    margin: 0 0 0.65rem 0;
+}
+.mcl-kv {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.15rem 0;
+    overflow: hidden;
+}
+.mcl-kv-row {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.875rem;
+    align-items: baseline;
+}
+.mcl-kv-row:last-child { border-bottom: none; }
+.mcl-kv-k { color: #64748b; font-weight: 500; }
+.mcl-kv-v { color: #0f172a; word-break: break-word; }
+.mcl-doc-list {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.mcl-doc-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+.mcl-doc-row:last-child { border-bottom: none; }
+.mcl-doc-row--missing { background: #fafafa; }
+.mcl-doc-row-main { min-width: 0; flex: 1; }
+.mcl-doc-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.2rem;
+}
+.mcl-doc-file {
+    display: block;
+    font-size: 0.8125rem;
+    color: #475569;
+    word-break: break-all;
+    line-height: 1.4;
+}
+.mcl-doc-file--muted { color: #94a3b8; font-style: normal; }
+.mcl-doc-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    margin-left: auto;
+    align-self: center;
+}
+.mcl-verify {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+}
+.mcl-verify--ok { color: #047857; }
+.mcl-verify--ok .bi { color: #10b981; flex-shrink: 0; margin-top: 0.1rem; }
+.mcl-verify--warn { color: #9a3412; }
+.mcl-verify--warn .bi { color: #ea580c; flex-shrink: 0; margin-top: 0.1rem; }
+.mcl-modal-status { margin: 0; font-size: 0.8125rem; font-weight: 500; color: #64748b; }
+.mcl-modal-status--pending { color: #a16207; }
+.mcl-modal-status--good { color: #047857; }
+.mcl-modal-status--bad { color: #b91c1c; }
+.mcl-kv-sub { font-size: 0.8125rem; color: #64748b; display: block; margin-top: 0.2rem; line-height: 1.4; }
+.mcl-kv-v--pre { white-space: pre-line; }
+.mcl-kv-row--top { align-items: start; }
+.mcl-reject-note {
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: #7f1d1d;
+    background: #fef2f2;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+}
+</style>
+
+<script>
+(function() {
+    var container = document.getElementById('vc-container');
+    if (!container) return;
+    var urls = {
+        approveVehicle: (container.getAttribute('data-url-approve-vehicle') || '').replace(/\/0$/, ''),
+        rejectVehicle: (container.getAttribute('data-url-reject-vehicle') || '').replace(/\/0$/, ''),
+        rejectFacility: (container.getAttribute('data-url-reject-facility') || '').replace(/\/0$/, '')
+    };
+
+    function getMessage(action, requestId, citizenName, typeLabel) {
+        var id = 'Request ID: #' + requestId + '\nCitizen: ' + citizenName + '\n';
+        if (action === 'approve-vehicle' || action === 'reject-vehicle') {
+            return (action === 'approve-vehicle'
+                ? 'Verify & Forward this vehicle request?\n\n'
+                : 'Reject this vehicle request?\n\n')
+                + id + 'Vehicle Type: ' + typeLabel + '\n\n'
+                + (action === 'approve-vehicle' ? 'This will forward the request for approval.' : 'The request will be rejected.');
+        }
+        return 'Reject this facility request?\n\n' + id + 'Facility Type: ' + typeLabel + '\n\nYou will be asked to provide a reason.';
+    }
+
+    container.addEventListener('click', function(e) {
+        var btn = e.target.closest('.vc-action-btn');
+        if (!btn) return;
+        var action = btn.getAttribute('data-action');
+        var requestId = btn.getAttribute('data-request-id');
+        var citizenName = btn.getAttribute('data-citizen-name') || '';
+        var typeLabel = btn.getAttribute('data-type-label') || '';
+        var targetUrl = '';
+        if (action === 'approve-vehicle') targetUrl = urls.approveVehicle + '/' + requestId;
+        else if (action === 'reject-vehicle') targetUrl = urls.rejectVehicle + '/' + requestId;
+        else if (action === 'reject-facility') targetUrl = urls.rejectFacility + '/' + requestId;
+        if (!targetUrl) return;
+        if (confirm(getMessage(action, requestId, citizenName, typeLabel))) {
+            window.location.href = targetUrl;
+        }
+    });
+
+    /* Vehicle / Facility documents modal */
+    var vehicleDocsTpl = (container.getAttribute('data-url-vehicle-docs') || '');
+    var facilityDocsTpl = (container.getAttribute('data-url-facility-docs') || '');
+    var facilityVerifyTpl = (container.getAttribute('data-url-facility-verify') || '');
+    var marriageDocsTpl = (container.getAttribute('data-url-marriage-docs') || '');
+    var marriageReviewTpl = (container.getAttribute('data-url-marriage-review') || '');
+    var marriageRejectTpl = (container.getAttribute('data-url-marriage-reject') || '');
+    var marriageScheduleTpl = (container.getAttribute('data-url-marriage-schedule') || '');
+    var marriageVerifyPaymentTpl = (container.getAttribute('data-url-marriage-verify-payment') || '');
+    var marriageReleaseTpl = (container.getAttribute('data-url-marriage-release') || '');
+    var municipalMarriageViewTpl = (container.getAttribute('data-url-municipal-marriage-view') || '');
+
+    function docsUrl(tpl, id) { return tpl.replace('999001', String(id)); }
+
+    function marriageHref(tpl, id) {
+        if (tpl) return docsUrl(tpl, id);
+        return '';
+    }
+
+    function postMarriageSchedule(id) {
+        if (!marriageScheduleTpl) return;
+        var scheduled_wedding_date = prompt('Scheduled wedding date (YYYY-MM-DD):');
+        if (scheduled_wedding_date == null || !String(scheduled_wedding_date).trim()) return;
+        scheduled_wedding_date = String(scheduled_wedding_date).trim();
+        var scheduled_wedding_time = prompt('Scheduled time (HH:MM, 24-hour):');
+        if (scheduled_wedding_time == null || !String(scheduled_wedding_time).trim()) return;
+        scheduled_wedding_time = String(scheduled_wedding_time).trim();
+        var wedding_venue = prompt('Wedding venue:');
+        if (wedding_venue == null || !String(wedding_venue).trim()) return;
+        wedding_venue = String(wedding_venue).trim();
+        var notesRaw = prompt('Notes (optional):');
+        var scheduling_notes = notesRaw == null ? '' : String(notesRaw).trim();
+        var timeValue = scheduled_wedding_time;
+        if (timeValue.indexOf(':') !== -1) {
+            var parts = timeValue.split(':');
+            if (parts.length >= 2) {
+                timeValue = parts[0].padStart(2, '0') + ':' + parts[1].padStart(2, '0');
+            }
+        }
+        fetch(docsUrl(marriageScheduleTpl, id), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                scheduled_wedding_date: scheduled_wedding_date,
+                scheduled_wedding_time: timeValue,
+                wedding_venue: wedding_venue,
+                scheduling_notes: scheduling_notes
+            })
+        })
+            .then(function (r) {
+                if (!r.ok) {
+                    return r.json().then(function (d) { throw new Error(d.message || 'Server error'); });
+                }
+                return r.json();
+            })
+            .then(function (data) {
+                if (data.success) {
+                    alert('Wedding scheduled successfully');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Unknown'));
+                }
+            })
+            .catch(function (err) {
+                alert('Error: ' + err.message);
+            });
+    }
+
+    function municipalMarriageHref(id) {
+        return marriageHref(municipalMarriageViewTpl, id) || ('/admin/municipal-admin/marriage-applications/view/' + encodeURIComponent(String(id)));
+    }
+
+    function marriageStatusKey(d) {
+        var s = (d.status != null ? String(d.status) : '').toLowerCase().trim().replace(/\s+/g, '_');
+        if (s === 'payment_verified') return 'paid';
+        return s;
+    }
+
+    function esc(s) {
+        if (s == null || s === '') return '';
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    function kvRow(k, v) {
+        return '<div class="mcl-kv-row"><span class="mcl-kv-k">' + esc(k) + '</span><span class="mcl-kv-v">' + esc(v) + '</span></div>';
+    }
+
+    function docRow(label, filename, url, missingText, mutedExtra) {
+        if (filename && url) {
+            return '<div class="mcl-doc-row">' +
+                '<div class="mcl-doc-row-main">' +
+                '<span class="mcl-doc-label">' + esc(label) + '</span>' +
+                '<span class="mcl-doc-file" title="' + esc(filename) + '">' + esc(filename) + '</span>' +
+                '</div>' +
+                '<div class="mcl-doc-row-actions">' +
+                '<a href="' + esc(url) + '" target="_blank" rel="noopener" class="btn btn-sm btn-primary">View</a>' +
+                '<a href="' + esc(url) + '" download class="btn btn-sm btn-outline-secondary">Download</a>' +
+                '</div></div>';
+        }
+        var sub = mutedExtra ? '<span class="mcl-doc-file mcl-doc-file--muted">' + esc(mutedExtra) + '</span>' : '';
+        return '<div class="mcl-doc-row mcl-doc-row--missing">' +
+            '<div class="mcl-doc-row-main">' +
+            '<span class="mcl-doc-label">' + esc(label) + '</span>' +
+            '<span class="mcl-doc-file mcl-doc-file--muted">' + esc(missingText || 'Not uploaded') + '</span>' +
+            sub +
+            '</div></div>';
+    }
+
+    function renderVehicle(d) {
+        var html = '';
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Citizen Information</h3><div class="mcl-kv">';
+        html += kvRow('Name', d.citizen_name);
+        html += kvRow('Email', d.citizen_email);
+        html += kvRow('Phone Number', d.citizen_phone);
+        if (d.citizen_address) html += kvRow('Address', d.citizen_address);
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Request Information</h3><div class="mcl-kv">';
+        html += kvRow('Request ID', '#' + d.id);
+        html += kvRow('Vehicle Type', d.vehicle_type);
+        html += kvRow('Destination', d.destination);
+        if (d.is_ambulance) {
+            html += kvRow('Patient Name', d.patient_name || 'N/A');
+            html += kvRow('Illness/Condition', d.illness_description || 'N/A');
+        }
+        html += kvRow('Requested Date', d.requested_date_display);
+        html += kvRow('Status', d.status_title);
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Uploaded Documents</h3><div class="mcl-doc-list">';
+        html += docRow('Request Letter', d.request_letter_filename, d.request_letter_url, 'Not uploaded', 'No request letter was submitted');
+        var indSub = '';
+        if (d.is_ambulance) indSub = 'No certificate was submitted';
+        else indSub = 'Not required for this vehicle type';
+        if (d.indigency_filename && d.indigency_url) {
+            html += docRow('Certificate of Indigency', d.indigency_filename, d.indigency_url);
+        } else {
+            html += docRow('Certificate of Indigency', null, null, 'Not uploaded', indSub);
+        }
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec mcl-sec--last"><h3 class="mcl-sec-title">Document Verification Status</h3>';
+        if (d.all_docs_ok) {
+            html += '<p class="mcl-verify mcl-verify--ok"><i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>' + esc(d.verification_message) + '</p>';
+        } else {
+            html += '<p class="mcl-verify mcl-verify--warn"><i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>' + esc(d.verification_message) + '</p>';
+        }
+        html += '</section>';
+        return html;
+    }
+
+    function renderFacility(d) {
+        var html = '';
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Citizen Information</h3><div class="mcl-kv">';
+        html += kvRow('Name', d.citizen_name);
+        html += kvRow('Email', d.citizen_email);
+        html += kvRow('Phone Number', d.citizen_phone);
+        if (d.citizen_address) html += kvRow('Address', d.citizen_address);
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Request Information</h3><div class="mcl-kv">';
+        html += kvRow('Request ID', '#' + d.id);
+        html += kvRow('Facility Type', d.facility_type);
+        html += kvRow('Purpose', d.purpose);
+        html += kvRow('Requested Date', d.requested_date_display);
+        if (d.duration_hours != null && d.duration_hours !== '') html += kvRow('Duration', String(d.duration_hours) + ' hour(s)');
+        html += kvRow('Status', d.status_title);
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Uploaded Documents</h3><div class="mcl-doc-list">';
+        html += docRow('Request Letter', d.request_letter_filename, d.request_letter_url, 'Not uploaded', 'No request letter was submitted');
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec mcl-sec--last"><h3 class="mcl-sec-title">Document Verification Status</h3>';
+        if (d.all_docs_ok) {
+            html += '<p class="mcl-verify mcl-verify--ok"><i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>' + esc(d.verification_message) + '</p>';
+        } else {
+            html += '<p class="mcl-verify mcl-verify--warn"><i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>' + esc(d.verification_message) + '</p>';
+        }
+        html += '</section>';
+        return html;
+    }
+
+    function marriageStatusClass(status) {
+        var s = (status || '').toLowerCase();
+        if (s === 'rejected') return 'mcl-modal-status--bad';
+        if (['solemnized', 'released', 'completed', 'paid'].indexOf(s) !== -1) return 'mcl-modal-status--good';
+        return 'mcl-modal-status--pending';
+    }
+
+    function renderMarriage(d) {
+        var html = '';
+        html += '<div class="mcl-marriage-top mb-3">';
+        html += '<p class="mcl-modal-status ' + marriageStatusClass(d.status) + ' mb-1">' + esc(d.status_display) + '</p>';
+        if (d.submitted_meta) html += '<p class="text-muted small mb-0">' + esc(d.submitted_meta) + '</p>';
+        html += '</div>';
+
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Couple</h3><div class="mcl-kv">';
+        html += '<div class="mcl-kv-row mcl-kv-row--top"><span class="mcl-kv-k">Groom</span><span class="mcl-kv-v">' + esc(d.groom_name) + '<br><span class="mcl-kv-sub">' + esc(d.groom_address) + '</span></span></div>';
+        html += '<div class="mcl-kv-row mcl-kv-row--top"><span class="mcl-kv-k">Bride</span><span class="mcl-kv-v">' + esc(d.bride_name) + '<br><span class="mcl-kv-sub">' + esc(d.bride_address) + '</span></span></div>';
+        html += kvRow('Contact', d.contact_number);
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Wedding</h3><div class="mcl-kv">';
+        html += kvRow('Preferred', d.preferred_wedding_display);
+        html += '<div class="mcl-kv-row mcl-kv-row--top"><span class="mcl-kv-k">Scheduled</span><span class="mcl-kv-v mcl-kv-v--pre">' + esc(d.scheduled_display) + '</span></div>';
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Documents</h3><div class="mcl-doc-list">';
+        html += docRow('Marriage License', d.marriage_license_filename, d.marriage_license_url, 'Not uploaded', 'No marriage license was submitted');
+        html += docRow('List of Sponsors', d.sponsors_list_filename, d.sponsors_list_url, 'Not uploaded', 'No list of sponsors was submitted');
+        if (d.receipt_mode === 'has_file') {
+            html += docRow('Official Receipt (₱1,600)', d.official_receipt_filename, d.official_receipt_url);
+        } else if (d.receipt_mode === 'pending_upload') {
+            html += docRow('Official Receipt (₱1,600)', null, null, 'Pending upload', 'Citizen uploads after scheduling');
+        } else {
+            html += docRow('Official Receipt (₱1,600)', null, null, 'Upload after scheduling', 'Required after wedding is scheduled');
+        }
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec mcl-sec--last"><h3 class="mcl-sec-title">Document Verification Status</h3>';
+        if (d.docs_ok) {
+            html += '<p class="mcl-verify mcl-verify--ok"><i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>' + esc(d.verification_message) + '</p>';
+        } else {
+            html += '<p class="mcl-verify mcl-verify--warn"><i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>' + esc(d.verification_message) + '</p>';
+        }
+        html += '</section>';
+
+        if (d.rejection_reason) {
+            html += '<div class="mcl-reject-note mt-3"><strong>Rejection</strong> · ' + esc(d.rejection_reason) + '</div>';
+        }
+        return html;
+    }
+
+    function renderMarriageFooter(d) {
+        var h = '<button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>';
+        var st = marriageStatusKey(d);
+        if (st === 'submitted') {
+            h += '<button type="button" class="btn btn-danger svc-marriage-reject" data-id="' + esc(String(d.id)) + '">Reject</button>';
+            h += '<button type="button" class="btn btn-success svc-marriage-review" data-id="' + esc(String(d.id)) + '">Review</button>';
+        } else if (st === 'under_review') {
+            h += '<button type="button" class="btn btn-danger svc-marriage-reject" data-id="' + esc(String(d.id)) + '">Reject</button>';
+            h += '<button type="button" class="btn btn-primary svc-marriage-schedule" data-id="' + esc(String(d.id)) + '">Schedule wedding</button>';
+        } else if (st === 'scheduled') {
+            var canVerify = d.receipt_mode === 'has_file';
+            h += '<button type="button" class="btn btn-primary svc-marriage-verify-payment" data-id="' + esc(String(d.id)) + '"' +
+                (canVerify ? '' : ' disabled title="Upload official receipt first"') + '>Verify payment</button>';
+        } else if (st === 'paid') {
+            h += '<a class="btn btn-primary" href="' + municipalMarriageHref(d.id) + '">Record solemnization</a>';
+        } else if (st === 'solemnized') {
+            h += '<button type="button" class="btn btn-primary svc-marriage-release" data-id="' + esc(String(d.id)) + '">Release certificate</button>';
+        }
+        return h;
+    }
+
+    function wireMarriageFooter() {
+        var rbtn = footerEl.querySelector('.svc-marriage-review');
+        var jbtn = footerEl.querySelector('.svc-marriage-reject');
+        if (rbtn) {
+            rbtn.addEventListener('click', function () {
+                var aid = rbtn.getAttribute('data-id');
+                if (!confirm('Review this marriage application and mark as under review?')) return;
+                fetch(docsUrl(marriageReviewTpl, aid), { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.success) { alert('Application is now under review'); location.reload(); }
+                        else { alert('Error: ' + (data.message || 'Unknown')); }
+                    });
+            });
+        }
+        if (jbtn) {
+            jbtn.addEventListener('click', function () {
+                var aid = jbtn.getAttribute('data-id');
+                var reason = prompt('Please provide rejection reason:');
+                if (!reason) return;
+                fetch(docsUrl(marriageRejectTpl, aid), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rejection_reason: reason })
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.success) { alert('Application rejected'); location.reload(); }
+                        else { alert('Error: ' + (data.message || 'Unknown')); }
+                    });
+            });
+        }
+        var schbtn = footerEl.querySelector('.svc-marriage-schedule');
+        if (schbtn && marriageScheduleTpl) {
+            schbtn.addEventListener('click', function () {
+                postMarriageSchedule(schbtn.getAttribute('data-id'));
+            });
+        }
+        var vbtn = footerEl.querySelector('.svc-marriage-verify-payment');
+        if (vbtn && !vbtn.disabled && marriageVerifyPaymentTpl) {
+            vbtn.addEventListener('click', function () {
+                var aid = vbtn.getAttribute('data-id');
+                if (!confirm('Verify payment for this marriage application?')) return;
+                fetch(docsUrl(marriageVerifyPaymentTpl, aid), { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.success) { alert('Payment verified successfully'); location.reload(); }
+                        else { alert('Error: ' + (data.message || 'Unknown')); }
+                    });
+            });
+        }
+        var relbtn = footerEl.querySelector('.svc-marriage-release');
+        if (relbtn && marriageReleaseTpl) {
+            relbtn.addEventListener('click', function () {
+                var aid = relbtn.getAttribute('data-id');
+                if (!confirm('Release the marriage certificate to the couple?')) return;
+                fetch(docsUrl(marriageReleaseTpl, aid), { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.success) { alert('Marriage certificate released successfully'); location.reload(); }
+                        else { alert('Error: ' + (data.message || 'Unknown')); }
+                    });
+            });
+        }
+    }
+
+    function renderFooterFacilityVerify(id) {
+        return '<button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>' +
+            '<button type="button" class="btn btn-success svc-facility-verify-btn" data-request-id="' + esc(String(id)) + '">Verify and Forward</button>';
+    }
+
+    var modalEl = document.getElementById('svcDocModal');
+    var bodyEl = document.getElementById('svcDocModalBody');
+    var titleEl = document.getElementById('svcDocModalTitle');
+    var footerEl = document.getElementById('svcDocModalFooter');
+
+    container.addEventListener('click', function (e) {
+        var openBtn = e.target.closest('.svc-open-docs');
+        if (!openBtn) return;
+        var kind = openBtn.getAttribute('data-kind');
+        var rid = openBtn.getAttribute('data-request-id');
+        if (!kind || !rid) return;
+
+        var fetchUrl;
+        if (kind === 'vehicle') fetchUrl = docsUrl(vehicleDocsTpl, rid);
+        else if (kind === 'facility') fetchUrl = docsUrl(facilityDocsTpl, rid);
+        else if (kind === 'marriage') fetchUrl = docsUrl(marriageDocsTpl, rid);
+        else return;
+        titleEl.textContent = 'Loading…';
+        bodyEl.innerHTML = '<div class="text-center py-5 text-muted"><div class="spinner-border text-secondary spinner-border-sm" role="status"></div></div>';
+        footerEl.innerHTML = '<button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>';
+
+        var showVerify = (kind === 'facility' && openBtn.classList.contains('vc-btn-primary'));
+        var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+
+        fetch(fetchUrl, { credentials: 'same-origin' })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+            .then(function (res) {
+                var d = res.j;
+                if (!res.ok || d.success === false) {
+                    throw new Error(d.message || 'Could not load details.');
+                }
+                if (d.kind === 'vehicle') {
+                    titleEl.textContent = 'Vehicle Request Documents — Request #' + d.id;
+                    bodyEl.innerHTML = renderVehicle(d);
+                    footerEl.innerHTML = '<button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>';
+                } else if (d.kind === 'facility') {
+                    titleEl.textContent = 'Facility Request Documents — Request #' + d.id;
+                    bodyEl.innerHTML = renderFacility(d);
+                    if (showVerify && (d.status || '').toLowerCase() === 'pending') {
+                        footerEl.innerHTML = renderFooterFacilityVerify(d.id);
+                        var vbtn = footerEl.querySelector('.svc-facility-verify-btn');
+                        if (vbtn) {
+                            vbtn.addEventListener('click', function () {
+                                var vid = vbtn.getAttribute('data-request-id');
+                                if (!confirm('Verify and forward this request to Municipal Admin?')) return;
+                                fetch(docsUrl(facilityVerifyTpl, vid), {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: '{}'
+                                })
+                                    .then(function (r) { return r.json(); })
+                                    .then(function (data) {
+                                        if (data.success) {
+                                            alert('Request verified and forwarded successfully!');
+                                            location.reload();
+                                        } else {
+                                            alert('Error: ' + (data.message || 'Unknown error'));
+                                        }
+                                    })
+                                    .catch(function () { alert('An error occurred while verifying the request.'); });
+                            });
+                        }
+                    } else {
+                        footerEl.innerHTML = '<button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>';
+                    }
+                } else if (d.kind === 'marriage') {
+                    titleEl.textContent = 'Marriage Application — ' + d.request_id;
+                    bodyEl.innerHTML = renderMarriage(d);
+                    footerEl.innerHTML = renderMarriageFooter(d);
+                    wireMarriageFooter();
+                }
+            })
+            .catch(function (err) {
+                titleEl.textContent = 'Documents';
+                bodyEl.innerHTML = '<p class="text-danger mb-0">' + esc(err && err.message ? err.message : 'Could not load details.') + '</p>';
+            });
+    });
+})();
+</script>
+
+{% endblock %}
+

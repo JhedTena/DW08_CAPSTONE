@@ -1,0 +1,594 @@
+/* Citizen Portal Specific Styles */
+
+/* Citizen Color Scheme */
+:root {
+    --citizen-primary: #10b981;
+    --citizen-primary-dark: #059669;
+    --citizen-primary-light: #34d399;
+    --citizen-secondary: #14b8a6;
+    --citizen-accent: #0d9488;
+}
+
+/* Citizen Sidebar Styling - Minimalist Design */
+.citizen-sidebar {
+    background: #ffffff;
+    border-right: 1px solid #e9ecef;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.citizen-sidebar .sidebar-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+}
+
+.citizen-sidebar .logo {
+    display: flex;
+    align-items: center;
+}
+
+.citizen-sidebar .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+    font-size: 1.25rem;
+    margin-right: 0.75rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.citizen-sidebar .logo-text {
+    color: #212529;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+
+.citizen-sidebar .sidebar-header small {
+    color: #6c757d;
+    font-size: 0.75rem;
+    font-weight: 400;
+    margin: 0;
+}
+
+.citizen-sidebar .menu-section {
+    margin-bottom: 1.5rem;
+    padding: 0 0.75rem;
+}
+
+.citizen-sidebar .menu-section-title {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #adb5bd;
+    margin: 0 0 0.75rem 0;
+    padding: 0 1rem;
+}
+
+.citizen-sidebar .menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.citizen-sidebar .menu-item {
+    margin-bottom: 0.25rem;
+}
+
+.citizen-sidebar .menu-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    color: #6c757d;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    position: relative;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.citizen-sidebar .menu-link i {
+    width: 20px;
+    text-align: center;
+    font-size: 1rem;
+    color: #adb5bd;
+    transition: color 0.2s ease;
+}
+
+.citizen-sidebar .menu-link:hover {
+    background-color: #f8f9fa;
+    color: #212529;
+    text-decoration: none;
+}
+
+.citizen-sidebar .menu-link:hover i {
+    color: #212529;
+}
+
+.citizen-sidebar .menu-link.active {
+    background-color: #f8f9fa;
+    color: #212529;
+    font-weight: 600;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.citizen-sidebar .menu-link.active i {
+    color: #212529;
+}
+
+.citizen-sidebar .menu-link.active::before {
+    display: none;
+}
+
+/* Notification Badge */
+.notification-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background-color: #dc3545;
+    color: #ffffff;
+    border-radius: 10px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    margin-left: auto;
+    line-height: 1;
+}
+
+.citizen-sidebar .menu-link.active .notification-badge {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+/* Logout link special styling - only target logout link */
+.citizen-sidebar .menu-link[href*="logout"],
+.citizen-sidebar .menu-link[href*="logout"] i {
+    color: #dc3545;
+}
+
+.citizen-sidebar .menu-link[href*="logout"]:hover {
+    background-color: #fff5f5;
+    color: #b02a37;
+}
+
+.citizen-sidebar .menu-link[href*="logout"]:hover i {
+    color: #b02a37;
+}
+
+/* Citizen Header Styling */
+.citizen-header {
+    background: linear-gradient(135deg, var(--citizen-primary) 0%, var(--citizen-primary-dark) 100%);
+}
+
+/* Citizen Badges */
+.citizen-badge {
+    background: var(--citizen-primary);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* Citizen Buttons */
+.btn-citizen-primary {
+    background: linear-gradient(135deg, var(--citizen-primary) 0%, var(--citizen-primary-dark) 100%);
+    color: white;
+    border: none;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-citizen-primary:hover {
+    background: linear-gradient(135deg, var(--citizen-primary-dark) 0%, var(--citizen-accent) 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+}
+
+.btn-citizen-secondary {
+    background: white;
+    color: var(--citizen-primary);
+    border: 2px solid var(--citizen-primary);
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-citizen-secondary:hover {
+    background: var(--citizen-primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+}
+
+/* Citizen Cards */
+.citizen-card {
+    background: white;
+    border-radius: 1rem;
+    border: 1px solid #d1fae5;
+    box-shadow: 0 4px 6px rgba(16, 185, 129, 0.1);
+    transition: all 0.3s ease;
+}
+
+.citizen-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(16, 185, 129, 0.2);
+    border-color: var(--citizen-primary);
+}
+
+.citizen-card-header {
+    background: linear-gradient(135deg, #f0fdf4 0%, #d1fae5 100%);
+    border-bottom: 2px solid var(--citizen-primary);
+    padding: 1.5rem;
+    border-radius: 1rem 1rem 0 0;
+}
+
+.citizen-card-header h3,
+.citizen-card-header h4 {
+    color: var(--citizen-primary-dark);
+    margin: 0;
+}
+
+/* Citizen Stats Cards */
+.citizen-stat-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    border-left: 4px solid var(--citizen-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.citizen-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(16, 185, 129, 0.15);
+}
+
+.citizen-stat-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--citizen-primary) 0%, var(--citizen-primary-dark) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.citizen-stat-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--citizen-primary-dark);
+    line-height: 1;
+}
+
+.citizen-stat-label {
+    color: #6b7280;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    letter-spacing: 0.5px;
+}
+
+/* Citizen Alert Boxes */
+.citizen-alert-success {
+    background: linear-gradient(135deg, #f0fdf4 0%, #d1fae5 100%);
+    border-left: 4px solid var(--citizen-primary);
+    color: var(--citizen-primary-dark);
+    padding: 1rem 1.5rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Citizen Status Badges */
+.status-citizen-pending {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.status-citizen-approved {
+    background: #d1fae5;
+    color: var(--citizen-primary-dark);
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.status-citizen-completed {
+    background: #a7f3d0;
+    color: var(--citizen-primary-dark);
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* Citizen Form Styling */
+.citizen-form {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+/* Ensure all citizen form inputs have solid black text, no transparency */
+.citizen-form .form-control,
+.citizen-form .form-select {
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+.form-input-clean,
+.form-textarea-clean {
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+.citizen-form .form-control:focus {
+    border-color: var(--citizen-primary);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+.citizen-form .form-select:focus {
+    border-color: var(--citizen-primary);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+/* Placeholder text visibility fix for citizen forms - Black text on white background */
+.citizen-form .form-control::placeholder,
+.citizen-form .form-select::placeholder {
+    color: #1e293b !important;
+    opacity: 1 !important;
+    font-weight: 400;
+}
+
+.citizen-form .form-control::-webkit-input-placeholder {
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+.citizen-form .form-control::-moz-placeholder {
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+.citizen-form .form-control:-ms-input-placeholder {
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+/* Also fix for custom form input classes */
+.form-input-clean::placeholder,
+.form-textarea-clean::placeholder {
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+.form-input-clean::-webkit-input-placeholder,
+.form-textarea-clean::-webkit-input-placeholder {
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+.form-input-clean::-moz-placeholder,
+.form-textarea-clean::-moz-placeholder {
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+.form-input-clean:-ms-input-placeholder,
+.form-textarea-clean:-ms-input-placeholder {
+    color: #1e293b !important;
+    opacity: 1 !important;
+}
+
+/* Citizen Timeline */
+.citizen-timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.citizen-timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--citizen-primary) 0%, var(--citizen-primary-light) 100%);
+}
+
+.citizen-timeline-item {
+    position: relative;
+    padding-bottom: 2rem;
+}
+
+.citizen-timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.45rem;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--citizen-primary);
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px var(--citizen-primary);
+}
+
+/* Citizen Navigation Breadcrumb */
+.citizen-breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+
+.citizen-breadcrumb .breadcrumb-item a {
+    color: var(--citizen-primary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.citizen-breadcrumb .breadcrumb-item a:hover {
+    color: var(--citizen-primary-dark);
+    text-decoration: underline;
+}
+
+.citizen-breadcrumb .breadcrumb-item.active {
+    color: var(--citizen-primary-dark);
+    font-weight: 600;
+}
+
+/* Citizen Progress Bar */
+.citizen-progress {
+    height: 8px;
+    background: #d1fae5;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.citizen-progress-bar {
+    background: linear-gradient(90deg, var(--citizen-primary) 0%, var(--citizen-primary-light) 100%);
+    height: 100%;
+    transition: width 0.6s ease;
+}
+
+/* Citizen Service Card Grid */
+.citizen-services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+/* Citizen User Avatar */
+.citizen-user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--citizen-primary);
+    object-fit: cover;
+}
+
+/* Citizen Notification Badge */
+.citizen-notification-badge {
+    background: var(--citizen-primary);
+    color: white;
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-weight: 700;
+}
+
+/* Responsive Design for Citizen Portal */
+@media (max-width: 768px) {
+    .citizen-sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+    
+    .citizen-sidebar.open {
+        transform: translateX(0);
+    }
+    
+    .citizen-stat-card {
+        padding: 1rem;
+    }
+    
+    .citizen-stat-value {
+        font-size: 2rem;
+    }
+    
+    .citizen-services-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
+
+/* Animation Classes for Citizen Portal */
+@keyframes citizenFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.citizen-fade-in {
+    animation: citizenFadeIn 0.6s ease-out;
+}
+
+@keyframes citizenSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.citizen-slide-in {
+    animation: citizenSlideIn 0.4s ease-out;
+}
+
+/* Citizen Hover Effects */
+.citizen-hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.citizen-hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(16, 185, 129, 0.2);
+}
+
+/* Citizen Text Colors */
+.text-citizen-primary {
+    color: var(--citizen-primary) !important;
+}
+
+.text-citizen-dark {
+    color: var(--citizen-primary-dark) !important;
+}
+
+.bg-citizen-primary {
+    background-color: var(--citizen-primary) !important;
+}
+
+.bg-citizen-light {
+    background-color: #f0fdf4 !important;
+}
+
+.border-citizen-primary {
+    border-color: var(--citizen-primary) !important;
+}

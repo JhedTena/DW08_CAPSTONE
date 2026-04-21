@@ -1,0 +1,310 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Citizens{% endblock %}
+
+{% block page_title %}Citizens{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="fas fa-people me-2 text-primary"></i>
+                Citizen Management
+            </h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Citizens</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.pending_citizens') }}" class="btn btn-warning">
+                <i class="fas fa-clock me-2"></i>
+                Pending Verifications
+                {% if pending_citizens > 0 %}
+                    <span class="badge bg-danger ms-1">{{ pending_citizens }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-2 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ total_citizens }}</h4>
+                            <small>Total Citizens</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ active_citizens }}</h4>
+                            <small>Active Citizens</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ pending_citizens }}</h4>
+                            <small>Pending Verification</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ inactive_citizens }}</h4>
+                            <small>Inactive Citizens</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-user-times fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ archived_citizens }}</h4>
+                            <small>Archived Citizens</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-archive fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="card shadow mb-4">
+        <div class="card-body p-0">
+            <ul class="nav nav-tabs nav-fill" id="citizenTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if current_filter == 'all' %}active{% endif %}" 
+                       href="{{ url_for('admin.citizens', filter='all') }}" 
+                       role="tab">
+                        <i class="fas fa-list me-2"></i>All Citizens
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if current_filter == 'active' %}active{% endif %}" 
+                       href="{{ url_for('admin.citizens', filter='active') }}" 
+                       role="tab">
+                        <i class="fas fa-check-circle me-2"></i>Active
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if current_filter == 'pending' %}active{% endif %}" 
+                       href="{{ url_for('admin.citizens', filter='pending') }}" 
+                       role="tab">
+                        <i class="fas fa-clock me-2"></i>Pending
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if current_filter == 'archived' %}active{% endif %}" 
+                       href="{{ url_for('admin.citizens', filter='archived') }}" 
+                       role="tab">
+                        <i class="fas fa-archive me-2"></i>Archived
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Citizens Table -->
+    <div class="card shadow">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>
+                All Citizens
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Citizen ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Barangay</th>
+                            <th>Status</th>
+                            <th>Archive Status</th>
+                            <th>Registered</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for citizen in citizens %}
+                        <tr>
+                            <td>
+                                <span class="badge bg-secondary">{{ citizen.valid_id_number }}</span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                        {{ citizen.first_name[0] }}{{ citizen.last_name[0] }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">{{ citizen.get_full_name() }}</div>
+                                        <small class="text-muted">{{ citizen.gender }} • {{ citizen.civil_status }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="mailto:{{ citizen.email }}" class="text-decoration-none">
+                                    {{ citizen.email }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark">{{ citizen.barangay }}</span>
+                            </td>
+                            <td>
+                                {% if citizen.is_verified %}
+                                    <span class="badge bg-success">Verified</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% endif %}
+                                
+                                {% if citizen.is_active %}
+                                    <span class="badge bg-primary ms-1">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-1">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if citizen.is_archived %}
+                                    <span class="badge bg-secondary">Archived</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark">Active</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ citizen.created_at.strftime('%b %d, %Y') }}
+                                </small>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('admin.view_citizen', citizen_id=citizen.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" 
+                                       title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    
+                                    {% if not citizen.is_verified %}
+                                        <a href="{{ url_for('admin.approve_citizen', citizen_id=citizen.id) }}" 
+                                           class="btn btn-sm btn-outline-success" 
+                                           title="Verify Citizen"
+                                           onclick="return confirm('Are you sure you want to verify this citizen?')">
+                                            <i class="fas fa-check"></i>
+                                        </a>
+                                    {% endif %}
+                                    
+                                    {% if citizen.is_active %}
+                                        <a href="{{ url_for('admin.deactivate_citizen', citizen_id=citizen.id) }}" 
+                                           class="btn btn-sm btn-outline-warning" 
+                                           title="Deactivate Citizen"
+                                           onclick="return confirm('Are you sure you want to deactivate this citizen?')">
+                                            <i class="fas fa-pause"></i>
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('admin.activate_citizen', citizen_id=citizen.id) }}" 
+                                           class="btn btn-sm btn-outline-success" 
+                                           title="Activate Citizen"
+                                           onclick="return confirm('Are you sure you want to activate this citizen?')">
+                                            <i class="fas fa-play"></i>
+                                        </a>
+                                    {% endif %}
+                                    
+                                    <a href="{{ url_for('admin.promote_citizen', citizen_id=citizen.id) }}" 
+                                       class="btn btn-sm btn-outline-info" 
+                                       title="Promote Citizen"
+                                       onclick="return confirm('Are you sure you want to promote {{ citizen.get_full_name() }} to a system role?')">
+                                        <i class="fas fa-arrow-up"></i>
+                                    </a>
+                                    
+                                    {% if citizen.is_archived %}
+                                        <a href="{{ url_for('admin.restore_citizen', citizen_id=citizen.id) }}" 
+                                           class="btn btn-sm btn-outline-success" 
+                                           title="Restore Citizen"
+                                           onclick="return confirm('Are you sure you want to restore {{ citizen.get_full_name() }}?')">
+                                            <i class="fas fa-undo"></i>
+                                        </a>
+                                        
+                                        <a href="{{ url_for('admin.delete_citizen', citizen_id=citizen.id) }}" 
+                                           class="btn btn-sm btn-outline-danger" 
+                                           title="Permanently Delete"
+                                           onclick="return confirm('WARNING: This will permanently delete {{ citizen.get_full_name() }} and all their data. This action cannot be undone. Are you absolutely sure?')">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('admin.archive_citizen', citizen_id=citizen.id) }}" 
+                                           class="btn btn-sm btn-outline-warning" 
+                                           title="Archive Citizen"
+                                           onclick="return confirm('Are you sure you want to archive {{ citizen.get_full_name() }}? This will deactivate their account.')">
+                                            <i class="fas fa-archive"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <div class="text-muted">
+                                    <i class="fas fa-users fa-3x mb-3"></i>
+                                    <p>No citizens registered yet.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

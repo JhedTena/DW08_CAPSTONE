@@ -1,0 +1,247 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ office_name }} — Schedule / Calendar{% endblock %}
+{% block page_title %}Schedule / Calendar{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/office_staff/sidebar.html' %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-content { background: #F5F7FA !important; }
+.dashboard-container .sidebar-modern + .main-content,
+.dashboard-container:has(.sidebar-modern) .main-content { margin-left: 0 !important; }
+.sc-page { max-width: 1400px; margin: 0 auto; }
+.sc-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.sc-header { padding: 1.5rem 1.75rem; }
+.sc-title { font-size: 1.5rem; font-weight: 700; color: #111827; margin: 0 0 .35rem 0; }
+.sc-sub { color: #6B7280; font-size: .9375rem; margin: 0; }
+.sc-controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #E5E7EB; align-items: center; }
+.sc-controls form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.sc-input-date {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: .5rem .75rem;
+    font-size: .875rem;
+}
+.sc-select {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: .5rem .75rem;
+    font-size: .875rem;
+    background: #fff;
+}
+.sc-btn {
+    border: 1px solid #E5E7EB;
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #fff;
+    border-radius: 8px;
+    padding: .5rem 1rem;
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.sc-btn-outline { background: #fff; color: #111827; border-color: #E5E7EB; }
+.sc-alert {
+    margin: 0 1.35rem 1rem;
+    padding: .75rem 1rem;
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    font-size: .875rem;
+    color: #92400E;
+}
+.sc-slot-wrap { overflow-x: auto; padding: 0 1rem 1.25rem; }
+.sc-grid {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    overflow: hidden;
+    min-width: 520px;
+}
+.sc-grid-head { display: grid; grid-template-columns: 100px 1fr; background: #FAFBFC; border-bottom: 1px solid #E5E7EB; font-size: .75rem; font-weight: 600; color: #6B7280; text-transform: uppercase; }
+.sc-grid-head.sc-week { grid-template-columns: 90px repeat(5, minmax(100px, 1fr)); }
+.sc-grid-head div { padding: .65rem .75rem; border-right: 1px solid #E5E7EB; }
+.sc-grid-head div:last-child { border-right: none; }
+.sc-row { display: grid; grid-template-columns: 100px 1fr; border-bottom: 1px solid #E5E7EB; font-size: .8125rem; min-height: 52px; }
+.sc-row.sc-week { grid-template-columns: 90px repeat(5, minmax(100px, 1fr)); }
+.sc-row:last-child { border-bottom: none; }
+.sc-time { padding: .5rem .75rem; background: #FAFBFC; color: #374151; font-weight: 500; border-right: 1px solid #E5E7EB; font-size: .75rem; }
+.sc-cell {
+    padding: .35rem .5rem;
+    border-right: 1px solid #E5E7EB;
+    vertical-align: top;
+}
+.sc-cell:last-child { border-right: none; }
+.sc-slot-item {
+    display: block;
+    padding: .25rem .4rem;
+    border-radius: 6px;
+    margin-bottom: .25rem;
+    font-size: .72rem;
+    text-decoration: none;
+    color: #111827;
+    font-weight: 500;
+    line-height: 1.3;
+}
+.sc-slot-item:hover { filter: brightness(.97); }
+.sc-pending { background: #FEF9C3; border: 1px solid #FDE047; }
+.sc-confirmed { background: #DBEAFE; border: 1px solid #93C5FD; }
+.sc-completed { background: #DCFCE7; border: 1px solid #86EFAC; }
+.sc-cancelled { background: #FEE2E2; border: 1px solid #FCA5A5; }
+.sc-no_show { background: #F3F4F6; border: 1px solid #D1D5DB; color: #4B5563; }
+.sc-hint { font-size: .7rem; color: #6B7280; padding: 0 1.35rem 1rem; }
+.sc-actions { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.sc-actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .45rem .9rem;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #111827;
+    font-size: .875rem;
+    font-weight: 500;
+    background: #fff;
+}
+.sc-actions a:hover { background: #F9FAFB; }
+.sc-up-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.sc-up-table th { text-align: left; padding: .65rem 1rem; background: #FAFBFC; font-size: .72rem; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB; }
+.sc-up-table td { padding: .65rem 1rem; border-bottom: 1px solid #E5E7EB; }
+.sc-badge { display: inline-block; padding: .2rem .5rem; border-radius: 6px; font-size: .7rem; font-weight: 600; text-transform: capitalize; }
+.sc-badge-pending { background: #FEF9C3; color: #CA8A04; }
+.sc-badge-confirmed { background: #DBEAFE; color: #2563EB; }
+.sc-badge-completed { background: #DCFCE7; color: #16A34A; }
+.sc-badge-cancelled { background: #FEE2E2; color: #DC2626; }
+.sc-badge-no_show { background: #F3F4F6; color: #6B7280; }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="sc-page">
+    <div class="sc-card sc-header">
+        <h1 class="sc-title">Schedule / Calendar</h1>
+        <p class="sc-sub">Visualize and manage appointment schedules. Slots use 30-minute intervals, 9:00 AM – 4:00 PM, with lunch skip 12:00–12:30 PM.</p>
+        <div class="sc-controls">
+            <form method="get" action="{{ url_for('office_staff.schedule_calendar') }}">
+                <label class="visually-hidden" for="sc-date">Date</label>
+                <input class="sc-input-date" type="date" id="sc-date" name="date" value="{{ picker_date.strftime('%Y-%m-%d') }}">
+                <label class="visually-hidden" for="sc-view">View</label>
+                <select class="sc-select" id="sc-view" name="view">
+                    <option value="day" {% if view_mode == 'day' %}selected{% endif %}>Day</option>
+                    <option value="week" {% if view_mode == 'week' %}selected{% endif %}>Week (Mon–Fri)</option>
+                </select>
+                <button type="submit" class="sc-btn">Apply</button>
+            </form>
+            <div class="sc-actions">
+                <a href="{{ url_for('office_staff.appointment_requests') }}"><i class="bi bi-inbox"></i> View requests</a>
+                <a href="{{ url_for('office_staff.schedule_calendar', date=today.strftime('%Y-%m-%d'), view='day') }}"><i class="bi bi-calendar-day"></i> Today’s schedule</a>
+            </div>
+        </div>
+    </div>
+
+    {% if schedule_conflicts %}
+    <div class="sc-card sc-alert">
+        <strong>Overlap warning:</strong> {{ schedule_conflicts|length }} overlapping pair(s) of pending/confirmed appointments on this calendar. Same office + overlapping time + duration is not allowed for new bookings (public booking flow). Resolve or cancel in the detail view.
+    </div>
+    {% endif %}
+
+    <div class="sc-card">
+        <div class="p-3 px-3 border-bottom">
+            <strong class="text-dark">{% if view_mode == 'day' %}Day — {{ picker_date.strftime('%A, %b %d, %Y') }}{% else %}Week — Mon {{ week_days[0].strftime('%b %d') }} – Fri {{ week_days[-1].strftime('%b %d, %Y') }}{% endif %}</strong>
+        </div>
+        <p class="sc-hint mb-0">Click a booking to open the appointment detail page. Double-booking is blocked when citizens book; overlaps here may be legacy data.</p>
+
+        <div class="sc-slot-wrap">
+            {% if view_mode == 'day' and slot_map is not none %}
+            <div class="sc-grid">
+                <div class="sc-grid-head">
+                    <div>Time</div>
+                    <div>Schedule</div>
+                </div>
+                {% for st in slot_times %}
+                {% set key = st.strftime('%H:%M') %}
+                <div class="sc-row">
+                    <div class="sc-time">{{ st.strftime('%I:%M %p') }}</div>
+                    <div class="sc-cell">
+                        {% for appt in slot_map[key] %}
+                        <a class="sc-slot-item sc-{{ appt.status }}" href="{{ url_for('office_staff.view_appointment', appointment_id=appt.id) }}">
+                            {{ appt.citizen_name }} — {{ appt.service }} ({{ appt.status|replace('_', ' ') }})
+                        </a>
+                        {% else %}
+                        <span class="text-muted small">—</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% elif view_mode == 'week' and week_slot_maps is not none %}
+            <div class="sc-grid">
+                <div class="sc-grid-head sc-week">
+                    <div>Time</div>
+                    {% for d in week_days %}
+                    <div>{{ d.strftime('%a') }}<br><span class="fw-normal">{{ d.strftime('%b %d') }}</span></div>
+                    {% endfor %}
+                </div>
+                {% for st in slot_times %}
+                {% set key = st.strftime('%H:%M') %}
+                <div class="sc-row sc-week">
+                    <div class="sc-time">{{ st.strftime('%I:%M %p') }}</div>
+                    {% for d in week_days %}
+                    <div class="sc-cell">
+                        {% for appt in week_slot_maps[d][key] %}
+                        <a class="sc-slot-item sc-{{ appt.status }}" href="{{ url_for('office_staff.view_appointment', appointment_id=appt.id) }}">
+                            {{ appt.citizen_name }} ({{ appt.status|replace('_', ' ') }})
+                        </a>
+                        {% else %}
+                        <span class="text-muted small">—</span>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="sc-card">
+        <div class="p-3 border-bottom fw-semibold"><i class="bi bi-calendar3 me-2 text-primary"></i>Upcoming schedule (next 14 days)</div>
+        {% if upcoming_side %}
+        <div class="table-responsive">
+            <table class="sc-up-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Citizen</th>
+                        <th>Service</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in upcoming_side %}
+                    <tr>
+                        <td class="text-nowrap">{{ a.appointment_date.strftime('%b %d, %Y') }}</td>
+                        <td class="text-nowrap">{{ a.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td><a href="{{ url_for('office_staff.view_appointment', appointment_id=a.id) }}">{{ a.citizen_name }}</a></td>
+                        <td>{{ a.service }}</td>
+                        <td><span class="sc-badge sc-badge-{{ a.status }}">{{ a.status|replace('_', ' ') }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted small">No upcoming appointments in the next two weeks.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

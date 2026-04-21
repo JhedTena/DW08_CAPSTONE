@@ -1,0 +1,189 @@
+<!-- Standardized Office Template for Citizen Charter -->
+<!-- This template ensures consistent design across all office sections -->
+
+<!-- Office Header Card -->
+<div class="charter-card charter-mb-6">
+    <div class="charter-card-header">
+        <h2>
+            <i class="bi bi-{{ office_icon }} me-2"></i>
+            {{ office_number }}. {{ office_name }}
+        </h2>
+        <p class="charter-text-sm mb-0 mt-2">
+            <strong>Contact:</strong> {{ office_contact }}
+        </p>
+    </div>
+</div>
+
+<!-- Service Cards Loop -->
+{% for service in services %}
+<div class="charter-card charter-service-card charter-mb-6">
+    <div class="charter-service-header">
+        <h4>
+            <i class="bi bi-{{ service.icon }} me-2"></i>
+            {{ service.number }}. {{ service.name }}
+        </h4>
+    </div>
+    <div class="charter-card-body">
+        <!-- Service Description Alert -->
+        <div class="charter-alert charter-alert-info">
+            <i class="bi bi-info-circle fs-5"></i>
+            <div>
+                <strong>Description:</strong> {{ service.description }}
+            </div>
+        </div>
+        
+        <!-- Service Details Grid -->
+        <div class="charter-row charter-mb-4">
+            <div class="charter-col charter-col-3">
+                <div class="charter-text-sm">
+                    <strong>Classification:</strong><br>
+                    <span class="charter-badge charter-badge-{{ service.classification_color }}">
+                        {{ service.classification }}
+                    </span>
+                </div>
+            </div>
+            <div class="charter-col charter-col-3">
+                <div class="charter-text-sm">
+                    <strong>Processing Time:</strong><br>
+                    <span class="charter-text-primary charter-font-semibold">{{ service.processing_time }}</span>
+                </div>
+            </div>
+            <div class="charter-col charter-col-3">
+                <div class="charter-text-sm">
+                    <strong>Fees:</strong><br>
+                    <span class="charter-text-success charter-font-semibold">{{ service.fees }}</span>
+                </div>
+            </div>
+            <div class="charter-col charter-col-3">
+                <div class="charter-text-sm">
+                    <strong>Validity:</strong><br>
+                    <span class="charter-text-info charter-font-semibold">{{ service.validity }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Requirements Section -->
+        <div class="charter-mb-4">
+            <h5 class="charter-h5">
+                <i class="bi bi-list-check me-2"></i>
+                Requirements
+            </h5>
+            <div class="charter-alert charter-alert-primary">
+                <i class="bi bi-clipboard-data fs-5"></i>
+                <div>
+                    <strong>Required Documents:</strong>
+                    <ul class="mb-0 mt-2">
+                        {% for requirement in service.requirements %}
+                        <li>{{ requirement }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Process Steps Section -->
+        <div class="charter-mb-4">
+            <h5 class="charter-h5">
+                <i class="bi bi-gear me-2"></i>
+                Process Steps
+            </h5>
+            <div class="charter-table-container">
+                <table class="charter-table">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Action</th>
+                            <th>Responsible</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for step in service.process_steps %}
+                        <tr>
+                            <td>
+                                <span class="charter-badge charter-badge-primary">{{ step.number }}</span>
+                            </td>
+                            <td>{{ step.action }}</td>
+                            <td>{{ step.responsible }}</td>
+                            <td>{{ step.duration }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        {% if service.additional_info %}
+        <div class="charter-mb-4">
+            <h5 class="charter-h5">
+                <i class="bi bi-info-square me-2"></i>
+                Additional Information
+            </h5>
+            <div class="charter-alert charter-alert-warning">
+                <i class="bi bi-lightbulb fs-5"></i>
+                <div>
+                    {{ service.additional_info }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Contact Information -->
+        <div class="charter-card-footer">
+            <div class="charter-row">
+                <div class="charter-col charter-col-6">
+                    <div class="charter-text-sm">
+                        <strong><i class="bi bi-telephone me-1"></i>Phone:</strong><br>
+                        {{ office_contact }}
+                    </div>
+                </div>
+                <div class="charter-col charter-col-6">
+                    <div class="charter-text-sm">
+                        <strong><i class="bi bi-clock me-1"></i>Office Hours:</strong><br>
+                        Monday - Friday: 8:00 AM - 5:00 PM
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Office Summary Card -->
+<div class="charter-card charter-mb-6">
+    <div class="charter-card-header">
+        <h3>
+            <i class="bi bi-bar-chart me-2"></i>
+            {{ office_name }} Summary
+        </h3>
+    </div>
+    <div class="charter-card-body">
+        <div class="charter-row">
+            <div class="charter-col charter-col-3">
+                <div class="charter-text-center">
+                    <div class="charter-h4 charter-text-primary">{{ services|length }}</div>
+                    <div class="charter-text-sm charter-text-muted">Total Services</div>
+                </div>
+            </div>
+            <div class="charter-col charter-col-3">
+                <div class="charter-text-center">
+                    <div class="charter-h4 charter-text-success">{{ simple_services_count }}</div>
+                    <div class="charter-text-sm charter-text-muted">Simple Services</div>
+                </div>
+            </div>
+            <div class="charter-col charter-col-3">
+                <div class="charter-text-center">
+                    <div class="charter-h4 charter-text-warning">{{ complex_services_count }}</div>
+                    <div class="charter-text-sm charter-text-muted">Complex Services</div>
+                </div>
+            </div>
+            <div class="charter-col charter-col-3">
+                <div class="charter-text-center">
+                    <div class="charter-h4 charter-text-info">{{ average_processing_time }}</div>
+                    <div class="charter-text-sm charter-text-muted">Avg. Processing Time</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

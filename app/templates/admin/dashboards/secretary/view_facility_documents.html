@@ -1,0 +1,166 @@
+{% extends "admin/layout.html" %}
+{% block title %}Facility Request Documents - Request #{{ request.id }}{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid vfd-minimal">
+    <div class="row">
+        <div class="col-lg-9 mx-auto">
+            <div class="vfd-card">
+                <div class="vfd-header">
+                    <h1 class="vfd-title">Facility Request Documents — Request #{{ request.id }}</h1>
+                </div>
+                <div class="vfd-body">
+                    <!-- Citizen Information -->
+                    <section class="vfd-section">
+                        <h2 class="vfd-section-title">Citizen Information</h2>
+                        <div class="vfd-table-wrap">
+                            <table class="vfd-table">
+                                <tr><th>Name</th><td>{{ citizen.get_full_name() if citizen else (request.requester_name or 'Unknown') }}</td></tr>
+                                <tr><th>Email</th><td>{{ citizen.email if citizen else 'N/A' }}</td></tr>
+                                <tr><th>Phone Number</th><td>{{ citizen.phone_number if citizen else (request.contact_number or 'N/A') }}</td></tr>
+                                {% if citizen %}
+                                <tr><th>Address</th><td>{{ citizen.get_full_address() }}</td></tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Request Information -->
+                    <section class="vfd-section">
+                        <h2 class="vfd-section-title">Request Information</h2>
+                        <div class="vfd-table-wrap">
+                            <table class="vfd-table">
+                                <tr><th>Request ID</th><td>#{{ request.id }}</td></tr>
+                                <tr><th>Facility Type</th><td>{{ (request.facility_type or 'General').replace('_', ' ').title() }}</td></tr>
+                                <tr><th>Purpose</th><td>{{ request.purpose or 'N/A' }}</td></tr>
+                                {% if request.requested_date %}
+                                <tr><th>Requested Date</th><td>{{ request.requested_date.strftime('%B %d, %Y') }}{% if request.requested_time %} at {{ request.requested_time.strftime('%I:%M %p') }}{% endif %}</td></tr>
+                                {% elif request.submitted_date %}
+                                <tr><th>Requested Date</th><td>{{ request.submitted_date.strftime('%B %d, %Y at %I:%M %p') }}</td></tr>
+                                {% endif %}
+                                {% if request.duration_hours %}
+                                <tr><th>Duration</th><td>{{ request.duration_hours }} hour(s)</td></tr>
+                                {% endif %}
+                                <tr><th>Status</th><td>{{ request.status.title() }}</td></tr>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Uploaded Documents -->
+                    <section class="vfd-section">
+                        <h2 class="vfd-section-title">Uploaded Documents</h2>
+                        <div class="vfd-doc-row">
+                            <div class="vfd-doc-card {{ 'vfd-doc-ok' if documents.request_letter else 'vfd-doc-missing' }}">
+                                <div class="vfd-doc-label">Request Letter</div>
+                                <div class="vfd-doc-body">
+                                    {% if documents.request_letter %}
+                                    <span class="vfd-doc-name">{{ documents.request_letter }}</span>
+                                    <div class="vfd-doc-actions">
+                                        <a href="{{ url_for('secretary.view_document', request_id=request.id, document_type='request_letter') }}" target="_blank" class="vfd-btn vfd-btn-view">View</a>
+                                        <a href="{{ url_for('secretary.view_document', request_id=request.id, document_type='request_letter') }}" download class="vfd-btn vfd-btn-outline">Download</a>
+                                    </div>
+                                    {% else %}
+                                    <span class="vfd-doc-missing-text">Not Uploaded</span>
+                                    <span class="vfd-doc-hint">No request letter was submitted</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Document Verification Status -->
+                    <section class="vfd-section">
+                        <h2 class="vfd-section-title">Document Verification Status</h2>
+                        <div class="vfd-status-box {{ 'vfd-status-ok' if documents.request_letter else 'vfd-status-missing' }}">
+                            {% if documents.request_letter %}
+                            <span class="vfd-status-msg">All required documents submitted.</span>
+                            {% else %}
+                            <span class="vfd-status-msg">Request Letter is missing.</span>
+                            {% endif %}
+                        </div>
+                    </section>
+
+                    <!-- Actions -->
+                    <div class="vfd-actions">
+                        <a href="{{ url_for('secretary.manage_requests') }}" class="vfd-btn vfd-btn-back">Back to Facility Requests</a>
+                        {% if request.status == 'pending' %}
+                        <button type="button" onclick="verifyRequest('facility', {{ request.id }})" class="vfd-btn vfd-btn-primary">Verify and Forward</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function verifyRequest(requestType, requestId) {
+    if (confirm('Verify and forward this request to Municipal Admin?')) {
+        let url = `/admin/secretary/facility-requests/verify/${requestId}`;
+        fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Request verified and forwarded successfully!');
+                    window.location.href = "{{ url_for('secretary.manage_requests') }}";
+                } else {
+                    alert('Error: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(() => alert('An error occurred while verifying the request.'));
+    }
+}
+</script>
+
+<style>
+.vfd-minimal {
+    --vfd-bg: #fcfcfc;
+    --vfd-card: #fff;
+    --vfd-border: #eee;
+    --vfd-text: #1a1a1a;
+    --vfd-primary: #16a34a;
+    --vfd-primary-hover: #15803d;
+}
+.vfd-minimal { background: var(--vfd-bg); padding: 1.75rem 0; min-height: 60vh; }
+.vfd-card { background: var(--vfd-card); border: 1px solid var(--vfd-border); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+.vfd-header { padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--vfd-border); background: #fefefe; }
+.vfd-title { font-size: 1.15rem; font-weight: 700; color: var(--vfd-text); margin: 0; }
+.vfd-body { padding: 1.5rem 1.75rem; }
+.vfd-section { margin-bottom: 1.75rem; }
+.vfd-section:last-of-type { margin-bottom: 0; }
+.vfd-section-title { font-size: 0.95rem; font-weight: 700; color: var(--vfd-text); margin: 0 0 0.6rem 0; }
+.vfd-table-wrap { border: 1px solid var(--vfd-border); border-radius: 8px; overflow: hidden; background: #fff; }
+.vfd-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.vfd-table th { width: 28%; padding: 0.65rem 1rem; text-align: left; font-weight: 600; color: var(--vfd-text); background: #fafafa; border-bottom: 1px solid var(--vfd-border); }
+.vfd-table td { padding: 0.65rem 1rem; color: var(--vfd-text); border-bottom: 1px solid #f5f5f5; }
+.vfd-table tr:last-child th, .vfd-table tr:last-child td { border-bottom: none; }
+.vfd-doc-row { display: flex; flex-wrap: wrap; gap: 1rem; }
+.vfd-doc-card { border: 1px solid var(--vfd-border); border-radius: 8px; overflow: hidden; background: #fff; min-width: 200px; max-width: 320px; }
+.vfd-doc-card.vfd-doc-ok { border-color: #cce5cc; }
+.vfd-doc-card.vfd-doc-missing { border-color: #f0d0d0; }
+.vfd-doc-label { padding: 0.5rem 1rem; font-size: 0.8rem; font-weight: 600; color: var(--vfd-text); background: #fafafa; border-bottom: 1px solid var(--vfd-border); }
+.vfd-doc-body { padding: 1rem; font-size: 0.875rem; color: var(--vfd-text); }
+.vfd-doc-name { display: block; margin-bottom: 0.5rem; }
+.vfd-doc-missing-text { display: block; color: #b91c1c; font-weight: 500; }
+.vfd-doc-hint { display: block; font-size: 0.8125rem; color: #666; margin-top: 0.25rem; }
+.vfd-doc-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+.vfd-status-box { padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.875rem; border: 1px solid; }
+.vfd-status-ok { background: #f0f9f0; border-color: #cce5cc; color: var(--vfd-text); }
+.vfd-status-missing { background: #fef5f5; border-color: #f0d0d0; color: #b91c1c; }
+.vfd-status-msg { font-weight: 500; }
+.vfd-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--vfd-border); }
+.vfd-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.875rem; font-weight: 500; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+.vfd-btn-back { background: #f5f5f5; color: var(--vfd-text); border-color: #ddd; }
+.vfd-btn-back:hover { background: #eee; color: var(--vfd-text); }
+.vfd-btn-primary { background: var(--vfd-primary); color: #fff; border-color: var(--vfd-primary); }
+.vfd-btn-primary:hover { background: var(--vfd-primary-hover); color: #fff; border-color: var(--vfd-primary-hover); }
+.vfd-btn-view { background: var(--vfd-primary); color: #fff; border-color: var(--vfd-primary); }
+.vfd-btn-view:hover { background: var(--vfd-primary-hover); color: #fff; }
+.vfd-btn-outline { background: #fff; color: var(--vfd-text); border-color: #bbb; }
+.vfd-btn-outline:hover { background: #f5f5f5; color: var(--vfd-text); }
+</style>
+{% endblock %}

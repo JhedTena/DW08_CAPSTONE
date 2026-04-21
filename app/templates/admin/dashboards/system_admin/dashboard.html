@@ -1,0 +1,354 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+  .sa-dashboard-page {
+    background: #f5f7fa;
+    min-height: 100%;
+    padding: 0.25rem 0 1rem;
+  }
+  .sa-dashboard-page .sa-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+  }
+  .sa-dashboard-page .sa-card-header {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 1rem 1.25rem;
+  }
+  .sa-dashboard-page .sa-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+  }
+  .sa-dashboard-page .sa-kpi-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+  }
+  .sa-dashboard-page .sa-kpi-sub {
+    font-size: 0.8125rem;
+    color: #94a3b8;
+  }
+  .sa-dashboard-page .chart-wrap {
+    position: relative;
+    height: 240px;
+  }
+  .sa-dashboard-page .chart-wrap--tall {
+    height: 280px;
+  }
+</style>
+{% endblock %}
+
+{% block system_admin_content %}
+<div class="sa-dashboard-page">
+  <!-- 1. Header + controls -->
+  <div class="sa-card mb-4">
+    <div class="sa-card-header d-flex flex-wrap align-items-start justify-content-between gap-3">
+      <div>
+        <h1 class="h4 mb-1 text-dark">Dashboard</h1>
+        <p class="text-muted mb-0 small">Monitor overall system performance, users, and service activity.</p>
+      </div>
+      <form method="get" action="{{ url_for('system_admin.dashboard') }}" class="d-flex flex-wrap align-items-end gap-2">
+        <div>
+          <label class="form-label small text-muted mb-0">Date from</label>
+          <input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from_str }}">
+        </div>
+        <div>
+          <label class="form-label small text-muted mb-0">Date to</label>
+          <input type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to_str }}">
+        </div>
+        <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+        <a href="{{ url_for('system_admin.dashboard') }}" class="btn btn-sm btn-outline-secondary" title="Reset to last 30 days">Reset</a>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="location.reload();" title="Refresh data">
+          <i class="bi bi-arrow-clockwise"></i> Refresh data
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. KPI cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-2">
+      <div class="sa-card p-3 h-100">
+        <div class="sa-kpi-label">Total users</div>
+        <div class="sa-kpi-value">{{ total_user_accounts }}</div>
+        <div class="sa-kpi-sub">All accounts</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="sa-card p-3 h-100">
+        <div class="sa-kpi-label">Total citizens</div>
+        <div class="sa-kpi-value">{{ total_citizens }}</div>
+        <div class="sa-kpi-sub">Registered</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="sa-card p-3 h-100">
+        <div class="sa-kpi-label">Total staff</div>
+        <div class="sa-kpi-value">{{ total_staff }}</div>
+        <div class="sa-kpi-sub">System users</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="sa-card p-3 h-100">
+        <div class="sa-kpi-label">Total requests</div>
+        <div class="sa-kpi-value">{{ total_requests_in_range }}</div>
+        <div class="sa-kpi-sub">In selected range</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="sa-card p-3 h-100">
+        <div class="sa-kpi-label">Active requests</div>
+        <div class="sa-kpi-value text-primary">{{ active_requests }}</div>
+        <div class="sa-kpi-sub">Open pipeline</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="sa-card p-3 h-100">
+        <div class="sa-kpi-label">Completed</div>
+        <div class="sa-kpi-value text-success">{{ completed_requests }}</div>
+        <div class="sa-kpi-sub">Finished</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. System status -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="sa-card p-3 h-100 d-flex align-items-center justify-content-between">
+        <div>
+          <div class="sa-kpi-label">Active sessions</div>
+          <div class="sa-kpi-value">{{ active_sessions }}</div>
+          <div class="sa-kpi-sub">Login in last 24h</div>
+        </div>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2">Online</span>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sa-card p-3 h-100 d-flex align-items-center justify-content-between">
+        <div>
+          <div class="sa-kpi-label">System status</div>
+          <div class="sa-kpi-value">Running</div>
+          <div class="sa-kpi-sub">Application</div>
+        </div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">OK</span>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sa-card p-3 h-100 d-flex align-items-center justify-content-between">
+        <div>
+          <div class="sa-kpi-label">Database status</div>
+          <div class="sa-kpi-value">{{ db_status }}</div>
+          <div class="sa-kpi-sub">Connection</div>
+        </div>
+        <span class="badge {% if db_status == 'Connected' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-danger-subtle text-danger{% endif %} rounded-pill px-3 py-2">{{ db_status }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Quick actions -->
+  <div class="sa-card mb-4 p-3">
+    <div class="sa-kpi-label mb-2">Quick actions</div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('system_admin.users') }}" class="btn btn-sm btn-primary"><i class="bi bi-person-plus me-1"></i>Add user</a>
+      <a href="{{ url_for('admin.municipal_services') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-grid-1x2 me-1"></i>Manage services</a>
+      <a href="{{ url_for('system_admin.backup') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-cloud-arrow-down me-1"></i>Backup system</a>
+      <a href="{{ url_for('system_admin.activity_logs') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-journal-text me-1"></i>View logs</a>
+    </div>
+  </div>
+
+  <!-- 5–6. Charts row -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="sa-card h-100">
+        <div class="sa-card-header">
+          <h2 class="h6 mb-0">User distribution</h2>
+          <p class="small text-muted mb-0">Citizens vs staff</p>
+        </div>
+        <div class="p-3">
+          <div class="chart-wrap"><canvas id="chartUserDist"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="sa-card h-100">
+        <div class="sa-card-header">
+          <h2 class="h6 mb-0">Service request distribution</h2>
+          <p class="small text-muted mb-0">Volume by service type (all time)</p>
+        </div>
+        <div class="p-3">
+          <div class="chart-wrap"><canvas id="chartServiceDist"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7–8. Line + pie -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="sa-card h-100">
+        <div class="sa-card-header">
+          <h2 class="h6 mb-0">Monthly activity</h2>
+          <p class="small text-muted mb-0">Requests submitted per month (last 6 months)</p>
+        </div>
+        <div class="p-3">
+          <div class="chart-wrap chart-wrap--tall"><canvas id="chartMonthly"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="sa-card h-100">
+        <div class="sa-card-header">
+          <h2 class="h6 mb-0">Status breakdown</h2>
+          <p class="small text-muted mb-0">Across services (normalized)</p>
+        </div>
+        <div class="p-3">
+          <div class="chart-wrap"><canvas id="chartStatus"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Latest activity -->
+  <div class="sa-card mb-4">
+    <div class="sa-card-header">
+      <h2 class="h6 mb-0">Latest system activity</h2>
+      <p class="small text-muted mb-0">From audit log in selected date range</p>
+    </div>
+    <div class="table-responsive p-0">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Type</th>
+            <th>User</th>
+            <th>Action</th>
+            <th class="pe-4">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if activity_rows %}
+            {% for row in activity_rows %}
+            <tr>
+              <td class="ps-4"><span class="badge bg-light text-dark border">{{ row.type }}</span></td>
+              <td>{{ row.user }}</td>
+              <td class="small text-muted">{{ row.action }}</td>
+              <td class="pe-4 text-nowrap small">{{ row.date.strftime('%b %d, %Y %H:%M') if row.date else '—' }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No activity in this range.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 10. Alerts -->
+  <div class="sa-card p-3">
+    <div class="sa-kpi-label mb-2">Notifications / alerts</div>
+    <ul class="list-unstyled mb-0 small">
+      <li class="mb-2"><i class="bi bi-person-plus text-primary me-2"></i><strong>{{ new_staff_week + new_citizens_week }}</strong> new account(s) registered in the last 7 days (staff: {{ new_staff_week }}, citizens: {{ new_citizens_week }}).</li>
+      <li class="mb-2"><i class="bi bi-shield-exclamation text-warning me-2"></i><strong>{{ failed_logins }}</strong> failed login attempt(s) recorded (last 7 days).</li>
+      <li class="mb-0"><i class="bi bi-gear text-secondary me-2"></i><strong>{{ system_updates }}</strong> system-related audit event(s) (config / backup / maintenance, last 7 days).</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const palette = {
+    primary: '#2563eb',
+    slate: '#64748b',
+    success: '#16a34a',
+    warning: '#ca8a04',
+    danger: '#dc2626',
+    violet: '#7c3aed',
+    cyan: '#0891b2',
+  };
+
+  const userData = {{ chart_user | tojson }};
+  const serviceData = {{ chart_services | tojson }};
+  const monthlyData = {{ chart_monthly | tojson }};
+  const statusData = {{ chart_status | tojson }};
+
+  const commonOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+  };
+
+  new Chart(document.getElementById('chartUserDist'), {
+    type: 'doughnut',
+    data: {
+      labels: userData.labels,
+      datasets: [{
+        data: userData.data,
+        backgroundColor: [palette.primary, palette.slate],
+        borderWidth: 0,
+      }],
+    },
+    options: { ...commonOpts },
+  });
+
+  new Chart(document.getElementById('chartServiceDist'), {
+    type: 'doughnut',
+    data: {
+      labels: serviceData.labels,
+      datasets: [{
+        data: serviceData.data,
+        backgroundColor: [palette.primary, palette.violet, palette.cyan, palette.warning],
+        borderWidth: 0,
+      }],
+    },
+    options: { ...commonOpts },
+  });
+
+  new Chart(document.getElementById('chartMonthly'), {
+    type: 'line',
+    data: {
+      labels: monthlyData.labels,
+      datasets: [{
+        label: 'Requests',
+        data: monthlyData.data,
+        borderColor: palette.primary,
+        backgroundColor: 'rgba(37, 99, 235, 0.08)',
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0 } },
+        x: { grid: { display: false } },
+      },
+      plugins: { legend: { display: false } },
+    },
+  });
+
+  new Chart(document.getElementById('chartStatus'), {
+    type: 'pie',
+    data: {
+      labels: statusData.labels,
+      datasets: [{
+        data: statusData.data,
+        backgroundColor: [palette.warning, palette.primary, palette.success, palette.danger],
+        borderWidth: 0,
+      }],
+    },
+    options: { ...commonOpts },
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,526 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="2540" viewBox="0 0 1920 2540">
+  <defs>
+    <style>
+      .title-main { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 38px; font-weight: 700; fill: #0B3D91; letter-spacing: 0.5px; }
+      .subtitle-main { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 18px; fill: #6B7280; }
+      .section-title { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 20px; font-weight: 700; fill: #0B3D91; }
+      .description { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 15px; fill: #4B5563; }
+      .step-text { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 13px; fill: #1F2937; }
+      .step-label { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 11px; font-weight: 700; fill: #0B3D91; text-transform: uppercase; letter-spacing: 0.5px; }
+      .requirement { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 12px; fill: #374151; }
+      .requirement-label { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 11px; font-weight: 600; fill: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; }
+      .total { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 15px; font-weight: 700; fill: #0B3D91; }
+      .footer-text { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 13px; fill: #6B7280; }
+      .footer-title { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 14px; font-weight: 600; fill: #4B5563; }
+      .card-bg { fill: #FFFFFF; stroke: #D1D5DB; stroke-width: 1.5; }
+      .step-card { fill: #FFFFFF; stroke: #E5E7EB; stroke-width: 1; }
+      .step-number { font-family: 'Arial', 'Helvetica', sans-serif; font-size: 11px; font-weight: 700; fill: #FFFFFF; }
+      .icon-gradient { fill: url(#iconGradient); }
+      .header-gradient { fill: url(#headerGradient); }
+      .total-gradient { fill: url(#totalGradient); }
+    </style>
+    
+    <linearGradient id="iconGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#0B3D91;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1E5AA8;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="headerGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#F9FAFB;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#F3F4F6;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="totalGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#E6F2FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#D6E8FF;stop-opacity:1" />
+    </linearGradient>
+    
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+      <feOffset dx="0" dy="2" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.3"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="2540" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <rect x="40" y="40" width="1840" height="110" rx="10" class="header-gradient card-bg" filter="url(#shadow)"/>
+  <text x="960" y="90" class="title-main" text-anchor="middle">OFFICE OF THE MUNICIPAL ASSESSOR</text>
+  <text x="960" y="120" class="subtitle-main" text-anchor="middle">Municipal Government of Nagcarlan</text>
+
+  <!-- Row 1: Services 1-3 -->
+  <!-- Service 1: Certificate of No Improvement -->
+  <rect x="40" y="180" width="600" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  <circle cx="340" cy="250" r="32" class="icon-gradient"/>
+  <rect x="325" y="235" width="30" height="30" rx="4" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <path d="M 330 240 L 350 260 M 350 240 L 330 260" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <text x="340" y="310" class="section-title" text-anchor="middle">CERTIFICATE OF</text>
+  <text x="340" y="335" class="section-title" text-anchor="middle">NO IMPROVEMENT</text>
+  <text x="340" y="360" class="description" text-anchor="middle">No building on property</text>
+  
+  <!-- Requirements -->
+  <rect x="60" y="385" width="560" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="70" y="410" class="requirement-label">Requirements</text>
+  <circle cx="75" cy="430" r="3" fill="#0B3D91"/>
+  <text x="85" y="435" class="requirement">Request form / Written request</text>
+  <circle cx="75" cy="450" r="3" fill="#0B3D91"/>
+  <text x="85" y="455" class="requirement">Government I.D. (photocopy)</text>
+  <circle cx="75" cy="470" r="3" fill="#0B3D91"/>
+  <text x="85" y="475" class="requirement">SPA / Authorization (if applicable)</text>
+  
+  <!-- Steps -->
+  <rect x="60" y="505" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="535" r="12" class="icon-gradient"/>
+  <text x="85" y="540" class="step-number" text-anchor="middle">1</text>
+  <text x="105" y="530" class="step-label">Step 1</text>
+  <text x="105" y="550" class="step-text">Present requirements → Verify records</text>
+  <text x="600" y="550" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">30 min</text>
+  
+  <rect x="60" y="580" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="610" r="12" class="icon-gradient"/>
+  <text x="85" y="615" class="step-number" text-anchor="middle">2</text>
+  <text x="105" y="605" class="step-label">Step 2</text>
+  <text x="105" y="625" class="step-text">Ocular inspection (if necessary)</text>
+  <text x="600" y="625" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">120 min</text>
+  
+  <rect x="60" y="655" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="685" r="12" class="icon-gradient"/>
+  <text x="85" y="690" class="step-number" text-anchor="middle">3</text>
+  <text x="105" y="680" class="step-label">Step 3</text>
+  <text x="105" y="700" class="step-text">Pay fees at Treasurer → Process payment</text>
+  <text x="600" y="700" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">₱80 • 30 min</text>
+  
+  <rect x="60" y="730" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="760" r="12" class="icon-gradient"/>
+  <text x="85" y="765" class="step-number" text-anchor="middle">4</text>
+  <text x="105" y="755" class="step-label">Step 4</text>
+  <text x="105" y="775" class="step-text">Present OR → Print certification</text>
+  <text x="600" y="775" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">10 min</text>
+  
+  <rect x="60" y="805" width="560" height="55" rx="8" class="total-gradient card-bg"/>
+  <text x="340" y="835" class="total" text-anchor="middle">Total: ₱80.00 • 200 minutes</text>
+
+  <!-- Service 2: Certificate of No Property -->
+  <rect x="660" y="180" width="600" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  <circle cx="960" cy="250" r="32" class="icon-gradient"/>
+  <rect x="945" y="235" width="30" height="30" rx="4" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <circle cx="960" cy="250" r="10" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <text x="960" y="310" class="section-title" text-anchor="middle">CERTIFICATE OF</text>
+  <text x="960" y="335" class="section-title" text-anchor="middle">NO PROPERTY</text>
+  <text x="960" y="360" class="description" text-anchor="middle">No property record exists</text>
+  
+  <!-- Requirements -->
+  <rect x="680" y="385" width="560" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="690" y="410" class="requirement-label">Requirements</text>
+  <circle cx="695" cy="430" r="3" fill="#0B3D91"/>
+  <text x="705" y="435" class="requirement">Request form / Written request</text>
+  <circle cx="695" cy="450" r="3" fill="#0B3D91"/>
+  <text x="705" y="455" class="requirement">Government I.D. (photocopy)</text>
+  <circle cx="695" cy="470" r="3" fill="#0B3D91"/>
+  <text x="705" y="475" class="requirement">SPA / Authorization (if applicable)</text>
+  
+  <!-- Steps -->
+  <rect x="680" y="505" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="535" r="12" class="icon-gradient"/>
+  <text x="705" y="540" class="step-number" text-anchor="middle">1</text>
+  <text x="725" y="530" class="step-label">Step 1</text>
+  <text x="725" y="550" class="step-text">Present requirements → Verify records</text>
+  <text x="1220" y="550" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">30 min</text>
+  
+  <rect x="680" y="580" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="610" r="12" class="icon-gradient"/>
+  <text x="705" y="615" class="step-number" text-anchor="middle">2</text>
+  <text x="725" y="605" class="step-label">Step 2</text>
+  <text x="725" y="625" class="step-text">Pay fees at Treasurer → Process payment</text>
+  <text x="1220" y="625" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">₱80 • 30 min</text>
+  
+  <rect x="680" y="655" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="685" r="12" class="icon-gradient"/>
+  <text x="705" y="690" class="step-number" text-anchor="middle">3</text>
+  <text x="725" y="680" class="step-label">Step 3</text>
+  <text x="725" y="700" class="step-text">Present OR → Print certification</text>
+  <text x="1220" y="700" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">10 min</text>
+  
+  <rect x="680" y="730" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="760" r="12" class="icon-gradient"/>
+  <text x="705" y="765" class="step-number" text-anchor="middle">4</text>
+  <text x="725" y="755" class="step-label">Step 4</text>
+  <text x="725" y="775" class="step-text">Receive document → Fill CSM Form</text>
+  <text x="1220" y="775" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">10 min</text>
+  
+  <rect x="680" y="805" width="560" height="55" rx="8" class="total-gradient card-bg"/>
+  <text x="960" y="835" class="total" text-anchor="middle">Total: ₱80.00 • 80 minutes</text>
+
+  <!-- Service 3: Certified True Copy of Tax Declaration -->
+  <rect x="1280" y="180" width="600" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  <circle cx="1580" cy="250" r="32" class="icon-gradient"/>
+  <rect x="1565" y="235" width="30" height="30" rx="4" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <path d="M 1570 240 L 1585 255 L 1595 245" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="1580" y="310" class="section-title" text-anchor="middle" font-size="18px">CERTIFIED TRUE COPY</text>
+  <text x="1580" y="335" class="section-title" text-anchor="middle" font-size="18px">OF TAX DECLARATION</text>
+  <text x="1580" y="360" class="description" text-anchor="middle">Official copy of tax record</text>
+  
+  <!-- Requirements -->
+  <rect x="1300" y="385" width="560" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="1310" y="410" class="requirement-label">Requirements</text>
+  <circle cx="1315" cy="430" r="3" fill="#0B3D91"/>
+  <text x="1325" y="435" class="requirement">Request form / Written request</text>
+  <circle cx="1315" cy="450" r="3" fill="#0B3D91"/>
+  <text x="1325" y="455" class="requirement">Government I.D. (photocopy)</text>
+  <circle cx="1315" cy="470" r="3" fill="#0B3D91"/>
+  <text x="1325" y="475" class="requirement">SPA / Authorization (if applicable)</text>
+  
+  <!-- Steps -->
+  <rect x="1300" y="505" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="535" r="12" class="icon-gradient"/>
+  <text x="1325" y="540" class="step-number" text-anchor="middle">1</text>
+  <text x="1345" y="530" class="step-label">Step 1</text>
+  <text x="1345" y="550" class="step-text">Present requirements → Verify records</text>
+  <text x="1840" y="550" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">30 min</text>
+  
+  <rect x="1300" y="580" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="610" r="12" class="icon-gradient"/>
+  <text x="1325" y="615" class="step-number" text-anchor="middle">2</text>
+  <text x="1345" y="605" class="step-label">Step 2</text>
+  <text x="1345" y="625" class="step-text">Pay fees at Treasurer → Process payment</text>
+  <text x="1840" y="625" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">₱130 • 30 min</text>
+  
+  <rect x="1300" y="655" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="685" r="12" class="icon-gradient"/>
+  <text x="1325" y="690" class="step-number" text-anchor="middle">3</text>
+  <text x="1345" y="680" class="step-label">Step 3</text>
+  <text x="1345" y="700" class="step-text">Present OR → Print certification</text>
+  <text x="1840" y="700" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">10 min</text>
+  
+  <rect x="1300" y="730" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="760" r="12" class="icon-gradient"/>
+  <text x="1325" y="765" class="step-number" text-anchor="middle">4</text>
+  <text x="1345" y="755" class="step-label">Step 4</text>
+  <text x="1345" y="775" class="step-text">Receive document → Fill CSM Form</text>
+  <text x="1840" y="775" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">10 min</text>
+  
+  <rect x="1300" y="805" width="560" height="55" rx="8" class="total-gradient card-bg"/>
+  <text x="1580" y="835" class="total" text-anchor="middle">Total: ₱130.00 • 80 minutes</text>
+
+  <!-- Row 2: Services 4-6 -->
+  <!-- Service 4: MERALCO Certification -->
+  <rect x="40" y="930" width="600" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  <circle cx="340" cy="1000" r="32" class="icon-gradient"/>
+  <path d="M 330 985 L 340 975 L 350 985 M 340 975 L 340 1010 M 335 1005 L 340 1010 L 345 1005" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="340" y="1060" class="section-title" text-anchor="middle">MERALCO</text>
+  <text x="340" y="1085" class="section-title" text-anchor="middle">CERTIFICATION</text>
+  <text x="340" y="1110" class="description" text-anchor="middle">Electric utility certification</text>
+  
+  <!-- Requirements -->
+  <rect x="60" y="1135" width="560" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="70" y="1160" class="requirement-label">Requirements</text>
+  <circle cx="75" cy="1180" r="3" fill="#0B3D91"/>
+  <text x="85" y="1185" class="requirement">Request form / Written request</text>
+  <circle cx="75" cy="1200" r="3" fill="#0B3D91"/>
+  <text x="85" y="1205" class="requirement">Government I.D. (photocopy)</text>
+  <circle cx="75" cy="1220" r="3" fill="#0B3D91"/>
+  <text x="85" y="1225" class="requirement">SPA / Authorization (if applicable)</text>
+  
+  <!-- Steps -->
+  <rect x="60" y="1255" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="1285" r="12" class="icon-gradient"/>
+  <text x="85" y="1290" class="step-number" text-anchor="middle">1</text>
+  <text x="105" y="1280" class="step-label">Step 1</text>
+  <text x="105" y="1300" class="step-text">Present requirements → Verify records</text>
+  <text x="600" y="1300" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">30 min</text>
+  
+  <rect x="60" y="1330" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="1360" r="12" class="icon-gradient"/>
+  <text x="85" y="1365" class="step-number" text-anchor="middle">2</text>
+  <text x="105" y="1355" class="step-label">Step 2</text>
+  <text x="105" y="1375" class="step-text">Pay fees at Treasurer → Process payment</text>
+  <text x="600" y="1375" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">₱130 • 30 min</text>
+  
+  <rect x="60" y="1405" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="1435" r="12" class="icon-gradient"/>
+  <text x="85" y="1440" class="step-number" text-anchor="middle">3</text>
+  <text x="105" y="1430" class="step-label">Step 3</text>
+  <text x="105" y="1450" class="step-text">Present OR → Print certification</text>
+  <text x="600" y="1450" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">10 min</text>
+  
+  <rect x="60" y="1480" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="1510" r="12" class="icon-gradient"/>
+  <text x="85" y="1515" class="step-number" text-anchor="middle">4</text>
+  <text x="105" y="1505" class="step-label">Step 4</text>
+  <text x="105" y="1525" class="step-text">Receive document → Fill CSM Form</text>
+  <text x="600" y="1525" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">10 min</text>
+  
+  <rect x="60" y="1555" width="560" height="55" rx="8" class="total-gradient card-bg"/>
+  <text x="340" y="1585" class="total" text-anchor="middle">Total: ₱130.00 • 80 minutes</text>
+
+  <!-- Service 5: Transfer of Tax Declaration -->
+  <rect x="660" y="930" width="600" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  <circle cx="960" cy="1000" r="32" class="icon-gradient"/>
+  <rect x="945" y="985" width="30" height="30" rx="4" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <path d="M 955 990 L 970 1005 M 950 1005 L 965 990" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="960" y="1060" class="section-title" text-anchor="middle">TRANSFER OF</text>
+  <text x="960" y="1085" class="section-title" text-anchor="middle">TAX DECLARATION</text>
+  <text x="960" y="1110" class="description" text-anchor="middle">Property ownership transfer</text>
+  
+  <!-- Requirements -->
+  <rect x="680" y="1135" width="560" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="690" y="1160" class="requirement-label">Requirements</text>
+  <circle cx="695" cy="1180" r="3" fill="#0B3D91"/>
+  <text x="705" y="1185" class="requirement">Request form / Written request</text>
+  <circle cx="695" cy="1200" r="3" fill="#0B3D91"/>
+  <text x="705" y="1205" class="requirement">Deed of Conveyance (notarized)</text>
+  <circle cx="695" cy="1220" r="3" fill="#0B3D91"/>
+  <text x="705" y="1225" class="requirement">Government I.D. (photocopy)</text>
+  
+  <!-- Steps -->
+  <rect x="680" y="1255" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="1285" r="12" class="icon-gradient"/>
+  <text x="705" y="1290" class="step-number" text-anchor="middle">1</text>
+  <text x="725" y="1280" class="step-label">Step 1</text>
+  <text x="725" y="1300" class="step-text">Present requirements → Verify records</text>
+  <text x="1220" y="1300" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">60 min</text>
+  
+  <rect x="680" y="1330" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="1360" r="12" class="icon-gradient"/>
+  <text x="705" y="1365" class="step-number" text-anchor="middle">2</text>
+  <text x="725" y="1355" class="step-label">Step 2</text>
+  <text x="725" y="1375" class="step-text">Pay fees at Treasurer → Process payment</text>
+  <text x="1220" y="1375" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">Variable • 30 min</text>
+  
+  <rect x="680" y="1405" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="1435" r="12" class="icon-gradient"/>
+  <text x="705" y="1440" class="step-number" text-anchor="middle">3</text>
+  <text x="725" y="1430" class="step-label">Step 3</text>
+  <text x="725" y="1450" class="step-text">Process transfer → Update records</text>
+  <text x="1220" y="1450" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">90 min</text>
+  
+  <rect x="680" y="1480" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="1510" r="12" class="icon-gradient"/>
+  <text x="705" y="1515" class="step-number" text-anchor="middle">4</text>
+  <text x="725" y="1505" class="step-label">Step 4</text>
+  <text x="725" y="1525" class="step-text">Receive document → Fill CSM Form</text>
+  <text x="1220" y="1525" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">30 min</text>
+  
+  <rect x="680" y="1555" width="560" height="55" rx="8" class="total-gradient card-bg"/>
+  <text x="960" y="1585" class="total" text-anchor="middle">Total: Variable • 210 minutes</text>
+
+  <!-- Service 6: Issuance of Tax Declaration (First Time) -->
+  <rect x="1280" y="930" width="600" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  <circle cx="1580" cy="1000" r="32" class="icon-gradient"/>
+  <rect x="1565" y="985" width="30" height="30" rx="4" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <path d="M 1570 990 L 1590 990 M 1580 980 L 1580 1010" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="1580" y="1060" class="section-title" text-anchor="middle" font-size="18px">ISSUANCE OF TAX</text>
+  <text x="1580" y="1085" class="section-title" text-anchor="middle" font-size="18px">DECLARATION (FIRST TIME)</text>
+  <text x="1580" y="1110" class="description" text-anchor="middle">New property registration</text>
+  
+  <!-- Requirements -->
+  <rect x="1300" y="1135" width="560" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="1310" y="1160" class="requirement-label">Requirements</text>
+  <circle cx="1315" cy="1180" r="3" fill="#0B3D91"/>
+  <text x="1325" y="1185" class="requirement">Request form / Written request</text>
+  <circle cx="1315" cy="1200" r="3" fill="#0B3D91"/>
+  <text x="1325" y="1205" class="requirement">Title / Deed of Sale</text>
+  <circle cx="1315" cy="1220" r="3" fill="#0B3D91"/>
+  <text x="1325" y="1225" class="requirement">Government I.D. (photocopy)</text>
+  
+  <!-- Steps -->
+  <rect x="1300" y="1255" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="1285" r="12" class="icon-gradient"/>
+  <text x="1325" y="1290" class="step-number" text-anchor="middle">1</text>
+  <text x="1345" y="1280" class="step-label">Step 1</text>
+  <text x="1345" y="1300" class="step-text">Present requirements → Verify records</text>
+  <text x="1840" y="1300" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">60 min</text>
+  
+  <rect x="1300" y="1330" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="1360" r="12" class="icon-gradient"/>
+  <text x="1325" y="1365" class="step-number" text-anchor="middle">2</text>
+  <text x="1345" y="1355" class="step-label">Step 2</text>
+  <text x="1345" y="1375" class="step-text">Ocular inspection → Assessment</text>
+  <text x="1840" y="1375" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">120 min</text>
+  
+  <rect x="1300" y="1405" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="1435" r="12" class="icon-gradient"/>
+  <text x="1325" y="1440" class="step-number" text-anchor="middle">3</text>
+  <text x="1345" y="1430" class="step-label">Step 3</text>
+  <text x="1345" y="1450" class="step-text">Process &amp; issue tax declaration</text>
+  <text x="1840" y="1450" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">90 min</text>
+  
+  <rect x="1300" y="1480" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="1510" r="12" class="icon-gradient"/>
+  <text x="1325" y="1515" class="step-number" text-anchor="middle">4</text>
+  <text x="1345" y="1505" class="step-label">Step 4</text>
+  <text x="1345" y="1525" class="step-text">Receive document → Fill CSM Form</text>
+  <text x="1840" y="1525" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">30 min</text>
+  
+  <rect x="1300" y="1555" width="560" height="55" rx="8" class="total-gradient card-bg"/>
+  <text x="1580" y="1585" class="total" text-anchor="middle">Total: None • 300 minutes</text>
+
+  <!-- Row 3: Services 7-9 -->
+  <!-- Service 7: Adjustment of Area -->
+  <rect x="40" y="1680" width="600" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  <circle cx="340" cy="1750" r="32" class="icon-gradient"/>
+  <rect x="325" y="1735" width="30" height="30" rx="4" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <path d="M 330 1740 L 335 1740 M 330 1760 L 335 1760 M 340 1740 L 340 1760" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="340" y="1810" class="section-title" text-anchor="middle">ADJUSTMENT</text>
+  <text x="340" y="1835" class="section-title" text-anchor="middle">OF AREA</text>
+  <text x="340" y="1860" class="description" text-anchor="middle">Property area correction</text>
+  
+  <!-- Requirements -->
+  <rect x="60" y="1885" width="560" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="70" y="1910" class="requirement-label">Requirements</text>
+  <circle cx="75" cy="1930" r="3" fill="#0B3D91"/>
+  <text x="85" y="1935" class="requirement">Request form / Written request</text>
+  <circle cx="75" cy="1950" r="3" fill="#0B3D91"/>
+  <text x="85" y="1955" class="requirement">Survey plan / Sketch</text>
+  <circle cx="75" cy="1970" r="3" fill="#0B3D91"/>
+  <text x="85" y="1975" class="requirement">Government I.D. (photocopy)</text>
+  
+  <!-- Steps -->
+  <rect x="60" y="2005" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="2035" r="12" class="icon-gradient"/>
+  <text x="85" y="2040" class="step-number" text-anchor="middle">1</text>
+  <text x="105" y="2030" class="step-label">Step 1</text>
+  <text x="105" y="2050" class="step-text">Present requirements → Verify records</text>
+  <text x="600" y="2050" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">60 min</text>
+  
+  <rect x="60" y="2080" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="2110" r="12" class="icon-gradient"/>
+  <text x="85" y="2115" class="step-number" text-anchor="middle">2</text>
+  <text x="105" y="2105" class="step-label">Step 2</text>
+  <text x="105" y="2125" class="step-text">Ocular inspection → Measurement</text>
+  <text x="600" y="2125" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">120 min</text>
+  
+  <rect x="60" y="2155" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="2185" r="12" class="icon-gradient"/>
+  <text x="85" y="2190" class="step-number" text-anchor="middle">3</text>
+  <text x="105" y="2180" class="step-label">Step 3</text>
+  <text x="105" y="2200" class="step-text">Process adjustment → Update records</text>
+  <text x="600" y="2200" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">75 min</text>
+  
+  <rect x="60" y="2230" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="85" cy="2260" r="12" class="icon-gradient"/>
+  <text x="85" y="2265" class="step-number" text-anchor="middle">4</text>
+  <text x="105" y="2255" class="step-label">Step 4</text>
+  <text x="105" y="2275" class="step-text">Receive document → Fill CSM Form</text>
+  <text x="600" y="2275" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">30 min</text>
+  
+  <rect x="60" y="2305" width="560" height="55" rx="8" class="total-gradient card-bg"/>
+  <text x="340" y="2335" class="total" text-anchor="middle">Total: None • 285 minutes</text>
+
+  <!-- Service 8: Subdivision/Consolidation -->
+  <rect x="660" y="1680" width="600" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  <circle cx="960" cy="1750" r="32" class="icon-gradient"/>
+  <rect x="945" y="1735" width="30" height="30" rx="4" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+  <path d="M 950 1740 L 965 1740 L 965 1755 L 950 1755 Z M 970 1740 L 975 1740 L 975 1755 L 970 1755 Z" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+  <text x="960" y="1810" class="section-title" text-anchor="middle">SUBDIVISION/</text>
+  <text x="960" y="1835" class="section-title" text-anchor="middle">CONSOLIDATION</text>
+  <text x="960" y="1860" class="description" text-anchor="middle">Property division / merger</text>
+  
+  <!-- Requirements -->
+  <rect x="680" y="1885" width="560" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="690" y="1910" class="requirement-label">Requirements</text>
+  <circle cx="695" cy="1930" r="3" fill="#0B3D91"/>
+  <text x="705" y="1935" class="requirement">Request form / Written request</text>
+  <circle cx="695" cy="1950" r="3" fill="#0B3D91"/>
+  <text x="705" y="1955" class="requirement">Survey plan / Subdivision plan</text>
+  <circle cx="695" cy="1970" r="3" fill="#0B3D91"/>
+  <text x="705" y="1975" class="requirement">Government I.D. (photocopy)</text>
+  
+  <!-- Steps -->
+  <rect x="680" y="2005" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="2035" r="12" class="icon-gradient"/>
+  <text x="705" y="2040" class="step-number" text-anchor="middle">1</text>
+  <text x="725" y="2030" class="step-label">Step 1</text>
+  <text x="725" y="2050" class="step-text">Present requirements → Verify records</text>
+  <text x="1220" y="2050" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">60 min</text>
+  
+  <rect x="680" y="2080" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="2110" r="12" class="icon-gradient"/>
+  <text x="705" y="2115" class="step-number" text-anchor="middle">2</text>
+  <text x="725" y="2105" class="step-label">Step 2</text>
+  <text x="725" y="2125" class="step-text">Ocular inspection → Verification</text>
+  <text x="1220" y="2125" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">90 min</text>
+  
+  <rect x="680" y="2155" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="2185" r="12" class="icon-gradient"/>
+  <text x="705" y="2190" class="step-number" text-anchor="middle">3</text>
+  <text x="725" y="2180" class="step-label">Step 3</text>
+  <text x="725" y="2200" class="step-text">Process subdivision/consolidation</text>
+  <text x="1220" y="2200" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">60 min</text>
+  
+  <rect x="680" y="2230" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="705" cy="2260" r="12" class="icon-gradient"/>
+  <text x="705" y="2265" class="step-number" text-anchor="middle">4</text>
+  <text x="725" y="2255" class="step-label">Step 4</text>
+  <text x="725" y="2275" class="step-text">Receive document → Fill CSM Form</text>
+  <text x="1220" y="2275" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">30 min</text>
+  
+  <rect x="680" y="2305" width="560" height="55" rx="8" class="total-gradient card-bg"/>
+  <text x="960" y="2335" class="total" text-anchor="middle">Total: None • 240 minutes</text>
+
+  <!-- Service 9: Certificate of Aggregate Landholdings -->
+  <rect x="1280" y="1680" width="600" height="720" rx="10" class="card-bg" filter="url(#shadow)"/>
+  <circle cx="1580" cy="1750" r="32" class="icon-gradient"/>
+  <rect x="1565" y="1735" width="20" height="25" rx="3" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+  <rect x="1575" y="1738" width="20" height="25" rx="3" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+  <rect x="1585" y="1741" width="20" height="25" rx="3" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+  <text x="1580" y="1810" class="section-title" text-anchor="middle" font-size="18px">CERTIFICATE OF</text>
+  <text x="1580" y="1835" class="section-title" text-anchor="middle" font-size="18px">AGGREGATE LANDHOLDINGS</text>
+  <text x="1580" y="1860" class="description" text-anchor="middle">Total land area summary</text>
+  
+  <!-- Requirements -->
+  <rect x="1300" y="1885" width="560" height="100" rx="8" fill="#F9FAFB" class="card-bg"/>
+  <text x="1310" y="1910" class="requirement-label">Requirements</text>
+  <circle cx="1315" cy="1930" r="3" fill="#0B3D91"/>
+  <text x="1325" y="1935" class="requirement">Request form / Written request</text>
+  <circle cx="1315" cy="1950" r="3" fill="#0B3D91"/>
+  <text x="1325" y="1955" class="requirement">Government I.D. (photocopy)</text>
+  <circle cx="1315" cy="1970" r="3" fill="#0B3D91"/>
+  <text x="1325" y="1975" class="requirement">SPA / Authorization (if applicable)</text>
+  
+  <!-- Steps -->
+  <rect x="1300" y="2005" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="2035" r="12" class="icon-gradient"/>
+  <text x="1325" y="2040" class="step-number" text-anchor="middle">1</text>
+  <text x="1345" y="2030" class="step-label">Step 1</text>
+  <text x="1345" y="2050" class="step-text">Present requirements → Verify records</text>
+  <text x="1840" y="2050" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">60 min</text>
+  
+  <rect x="1300" y="2080" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="2110" r="12" class="icon-gradient"/>
+  <text x="1325" y="2115" class="step-number" text-anchor="middle">2</text>
+  <text x="1345" y="2105" class="step-label">Step 2</text>
+  <text x="1345" y="2125" class="step-text">Compile landholdings → Calculate total</text>
+  <text x="1840" y="2125" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">60 min</text>
+  
+  <rect x="1300" y="2155" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="2185" r="12" class="icon-gradient"/>
+  <text x="1325" y="2190" class="step-number" text-anchor="middle">3</text>
+  <text x="1345" y="2180" class="step-label">Step 3</text>
+  <text x="1345" y="2200" class="step-text">Pay fees at Treasurer → Process payment</text>
+  <text x="1840" y="2200" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">₱80 • 30 min</text>
+  
+  <rect x="1300" y="2230" width="560" height="65" rx="8" class="step-card"/>
+  <circle cx="1325" cy="2260" r="12" class="icon-gradient"/>
+  <text x="1325" y="2265" class="step-number" text-anchor="middle">4</text>
+  <text x="1345" y="2255" class="step-label">Step 4</text>
+  <text x="1345" y="2275" class="step-text">Present OR → Print certification</text>
+  <text x="1840" y="2275" class="step-text" text-anchor="end" font-weight="600" fill="#0B3D91">10 min</text>
+  
+  <rect x="1300" y="2305" width="560" height="55" rx="8" class="total-gradient card-bg"/>
+  <text x="1580" y="2335" class="total" text-anchor="middle">Total: ₱80.00 • 180 minutes</text>
+
+  <!-- Footer -->
+  <rect x="40" y="2440" width="1840" height="100" rx="10" class="header-gradient card-bg" filter="url(#shadow)"/>
+  <text x="960" y="2475" class="footer-title" text-anchor="middle">Office Hours</text>
+  <text x="960" y="2495" class="footer-text" text-anchor="middle">Monday - Friday, 8:00 AM - 5:00 PM</text>
+  <text x="960" y="2515" class="footer-text" text-anchor="middle">Office of the Municipal Assessor | Municipal Government of Nagcarlan</text>
+  <text x="960" y="2535" class="footer-text" text-anchor="middle" font-size="12px" fill="#9CA3AF">For inquiries and assistance, please visit the office or contact us during office hours</text>
+</svg>

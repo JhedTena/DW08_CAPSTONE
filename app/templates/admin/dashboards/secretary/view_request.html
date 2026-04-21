@@ -1,0 +1,302 @@
+{% extends "admin/layout.html" %}
+{% block title %}View Request{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <!-- Request Viewer Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-0">
+                                <i class="bi bi-clipboard-data me-2"></i>Request Details
+                            </h2>
+                            <p class="mb-0">Review request information for Request #{{ request.id }}</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{{ url_for('secretary.processing') }}" class="btn btn-light">
+                                <i class="bi bi-arrow-left me-1"></i>Back to Processing
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Information -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Request Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Request ID:</strong> {{ request.id }}</p>
+                            <p><strong>Citizen:</strong> {{ request.citizen.first_name }} {{ request.citizen.last_name }}</p>
+                            <p><strong>Email:</strong> {{ request.citizen.email }}</p>
+                            <p><strong>Phone:</strong> {{ request.citizen.phone_number or 'Not provided' }}</p>
+                            <p><strong>Address:</strong> {{ request.citizen.house_number }} {{ request.citizen.street }}, {{ request.citizen.barangay }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Vehicle Type:</strong> {{ request.vehicle_type.title() }}</p>
+                            <p><strong>Purpose:</strong> {{ request.purpose or 'Not specified' }}</p>
+                            <p><strong>Destination:</strong> {{ request.destination }}</p>
+                            <p><strong>Status:</strong> 
+                                <span class="badge bg-warning">{{ request.status.title() }}</span>
+                            </p>
+                            <p><strong>Submitted:</strong> {{ request.submitted_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="bi bi-graph-up me-2"></i>Processing Guidelines
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6>Processing Checklist:</h6>
+                        <ul class="mb-0">
+                            <li>✓ Verify citizen information</li>
+                            <li>✓ Check document completeness</li>
+                            <li>✓ Validate request purpose</li>
+                            <li>✓ Confirm eligibility</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Details -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="bi bi-file-text me-2"></i>Request Details
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Request Information:</h6>
+                            <p><strong>Purpose:</strong> {{ request.purpose }}</p>
+                            <p><strong>Vehicle Type:</strong> {{ request.vehicle_type.title() }}</p>
+                            <p><strong>Duration:</strong> {{ request.duration }} days</p>
+                            <p><strong>Start Date:</strong> {{ request.start_date.strftime('%Y-%m-%d') if request.start_date else 'Not specified' }}</p>
+                            <p><strong>End Date:</strong> {{ request.end_date.strftime('%Y-%m-%d') if request.end_date else 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Additional Information:</h6>
+                            <p><strong>Special Requirements:</strong> {{ request.special_requirements or 'None' }}</p>
+                            <p><strong>Emergency Contact:</strong> {{ request.emergency_contact or 'Not provided' }}</p>
+                            <p><strong>Notes:</strong> {{ request.notes or 'No additional notes' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Status -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="bi bi-file-check me-2"></i>Document Status
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                <i class="bi bi-file-text text-primary" style="font-size: 2rem;"></i>
+                                <h6>Request Letter</h6>
+                                {% if request.request_letter_filename %}
+                                    <span class="badge bg-success">✓ Submitted</span>
+                                {% else %}
+                                    <span class="badge bg-danger">✗ Missing</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                <i class="bi bi-award text-info" style="font-size: 2rem;"></i>
+                                <h6>Certificate of Indigency</h6>
+                                {% if request.indigency_cert_filename %}
+                                    <span class="badge bg-success">✓ Submitted</span>
+                                {% else %}
+                                    <span class="badge bg-danger">✗ Missing</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing History -->
+    {% if request.admin_notes %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>Processing History
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% for note in request.admin_notes.split('\n') %}
+                            {% if note.strip() %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <p class="mb-0">{{ note }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <button class="btn btn-success btn-lg me-3" data-request-id="{{ request.id }}" onclick="approveRequest(this.dataset.requestId)">
+                        <i class="bi bi-check-circle me-2"></i>Approve Request
+                    </button>
+                    <button class="btn btn-warning btn-lg me-3" data-request-id="{{ request.id }}" onclick="requestMoreInfo(this.dataset.requestId)">
+                        <i class="bi bi-question-circle me-2"></i>Request More Info
+                    </button>
+                    <button class="btn btn-danger btn-lg me-3" data-request-id="{{ request.id }}" onclick="rejectRequest(this.dataset.requestId)">
+                        <i class="bi bi-x-circle me-2"></i>Reject Request
+                    </button>
+                    <a href="{{ url_for('secretary.processing') }}" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Processing
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -25px;
+    top: 5px;
+    width: 10px;
+    height: 10px;
+    background-color: #007bff;
+    border-radius: 50%;
+}
+
+.timeline-content {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 3px solid #007bff;
+}
+</style>
+
+<script>
+function approveRequest(requestId) {
+    if (confirm('Are you sure you want to approve this request?')) {
+        fetch(`/admin/secretary/approve-request/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Request approved successfully');
+                window.location.href = '/admin/secretary/processing';
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function requestMoreInfo(requestId) {
+    const info = prompt('What additional information is needed?');
+    if (info) {
+        fetch(`/admin/secretary/request-info/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({info: info})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Information request sent to citizen');
+                window.location.href = '/admin/secretary/processing';
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function rejectRequest(requestId) {
+    const reason = prompt('Please provide reason for rejection:');
+    if (reason) {
+        fetch(`/admin/secretary/reject-request/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({reason: reason})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Request rejected');
+                window.location.href = '/admin/secretary/processing';
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

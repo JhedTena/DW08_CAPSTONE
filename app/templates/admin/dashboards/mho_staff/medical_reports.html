@@ -1,0 +1,512 @@
+{% extends "admin/layout.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/mho_staff/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<style>
+    body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: #F5F7FA; }
+    .reports-wrap {
+        width: 100%; max-width: 100%; margin: 0;
+        padding: clamp(1rem, 2vw, 1.75rem) clamp(0.75rem, 2vw, 1.5rem) 2.5rem;
+        text-align: left; box-sizing: border-box;
+    }
+    .reports-wrap .row { text-align: left; }
+    .reports-header h1 { font-size: clamp(1.35rem, 2.5vw, 1.5rem); font-weight: 700; color: #111827; margin: 0; text-align: left; }
+    .reports-header p { color: #6B7280; font-size: 0.9rem; margin: 0.35rem 0 0; text-align: left; max-width: 52rem; }
+    .panel {
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+        text-align: left;
+    }
+    .panel-muted { background: #FAFAFA; }
+    .form-label { font-size: 0.75rem; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: .03em; }
+    .form-control, .form-select {
+        border: 1px solid #E5E7EB;
+        border-radius: 8px;
+        font-size: 0.875rem;
+    }
+    .btn-action {
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+    }
+    .reports-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+        gap: 0.75rem;
+        width: 100%;
+    }
+    .summary-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 1.25rem;
+        height: 100%;
+        text-align: left;
+    }
+    .summary-card .label { font-size: 0.7rem; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: .05em; }
+    .summary-card .value { font-size: 1.75rem; font-weight: 800; color: #111827; margin-top: 0.35rem; }
+    .summary-card .suffix { font-size: 0.8rem; color: #9CA3AF; font-weight: 600; }
+    .sub-fleet .small { font-size: 0.8rem; color: #6B7280; }
+    .chart-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        height: 100%;
+        text-align: left;
+    }
+    .chart-card h6 { font-size: 0.8rem; font-weight: 700; color: #111827; margin-bottom: 0.5rem; }
+    .chart-card .hint { font-size: 0.7rem; color: #9CA3AF; margin-top: 0.25rem; }
+    .chart-box { position: relative; height: clamp(200px, 28vw, 260px); min-height: 200px; max-width: 100%; }
+    .table-wrap {
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .clean-table { min-width: 900px; }
+    .table-wrap .table-head {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid #E5E7EB;
+        background: #FAFAFA;
+    }
+    .table-wrap .table-head h2 { font-size: 1rem; font-weight: 700; margin: 0; color: #111827; }
+    .clean-table thead th {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: #6B7280;
+        font-weight: 700;
+        border-bottom: 2px solid #E5E7EB;
+        background: #F9FAFB;
+        padding: 0.85rem 1rem;
+        white-space: nowrap;
+    }
+    .clean-table tbody td { padding: 0.85rem 1rem; font-size: 0.875rem; color: #374151; vertical-align: middle; border-color: #F3F4F6; }
+    .clean-table tbody tr:hover { background: #F9FAFB; }
+    .badge-status { font-weight: 600; font-size: 0.7rem; padding: 0.35em 0.65em; border-radius: 6px; }
+    .pagination-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 1rem;
+        border-top: 1px solid #E5E7EB;
+        background: #FAFAFA;
+    }
+    .group-block { border-top: 1px solid #E5E7EB; padding-top: 1rem; margin-top: 1rem; }
+    .group-block h6 { font-size: 0.85rem; font-weight: 700; color: #374151; }
+    .group-pill { display: inline-block; margin: 0.2rem; padding: 0.25rem 0.6rem; background: #F3F4F6; border-radius: 6px; font-size: 0.75rem; color: #4B5563; }
+    @media print {
+        .no-print { display: none !important; }
+        body { background: #fff; }
+        .reports-wrap { padding: 0; }
+        .chart-card { break-inside: avoid; }
+    }
+</style>
+
+<div class="reports-wrap" id="report-print-area">
+    <div class="reports-header mb-3">
+        <h1>📊 Reports</h1>
+        <p>View and export all ambulance operations, dispatch, and personnel data.</p>
+    </div>
+
+    <div class="panel no-print">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label">Date from</label>
+                <input type="date" name="date_from" class="form-control"
+                       value="{{ date_from.strftime('%Y-%m-%d') }}">
+            </div>
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label">Date to</label>
+                <input type="date" name="date_to" class="form-control"
+                       value="{{ date_to.strftime('%Y-%m-%d') }}">
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <label class="form-label">Report type</label>
+                <select name="report_type" class="form-select">
+                    <option value="dispatch" {% if report_type == 'dispatch' %}selected{% endif %}>Dispatch reports</option>
+                    <option value="vehicle_requests" {% if report_type == 'vehicle_requests' %}selected{% endif %}>Vehicle requests</option>
+                    <option value="personnel_reports" {% if report_type == 'personnel_reports' %}selected{% endif %}>Personnel reports</option>
+                    <option value="ambulance_usage" {% if report_type == 'ambulance_usage' %}selected{% endif %}>Ambulance usage</option>
+                </select>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="" {% if not status_filter %}selected{% endif %}>All</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="ongoing" {% if status_filter == 'ongoing' %}selected{% endif %}>Ongoing</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                </select>
+            </div>
+            <div class="col-12 col-lg-3 d-flex flex-wrap gap-2 pt-1">
+                <button type="submit" class="btn btn-primary btn-action">
+                    <i class="fas fa-filter me-1"></i>Apply
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-action" onclick="window.print()" title="Use browser Print → Save as PDF">
+                    <i class="fas fa-file-pdf me-1"></i>Export PDF
+                </button>
+                <a class="btn btn-outline-success btn-action"
+                   href="{{ url_for('mho_staff.export_mho_reports', date_from=date_from.strftime('%Y-%m-%d'), date_to=date_to.strftime('%Y-%m-%d'), status=status_filter) }}">
+                    <i class="fas fa-file-excel me-1"></i>Export Excel
+                </a>
+                <button type="button" class="btn btn-outline-secondary btn-action" onclick="window.print()">
+                    <i class="fas fa-print me-1"></i>Print
+                </button>
+            </div>
+        </form>
+        <p class="small text-muted mb-0 mt-2">
+            <strong>Export PDF:</strong> opens print dialog → choose “Save as PDF”. <strong>Export Excel:</strong> CSV download (open in Excel).
+        </p>
+    </div>
+
+    {# Summary cards — responsive CSS grid #}
+    <div class="reports-summary-grid mb-2">
+        <div class="summary-card">
+            <div class="label">Total vehicle requests</div>
+            <div class="value">{{ summary.total_vehicle_requests }}</div>
+            <div class="suffix">Requests</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Total dispatch</div>
+            <div class="value">{{ summary.total_dispatch }}</div>
+            <div class="suffix">Dispatch</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Active dispatch</div>
+            <div class="value text-primary">{{ summary.active_dispatch }}</div>
+            <div class="suffix">Ongoing</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Completed dispatch</div>
+            <div class="value text-success">{{ summary.completed_dispatch }}</div>
+            <div class="suffix">Completed</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Total personnel</div>
+            <div class="value">{{ summary.total_personnel }}</div>
+            <div class="suffix">Staff</div>
+        </div>
+    </div>
+
+    <div class="panel panel-muted sub-fleet mb-3">
+        <strong class="d-block mb-2" style="color:#374151;">Ambulance fleet</strong>
+        <span class="small me-3">Available – <strong>{{ ambulance_counts.available }}</strong></span>
+        <span class="small me-3">In use – <strong>{{ ambulance_counts.in_use }}</strong></span>
+        <span class="small">Under maintenance – <strong>{{ ambulance_counts.maintenance }}</strong></span>
+    </div>
+
+    {# Charts #}
+    <div class="row g-3 mb-3">
+        <div class="col-md-6 col-xl-3">
+            <div class="chart-card">
+                <h6>📊 Ambulance usage</h6>
+                <div class="chart-box"><canvas id="chartAmbulanceUsage"></canvas></div>
+                <div class="hint">Most-used units in selected range</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="chart-card">
+                <h6>📈 Monthly dispatch activity</h6>
+                <div class="chart-box"><canvas id="chartMonthly"></canvas></div>
+                <div class="hint">Last 6 months (all dispatch)</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="chart-card">
+                <h6>🥧 Dispatch status</h6>
+                <div class="chart-box"><canvas id="chartDispatchStatus"></canvas></div>
+                <div class="hint">Completed / Ongoing / Pending</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="chart-card">
+                <h6>📊 Personnel utilization</h6>
+                <div class="chart-box"><canvas id="chartPersonnel"></canvas></div>
+                <div class="hint">Active staff by role</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chart-data-ambulance" data-labels="{{ ambulance_chart_labels|tojson|forceescape }}" data-values="{{ ambulance_chart_values|tojson|forceescape }}" hidden></div>
+    <div id="chart-data-monthly" data-labels="{{ monthly_labels|tojson|forceescape }}" data-values="{{ monthly_values|tojson|forceescape }}" hidden></div>
+    <div id="chart-data-dispatch" data-completed="{{ chart_dispatch_status.completed }}" data-ongoing="{{ chart_dispatch_status.ongoing }}" data-pending="{{ chart_dispatch_status.pending }}" hidden></div>
+    <div id="chart-data-personnel" data-drivers="{{ personnel_chart.drivers }}" data-nurses="{{ personnel_chart.nurses }}" data-doctors="{{ personnel_chart.doctors }}" data-staff="{{ personnel_chart.staff }}" hidden></div>
+
+    {# Grouped (optional) #}
+    <div class="panel mb-3">
+        <h6 class="mb-2" style="font-weight:800;color:#111827;">Grouped reports</h6>
+        <div class="row">
+            <div class="col-md-4 group-block">
+                <h6>By ambulance</h6>
+                {% if grouped_by_ambulance %}
+                    {% for unit, ids in grouped_by_ambulance.items()|sort %}
+                        <span class="group-pill"><strong>{{ unit }}</strong> · {{ ids|length }} trip(s)</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="text-muted small">No assigned units in range</span>
+                {% endif %}
+            </div>
+            <div class="col-md-4 group-block">
+                <h6>By status</h6>
+                <span class="group-pill">Completed · {{ grouped_by_status.Completed }}</span>
+                <span class="group-pill">Ongoing · {{ grouped_by_status.Ongoing }}</span>
+                <span class="group-pill">Pending · {{ grouped_by_status.Pending }}</span>
+            </div>
+            <div class="col-md-4 group-block">
+                <h6>By personnel (sample)</h6>
+                {% for row in personnel_rows[:8] %}
+                    <span class="group-pill">{{ row.first_name }} {{ row.last_name }} · {{ row.role }} · {{ row.acts }}</span>
+                {% endfor %}
+                {% if not personnel_rows %}
+                    <span class="text-muted small">No activity in range</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# Main table #}
+    {% if report_type == 'personnel_reports' %}
+    <div class="table-wrap">
+        <div class="table-head">
+            <h2>Personnel activity ({{ date_from }} – {{ date_to }})</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table clean-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Activities</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in personnel_rows %}
+                    <tr>
+                        <td><code>{{ row.employee_id or '—' }}</code></td>
+                        <td>{{ row.first_name }} {{ row.last_name }}</td>
+                        <td>{{ row.role|replace('_',' ')|title }}</td>
+                        <td><span class="badge bg-secondary">{{ row.acts }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No personnel activity in this range.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% elif report_type == 'ambulance_usage' %}
+    <div class="table-wrap">
+        <div class="table-head">
+            <h2>Ambulance usage in range</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table clean-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Ambulance unit</th>
+                        <th>Dispatch count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for unit, cnt in ambulance_usage_sorted %}
+                    <tr>
+                        <td><strong>{{ unit }}</strong></td>
+                        <td>{{ cnt }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="2" class="text-center text-muted py-4">No usage data.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="table-wrap">
+        <div class="table-head d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h2 class="mb-0">
+                    {% if report_type == 'vehicle_requests' %}Vehicle requests{% else %}Dispatch operations{% endif %}
+                </h2>
+                <small class="text-muted">Range: {{ date_from }} – {{ date_to }}
+                    {% if status_filter %} · Status: {{ status_filter|title }}{% endif %}
+                </small>
+            </div>
+            <div class="small text-muted">
+                Report title: <strong>MHO Operations Report</strong>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table clean-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Dispatch ID</th>
+                        <th>Request ID</th>
+                        <th>Patient</th>
+                        <th>Ambulance</th>
+                        <th>Driver</th>
+                        <th>Personnel</th>
+                        <th>Pickup</th>
+                        <th>Destination</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in report_rows %}
+                    <tr>
+                        <td><code>{{ row.dispatch_id }}</code></td>
+                        <td><code>{{ row.request_id }}</code></td>
+                        <td>{{ row.patient }}</td>
+                        <td>{{ row.ambulance }}</td>
+                        <td>{{ row.driver }}</td>
+                        <td>{{ row.personnel }}</td>
+                        <td>{{ row.pickup }}</td>
+                        <td>{{ row.destination }}</td>
+                        <td>{% if row.date %}{{ row.date.strftime('%b %d, %Y') }}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if row.status == 'Completed' %}
+                                <span class="badge bg-success badge-status">Completed</span>
+                            {% elif row.status == 'Ongoing' %}
+                                <span class="badge bg-primary badge-status">Ongoing</span>
+                            {% elif row.status == 'Pending' %}
+                                <span class="badge bg-warning text-dark badge-status">Pending</span>
+                            {% else %}
+                                <span class="badge bg-secondary badge-status">{{ row.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="text-center text-muted py-5">No records for this filter.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagination and pagination.pages > 1 %}
+        <div class="pagination-bar no-print">
+            {% if pagination.has_prev %}
+            <a class="btn btn-sm btn-outline-secondary"
+               href="{{ url_for('mho_staff.medical_reports', date_from=date_from.strftime('%Y-%m-%d'), date_to=date_to.strftime('%Y-%m-%d'), report_type=report_type, status=status_filter, page=pagination.prev_num) }}">Previous</a>
+            {% else %}
+            <button class="btn btn-sm btn-outline-secondary" disabled>Previous</button>
+            {% endif %}
+            <span class="small text-muted fw-semibold">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+            {% if pagination.has_next %}
+            <a class="btn btn-sm btn-outline-secondary"
+               href="{{ url_for('mho_staff.medical_reports', date_from=date_from.strftime('%Y-%m-%d'), date_to=date_to.strftime('%Y-%m-%d'), report_type=report_type, status=status_filter, page=pagination.next_num) }}">Next</a>
+            {% else %}
+            <button class="btn btn-sm btn-outline-secondary" disabled>Next</button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="panel mt-3 panel-muted">
+        <strong>Total summary</strong> · Vehicle requests: {{ summary.total_vehicle_requests }} · Dispatch: {{ summary.total_dispatch }} · Active: {{ summary.active_dispatch }} · Completed: {{ summary.completed_dispatch }} · Personnel: {{ summary.total_personnel }}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    const border = '#E5E7EB';
+    const text = '#6B7280';
+
+    function readJSON(el, attr, fallback) {
+        if (!el) return fallback;
+        try { return JSON.parse(el.getAttribute(attr)); } catch (e) { return fallback; }
+    }
+
+    const elA = document.getElementById('chart-data-ambulance');
+    const labelsA = readJSON(elA, 'data-labels', ['No data']);
+    const valuesA = readJSON(elA, 'data-values', [0]);
+
+    const elM = document.getElementById('chart-data-monthly');
+    const labelsM = readJSON(elM, 'data-labels', []);
+    const valuesM = readJSON(elM, 'data-values', []);
+
+    const elD = document.getElementById('chart-data-dispatch');
+    const dCompleted = elD ? parseInt(elD.getAttribute('data-completed') || '0', 10) : 0;
+    const dOngoing = elD ? parseInt(elD.getAttribute('data-ongoing') || '0', 10) : 0;
+    const dPending = elD ? parseInt(elD.getAttribute('data-pending') || '0', 10) : 0;
+
+    const elP = document.getElementById('chart-data-personnel');
+    const pDrivers = elP ? parseInt(elP.getAttribute('data-drivers') || '0', 10) : 0;
+    const pNurses = elP ? parseInt(elP.getAttribute('data-nurses') || '0', 10) : 0;
+    const pDoctors = elP ? parseInt(elP.getAttribute('data-doctors') || '0', 10) : 0;
+    const pStaff = elP ? parseInt(elP.getAttribute('data-staff') || '0', 10) : 0;
+
+    const commonOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: text, boxWidth: 10, font: { size: 10 } } } }
+    };
+
+    new Chart(document.getElementById('chartAmbulanceUsage'), {
+        type: 'doughnut',
+        data: {
+            labels: labelsA,
+            datasets: [{ data: valuesA, backgroundColor: ['#6366F1','#22C55E','#F59E0B','#EC4899','#06B6D4','#8B5CF6','#14B8A6','#94A3B8'], borderWidth: 2, borderColor: '#fff' }]
+        },
+        options: commonOpts
+    });
+
+    new Chart(document.getElementById('chartMonthly'), {
+        type: 'line',
+        data: {
+            labels: labelsM,
+            datasets: [{
+                label: 'Dispatches',
+                data: valuesM,
+                borderColor: '#2563EB',
+                backgroundColor: 'rgba(37,99,235,0.1)',
+                fill: true,
+                tension: 0.3,
+                pointRadius: 3
+            }]
+        },
+        options: {
+            ...commonOpts,
+            scales: {
+                x: { grid: { display: false }, ticks: { color: text, font: { size: 10 } } },
+                y: { beginAtZero: true, grid: { color: border }, ticks: { color: text, font: { size: 10 } } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('chartDispatchStatus'), {
+        type: 'pie',
+        data: {
+            labels: ['Completed', 'Ongoing', 'Pending'],
+            datasets: [{ data: [dCompleted, dOngoing, dPending], backgroundColor: ['#22C55E', '#3B82F6', '#FBBF24'], borderWidth: 2, borderColor: '#fff' }]
+        },
+        options: commonOpts
+    });
+
+    new Chart(document.getElementById('chartPersonnel'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Drivers', 'Nurses', 'Doctors', 'Staff'],
+            datasets: [{ data: [pDrivers, pNurses, pDoctors, pStaff], backgroundColor: ['#0EA5E9','#A855F7','#F97316','#64748B'], borderWidth: 2, borderColor: '#fff' }]
+        },
+        options: commonOpts
+    });
+})();
+</script>
+{% endblock %}

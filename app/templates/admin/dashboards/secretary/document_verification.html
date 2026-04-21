@@ -1,0 +1,256 @@
+{% extends "admin/layout.html" %}
+{% block title %}Document Verification{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <!-- Document Verification Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-0">
+                                <i class="bi bi-file-check me-2"></i>Document Verification
+                            </h2>
+                            <p class="mb-0">Verify and validate citizen documents</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="verification-status">
+                                <span class="badge bg-warning fs-6 me-2">
+                                    <i class="bi bi-clock me-1"></i>{{ verification_stats.pending_verification }} Pending
+                                </span>
+                                <button class="btn btn-outline-light btn-sm" onclick="showMissingFilesAlert()" title="Check for Missing Files">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>Check Missing Files
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verification Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-warning text-center">
+                <div class="card-body">
+                    <h6 class="text-warning">Pending Verification</h6>
+                    <h3 class="text-warning">{{ verification_stats.pending_verification }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-success text-center">
+                <div class="card-body">
+                    <h6 class="text-success">Verified Today</h6>
+                    <h3 class="text-success">{{ verification_stats.verified_today }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-info text-center">
+                <div class="card-body">
+                    <h6 class="text-info">Total Processed</h6>
+                    <h3 class="text-info">{{ verification_stats.total_processed }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Verification List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="bi bi-file-text me-2"></i>Documents to Verify
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if pending_requests %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Request ID</th>
+                                        <th>Citizen</th>
+                                        <th>Vehicle Type</th>
+                                        <th>Documents</th>
+                                        <th>Date Submitted</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for request in pending_requests %}
+                                    <tr data-request-id="{{ request.id }}">
+                                        <td>{{ request.id }}</td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ request.citizen.first_name }} {{ request.citizen.last_name }}</strong><br>
+                                                <small class="text-muted">{{ request.citizen.email }}</small>
+                                            </div>
+                                        </td>
+                                        <td>{{ request.vehicle_type.title() }}</td>
+                                        <td>
+                                            <div class="document-list">
+                                                {% if request.request_letter_filename %}
+                                                    <span class="badge bg-primary me-1">Request Letter</span>
+                                                {% endif %}
+                                                {% if request.indigency_cert_filename %}
+                                                    <span class="badge bg-info me-1">Certificate of Indigency</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>{{ request.submitted_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>
+                                            <button class="btn btn-info btn-sm me-1" data-request-id="{{ request.id }}" onclick="viewDocuments(this.dataset.requestId)">
+                                                <i class="bi bi-eye"></i> View
+                                            </button>
+                                            <button class="btn btn-success btn-sm me-1" data-request-id="{{ request.id }}" onclick="verifyDocuments(this.dataset.requestId)">
+                                                <i class="bi bi-check"></i> Verify
+                                            </button>
+                                            <button class="btn btn-warning btn-sm" data-request-id="{{ request.id }}" onclick="requestMoreDocuments(this.dataset.requestId)">
+                                                <i class="bi bi-plus"></i> Request More
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted mt-3">No documents pending verification</h5>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewDocuments(requestId) {
+    // Open document viewer modal
+    window.open(`/admin/secretary/view-documents/${requestId}`, '_blank');
+}
+
+function verifyDocuments(requestId) {
+    if (confirm('Are you sure all documents are valid and complete?')) {
+        fetch(`/admin/secretary/verify-documents/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+function requestMoreDocuments(requestId) {
+    const reason = prompt('Please specify what additional documents are needed:');
+    if (reason) {
+        fetch(`/admin/secretary/request-documents/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({reason: reason})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Document request sent to citizen');
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+// Missing Files Detection and Handling
+function checkMissingFiles() {
+    // This function will be called to check for missing files
+    const missingFiles = [];
+    
+    // Check each request for missing files
+    document.querySelectorAll('tr[data-request-id]').forEach(row => {
+        const requestId = row.dataset.requestId;
+        const hasRequestLetter = row.querySelector('.badge.bg-primary');
+        const hasIndigencyCert = row.querySelector('.badge.bg-info');
+        
+        if (!hasRequestLetter || !hasIndigencyCert) {
+            missingFiles.push({
+                requestId: requestId,
+                missing: []
+            });
+            
+            if (!hasRequestLetter) {
+                missingFiles[missingFiles.length - 1].missing.push('Request Letter');
+            }
+            if (!hasIndigencyCert) {
+                missingFiles[missingFiles.length - 1].missing.push('Certificate of Indigency');
+            }
+        }
+    });
+    
+    return missingFiles;
+}
+
+function showMissingFilesAlert() {
+    const missingFiles = checkMissingFiles();
+    
+    if (missingFiles.length > 0) {
+        let alertMessage = 'Missing Files Detected:\n\n';
+        missingFiles.forEach(item => {
+            alertMessage += `Request #${item.requestId}: Missing ${item.missing.join(', ')}\n`;
+        });
+        alertMessage += '\nPlease request these documents from citizens.';
+        
+        alert(alertMessage);
+    } else {
+        alert('All requests have complete documents!');
+    }
+}
+
+// Auto-check for missing files on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const missingFiles = checkMissingFiles();
+    if (missingFiles.length > 0) {
+        // Show a subtle notification
+        const notification = document.createElement('div');
+        notification.className = 'alert alert-warning alert-dismissible fade show position-fixed';
+        notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 400px;';
+        notification.innerHTML = `
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Missing Files Detected!</strong><br>
+            ${missingFiles.length} request(s) have incomplete documents.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(notification);
+        
+        // Auto-dismiss after 10 seconds
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 10000);
+    }
+});
+</script>
+{% endblock %}

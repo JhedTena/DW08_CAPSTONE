@@ -1,0 +1,454 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Fleet Reports - MHO Staff{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/mho_staff/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="fas fa-truck-medical me-2 text-primary"></i>
+                Fleet Reports & Analytics
+            </h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{{ url_for('mho_staff.dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Fleet Reports</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a href="{{ url_for('mho_staff.export_fleet_report', date_from=date_from.strftime('%Y-%m-%d'), date_to=date_to.strftime('%Y-%m-%d'), format='excel') }}" class="btn btn-success me-2">
+                <i class="fas fa-file-excel me-2"></i>
+                Export Excel
+            </a>
+            <a href="{{ url_for('mho_staff.export_fleet_report', date_from=date_from.strftime('%Y-%m-%d'), date_to=date_to.strftime('%Y-%m-%d'), format='csv') }}" class="btn btn-primary me-2">
+                <i class="fas fa-file-csv me-2"></i>
+                Export CSV
+            </a>
+            <a href="{{ url_for('mho_staff.fleet_performance_report', date_from=date_from.strftime('%Y-%m-%d'), date_to=date_to.strftime('%Y-%m-%d')) }}" class="btn btn-info">
+                <i class="fas fa-chart-line me-2"></i>
+                Performance Report
+            </a>
+        </div>
+    </div>
+
+    <!-- Date Range Filter -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="date_from" class="form-label">From Date</label>
+                            <input type="date" class="form-control" id="date_from" name="date_from" 
+                                   value="{{ date_from.strftime('%Y-%m-%d') if date_from else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="date_to" class="form-label">To Date</label>
+                            <input type="date" class="form-control" id="date_to" name="date_to" 
+                                   value="{{ date_to.strftime('%Y-%m-%d') if date_to else '' }}">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-filter me-2"></i>Filter
+                            </button>
+                            <a href="{{ url_for('mho_staff.fleet_reports') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fleet Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ fleet_status_counts.total }}</h4>
+                            <small>Total Fleet</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-ambulance fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ fleet_status_counts.available }}</h4>
+                            <small>Available</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ fleet_status_counts.in_use }}</h4>
+                            <small>In Use</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ fleet_status_counts.maintenance }}</h4>
+                            <small>Maintenance</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-tools fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Metrics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ "%.1f"|format(response_metrics.get('average_response_time', 0)) }} min</h4>
+                            <small>Avg Response Time</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-stopwatch fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ "%.1f"|format(completion_rates.get('completion_rate', 0)) }}%</h4>
+                            <small>Completion Rate</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-double fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ "%.1f"|format(reliability_score if reliability_score else 0) }}%</h4>
+                            <small>Fleet Reliability</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-shield-alt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ overdue_maintenance|length }}</h4>
+                            <small>Overdue Maintenance</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fleet Status Table -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        Fleet Status Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle ID</th>
+                                    <th>Plate Number</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Total Trips</th>
+                                    <th>Last Maintenance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if ambulance_fleet %}
+                                    {% for fleet_item in ambulance_fleet %}
+                                    <tr>
+                                        <td><strong>{{ fleet_item.get('id', 'N/A') }}</strong></td>
+                                        <td>{{ fleet_item.get('plate_number', 'N/A') }}</td>
+                                        <td>{{ fleet_item.get('vehicle_type', 'N/A') }}</td>
+                                        <td>
+                                            {% set status = fleet_item.get('status', 'unknown') %}
+                                            {% if status == 'available' %}
+                                                <span class="badge bg-success">Available</span>
+                                            {% elif status == 'in_use' %}
+                                                <span class="badge bg-warning">In Use</span>
+                                            {% elif status == 'maintenance' %}
+                                                <span class="badge bg-danger">Maintenance</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ status|title }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ fleet_item.get('total_trips', 0) }}</td>
+                                        <td>
+                                            {% set last_maint = fleet_item.get('last_maintenance') %}
+                                            {{ last_maint.strftime('%Y-%m-%d') if last_maint else 'N/A' }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-4">
+                                            <i class="fas fa-ambulance fa-2x mb-2"></i>
+                                            <p>No fleet data available</p>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fleet Utilization Chart -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Fleet Utilization
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-chart-pie fa-3x mb-3"></i>
+                        <p>Utilization chart will be implemented here</p>
+                        <small>Showing fleet usage statistics</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fleet Utilization Analytics -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Fleet Utilization Analytics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle ID</th>
+                                    <th>Plate Number</th>
+                                    <th>Type</th>
+                                    <th>Activities</th>
+                                    <th>Utilization %</th>
+                                    <th>Service Hours</th>
+                                    <th>Avg Hours/Day</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if utilization_data %}
+                                    {% for vehicle in utilization_data %}
+                                    <tr>
+                                        <td><strong>{{ vehicle.get('vehicle_id', 'N/A') }}</strong></td>
+                                        <td>{{ vehicle.get('plate_number', 'N/A') }}</td>
+                                        <td>{{ vehicle.get('vehicle_type', 'N/A') }}</td>
+                                        <td>{{ vehicle.get('activities_count', 0) }}</td>
+                                        <td>
+                                            {% set util_pct = vehicle.get('utilization_percentage', 0) %}
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar fleet-util-bar {% if util_pct > 80 %}bg-danger{% elif util_pct > 60 %}bg-warning{% else %}bg-success{% endif %}" 
+                                                     data-width="{{ util_pct }}" role="progressbar" aria-valuenow="{{ util_pct }}" aria-valuemin="0" aria-valuemax="100">
+                                                    {{ "%.1f"|format(util_pct) }}%
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ "%.1f"|format(vehicle.get('total_service_hours', 0)) }} hrs</td>
+                                        <td>{{ "%.1f"|format(vehicle.get('avg_service_hours_per_day', 0)) }} hrs</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-4">
+                                            <i class="fas fa-chart-bar fa-2x mb-2"></i>
+                                            <p>No utilization data available for the selected date range</p>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overdue Maintenance Alert -->
+    {% if overdue_maintenance %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Overdue Maintenance Alert
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle ID</th>
+                                    <th>Plate Number</th>
+                                    <th>Days Overdue</th>
+                                    <th>Priority</th>
+                                    <th>Last Maintenance</th>
+                                    <th>Next Maintenance</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for vehicle in overdue_maintenance %}
+                                <tr>
+                                    <td>{{ vehicle.vehicle_id }}</td>
+                                    <td>{{ vehicle.plate_number }}</td>
+                                    <td>
+                                        <span class="badge {% if vehicle.priority == 'Critical' %}bg-danger{% elif vehicle.priority == 'High' %}bg-warning{% else %}bg-info{% endif %}">
+                                            {{ vehicle.days_overdue }} days
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if vehicle.priority == 'Critical' %}bg-danger{% elif vehicle.priority == 'High' %}bg-warning{% else %}bg-info{% endif %}">
+                                            {{ vehicle.priority }}
+                                        </span>
+                                    </td>
+                                    <td>{{ vehicle.last_maintenance.strftime('%Y-%m-%d') if vehicle.last_maintenance else 'Never' }}</td>
+                                    <td>{{ vehicle.next_maintenance.strftime('%Y-%m-%d') if vehicle.next_maintenance else 'Not Scheduled' }}</td>
+                                    <td>
+                                        <a href="{{ url_for('mho_staff.dispatch_monitoring') }}" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-tools me-1"></i>Schedule Now
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Maintenance Schedule -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Maintenance Schedule
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle ID</th>
+                                    <th>Plate Number</th>
+                                    <th>Last Maintenance</th>
+                                    <th>Next Maintenance</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in maintenance_records %}
+                                <tr>
+                                    <td>{{ record.vehicle_id }}</td>
+                                    <td>{{ record.plate_number or 'N/A' }}</td>
+                                    <td>{{ record.last_maintenance.strftime('%Y-%m-%d') if record.last_maintenance else 'Never' }}</td>
+                                    <td>{{ record.next_maintenance.strftime('%Y-%m-%d') if record.next_maintenance else 'Not Scheduled' }}</td>
+                                    <td>
+                                        {% if record.status == 'maintenance' %}
+                                            <span class="badge bg-danger">Under Maintenance</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Operational</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('mho_staff.dispatch_monitoring') }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit me-1"></i>Manage
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

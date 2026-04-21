@@ -1,0 +1,91 @@
+{% extends "admin/layout.html" %}
+{% block title %}Override Decision{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h5 class="m-0">
+                        <i class="fas fa-redo me-2"></i>Override Decision - Facility Request #{{ request.id }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Request Details -->
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Current Status:</strong> 
+                        <span class="badge bg-{{ 'success' if request.status == 'approved' else 'danger' }}">
+                            {{ request.status.title() }}
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">Request Information</h6>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Requester</th>
+                                <td>
+                                    {% if request.citizen %}
+                                        {{ request.citizen.get_full_name() }}
+                                    {% else %}
+                                        {{ request.requester_name or 'Unknown' }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Facility Type</th>
+                                <td>{{ (request.facility_type or 'General').replace('_', ' ').title() }}</td>
+                            </tr>
+                            <tr>
+                                <th>Current Status</th>
+                                <td>{{ request.status.title() }}</td>
+                            </tr>
+                            {% if request.admin_notes %}
+                            <tr>
+                                <th>Previous Notes</th>
+                                <td>{{ request.admin_notes }}</td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+
+                    <!-- Override Form -->
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>New Status <span class="text-danger">*</span></strong></label>
+                            <select name="status" class="form-select" required>
+                                <option value="">Select new status...</option>
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Admin Notes <span class="text-danger">*</span></strong></label>
+                            <textarea name="admin_notes" class="form-control" rows="4" required placeholder="Explain why you are overriding this decision..."></textarea>
+                            <small class="text-muted">This will be logged for audit purposes.</small>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('secretary.manage_requests') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-redo me-2"></i>Override Decision
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

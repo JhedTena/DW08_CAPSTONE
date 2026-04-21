@@ -1,0 +1,115 @@
+{% extends "admin/layout.html" %}
+{% block title %}Verify Facility Request{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h2 class="mb-0">
+                        <i class="fas fa-check-circle me-2"></i>Verify Facility Request
+                    </h2>
+                    <p class="mb-0">Check completeness and facility availability</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    <!-- Request Information -->
+                    <h5 class="mb-3">Request Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Request ID:</strong> #{{ request.id }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Facility Type:</strong> {{ request.facility_type }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Requester:</strong> {{ request.requester_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Contact:</strong> {{ request.contact_number }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Requested Date:</strong> {{ request.requested_date.strftime('%B %d, %Y') }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Requested Time:</strong> {{ request.requested_time.strftime('%I:%M %p') }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Purpose:</strong> {{ request.purpose }}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Verification Form -->
+                    <form method="POST">
+                        <h5 class="mb-3">Verification Checklist</h5>
+                        
+                        <!-- Completeness Check -->
+                        <div class="mb-3">
+                            <label class="form-label">Is the request letter complete? *</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="is_complete" id="complete_yes" value="yes" required>
+                                <label class="form-check-label" for="complete_yes">Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="is_complete" id="complete_no" value="no" required>
+                                <label class="form-check-label" for="complete_no">No</label>
+                            </div>
+                        </div>
+
+                        <!-- Facility Availability Check -->
+                        <div class="mb-3">
+                            <label class="form-label">Is the facility available on the requested date and time? *</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facility_available" id="available_yes" value="yes" required>
+                                <label class="form-check-label" for="available_yes">Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facility_available" id="available_no" value="no" required>
+                                <label class="form-check-label" for="available_no">No</label>
+                            </div>
+                        </div>
+
+                        <!-- Remarks -->
+                        <div class="mb-3">
+                            <label for="remarks" class="form-label">Remarks</label>
+                            <textarea class="form-control" id="remarks" name="remarks" rows="3" placeholder="Add any additional notes or remarks..."></textarea>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="fas fa-check me-1"></i>Verify and Forward to Admin
+                                </button>
+                                <a href="{{ url_for('secretary.facility_requests') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-1"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

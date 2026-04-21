@@ -1,0 +1,111 @@
+<!-- Sidebar -->
+<aside class="charter-sidebar">
+    <div class="sidebar-header">
+        <h4><i class="bi bi-building me-2"></i>Municipal Offices</h4>
+        <p class="text-muted">Select an office to view their citizen charter</p>
+    </div>
+    
+    <ul class="service-nav">
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter' %}active{% endif %}">
+                <i class="bi bi-house-door me-2"></i>Overview
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='mayor') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'mayor' %}active{% endif %}">
+                <i class="bi bi-building me-2"></i>Office of the Mayor
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='business_permits') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'business_permits' %}active{% endif %}">
+                <i class="bi bi-briefcase me-2"></i>Business Permits & Licensing
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='assessor') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'assessor' %}active{% endif %}">
+                <i class="bi bi-house-door me-2"></i>Assessor's Office
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='treasurer') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'treasurer' %}active{% endif %}">
+                <i class="bi bi-cash-stack me-2"></i>Treasurer's Office
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='civil_registry') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'civil_registry' %}active{% endif %}">
+                <i class="bi bi-file-earmark-text me-2"></i>Civil Registry
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='health') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'health' %}active{% endif %}">
+                <i class="bi bi-heart-pulse me-2"></i>Health Office
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='engineer') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'engineer' %}active{% endif %}">
+                <i class="bi bi-tools me-2"></i>Engineering Office
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='building_official') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'building_official' %}active{% endif %}">
+                <i class="bi bi-building-check me-2"></i>Building Official
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='sangguniang_bayan') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'sangguniang_bayan' %}active{% endif %}">
+                <i class="bi bi-people me-2"></i>Sangguniang Bayan
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='mswdo') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'mswdo' %}active{% endif %}">
+                <i class="bi bi-heart me-2"></i>Social Welfare & Development
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='agriculturist') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'agriculturist' %}active{% endif %}">
+                <i class="bi bi-flower1 me-2"></i>Agriculture Office
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='environment') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'environment' %}active{% endif %}">
+                <i class="bi bi-tree me-2"></i>Environment & Natural Resources
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='disaster_risk') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'disaster_risk' %}active{% endif %}">
+                <i class="bi bi-shield-exclamation me-2"></i>Disaster Risk Reduction
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='tourism') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'tourism' %}active{% endif %}">
+                <i class="bi bi-camera me-2"></i>Tourism Office
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='waterworks') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'waterworks' %}active{% endif %}">
+                <i class="bi bi-droplet me-2"></i>Waterworks
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='budget') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'budget' %}active{% endif %}">
+                <i class="bi bi-calculator me-2"></i>Budget Office
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='accountant') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'accountant' %}active{% endif %}">
+                <i class="bi bi-receipt me-2"></i>Accountant's Office
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='hrmo') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'hrmo' %}active{% endif %}">
+                <i class="bi bi-person-badge me-2"></i>Human Resource Management
+            </a>
+        </li>
+        <li class="service-nav-item">
+            <a href="{{ url_for('public.citizen_charter_office', office='mpdc') }}" class="service-nav-link {% if request.endpoint == 'public.citizen_charter_office' and request.view_args.get('office') == 'mpdc' %}active{% endif %}">
+                <i class="bi bi-diagram-3 me-2"></i>Municipal Planning & Development
+            </a>
+        </li>
+    </ul>
+</aside>
+

@@ -1,0 +1,18 @@
+{# Canonical marriage workflow labels (Citizen Charter / LGU display).
+   DB status values map to these; unknown statuses fall back to title case. #}
+{% macro marriage_status_label(status) -%}
+{%- set s = (status or '')|lower -%}
+{%- if s == 'submitted' -%}Submitted
+{%- elif s == 'under_review' -%}For Verification
+{%- elif s == 'scheduled' -%}Scheduled
+{%- elif s == 'paid' -%}Payment Verified
+{%- elif s == 'solemnized' -%}Solemnized
+{%- elif s == 'released' -%}Released
+{%- elif s == 'completed' -%}Completed
+{%- elif s == 'rejected' -%}Rejected
+{%- elif s == 'payment_pending' -%}Payment Pending
+{%- elif s == 'for_verification' -%}For Verification
+{%- elif s == 'verified' -%}For Verification
+{%- else -%}{{ (status or '')|replace('_', ' ')|title }}
+{%- endif -%}
+{%- endmacro %}

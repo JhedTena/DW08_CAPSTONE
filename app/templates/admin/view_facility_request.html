@@ -1,0 +1,188 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+
+{% block title %}Facility Request Details{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="bi bi-building"></i> Facility Request #{{ request.id }}
+            </h1>
+            <p class="text-muted">Detailed view of facility request</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.facility_requests') }}" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+            <a href="{{ url_for('admin.manage_facility_request', request_id=request.id) }}" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> Manage Request
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Request Details -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> Request Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Requester Information</h6>
+                            <p><strong>Name:</strong> {{ request.requester_name }}</p>
+                            <p><strong>Contact:</strong> {{ request.contact_number }}</p>
+                            <p><strong>Citizen ID:</strong> {{ request.citizen.valid_id_number }}</p>
+                            <p><strong>Address:</strong> {{ request.citizen.get_full_address() }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Request Details</h6>
+                            <p><strong>Facility Type:</strong> 
+                                <span class="badge bg-info">
+                                    {{ request.facility_type.replace('_', ' ').title() }}
+                                </span>
+                            </p>
+                            <p><strong>Requested Date:</strong> {{ request.requested_date.strftime('%B %d, %Y') }}</p>
+                            <p><strong>Requested Time:</strong> {{ request.requested_time.strftime('%I:%M %p') }}</p>
+                            <p><strong>Duration:</strong> {{ request.duration_hours }} hours</p>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h6>Purpose</h6>
+                    <p class="text-muted">{{ request.purpose }}</p>
+                </div>
+            </div>
+
+            <!-- Status and Admin Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear"></i> Status & Administration
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Status Information</h6>
+                            <p><strong>Current Status:</strong> 
+                                {% if request.status == 'pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% elif request.status == 'approved' %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% elif request.status == 'completed' %}
+                                    <span class="badge bg-primary">Completed</span>
+                                {% elif request.status == 'rejected' %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>Submitted:</strong> {{ request.submitted_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                            {% if request.approved_date %}
+                                <p><strong>Approved:</strong> {{ request.approved_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                            {% endif %}
+                            {% if request.completed_date %}
+                                <p><strong>Completed:</strong> {{ request.completed_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Assignment Information</h6>
+                            {% if request.assigned_user %}
+                                <p><strong>Assigned To:</strong> {{ request.assigned_user.get_full_name() }}</p>
+                            {% endif %}
+                            {% if request.fees %}
+                                <p><strong>Fees:</strong> {{ request.fees }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if request.admin_notes %}
+                    <hr>
+                    <h6>Admin Notes</h6>
+                    <p class="text-muted">{{ request.admin_notes }}</p>
+                    {% endif %}
+
+                    {% if request.rejection_reason %}
+                    <hr>
+                    <h6>Rejection Reason</h6>
+                    <p class="text-danger">{{ request.rejection_reason }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Documents -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-file-earmark"></i> Documents
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if request.request_letter_filename %}
+                        <p><strong>Request Letter:</strong></p>
+                        <a href="{{ url_for('static', filename='uploads/facility_requests/' + request.request_letter_filename) }}" 
+                           target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-download"></i> Download
+                        </a>
+                    {% else %}
+                        <p class="text-muted">No request letter uploaded</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-lightning"></i> Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('admin.manage_facility_request', request_id=request.id) }}" 
+                           class="btn btn-primary">
+                            <i class="bi bi-pencil"></i> Manage Request
+                        </a>
+                        <a href="mailto:{{ request.citizen.email }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-envelope"></i> Email Citizen
+                        </a>
+                        <a href="tel:{{ request.contact_number }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-telephone"></i> Call Citizen
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    background-color: #f8f9fa;
+}
+
+.badge {
+    font-size: 0.875em;
+}
+
+.btn-group-sm > .btn, .btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %}

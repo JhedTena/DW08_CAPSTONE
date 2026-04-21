@@ -1,0 +1,364 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% macro page_url(p) -%}
+{{ url_for('system_admin.reports', page=p, service=current_service, status=current_status, report_type=current_report_type, date_from=current_date_from, date_to=current_date_to) }}
+{%- endmacro %}
+
+{% block extra_css %}
+<style>
+  .rpt-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .rpt-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .rpt-hero { border-bottom:1px solid #e5e7eb; padding:1.25rem 1.25rem; }
+  .rpt-kpi-label { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:#64748b; }
+  .rpt-kpi-val { font-size:1.5rem; font-weight:800; color:#1e293b; }
+  .rpt-kpi-sub { font-size:.8rem; color:#94a3b8; }
+  .rpt-section-label { font-size:.65rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:#94a3b8; margin-bottom:.35rem; }
+  .rpt-table thead th {
+    font-size:.6875rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#64748b;
+    background:#f8fafc; border-bottom:1px solid #e5e7eb; padding:.7rem .75rem; vertical-align:middle; white-space:nowrap;
+  }
+  .rpt-table thead th:first-child { padding-left:1.5rem; }
+  .rpt-table thead th:last-child { padding-right:1.5rem; }
+</style>
+{% endblock %}
+
+{% block system_admin_content %}
+<div class="rpt-page">
+  <div class="rpt-card mb-4">
+    <div class="rpt-hero">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <p class="rpt-section-label mb-1">Reports</p>
+          <h1 class="h4 mb-1">Reports</h1>
+          <p class="text-muted small mb-0">View and export all system-wide data and analytics.</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-end">
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i> Print
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+          </button>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('system_admin.export_reports_requests', service=current_service, status=current_status, report_type=current_report_type, date_from=current_date_from, date_to=current_date_to) }}">
+            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+          </a>
+        </div>
+      </div>
+
+      <form method="GET" action="{{ url_for('system_admin.reports') }}" class="row g-2 align-items-end mt-3">
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-0">From</label>
+          <input type="date" name="date_from" class="form-control form-control-sm" value="{{ current_date_from }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-0">To</label>
+          <input type="date" name="date_to" class="form-control form-control-sm" value="{{ current_date_to }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-0">Report Type Filter</label>
+          <select name="report_type" class="form-select form-select-sm">
+            <option value="all" {% if current_report_type == 'all' %}selected{% endif %}>All Reports</option>
+            <option value="services" {% if current_report_type == 'services' %}selected{% endif %}>Service Reports</option>
+            <option value="users" {% if current_report_type == 'users' %}selected{% endif %}>User Reports</option>
+            <option value="performance" {% if current_report_type == 'performance' %}selected{% endif %}>Performance Reports</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-0">Status Filter</label>
+          <select name="status" class="form-select form-select-sm">
+            <option value="all" {% if current_status == 'all' %}selected{% endif %}>All</option>
+            <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+            <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>Completed</option>
+            <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-0">Service Type Filter</label>
+          <select name="service" class="form-select form-select-sm">
+            <option value="all" {% if current_service == 'all' %}selected{% endif %}>All Services</option>
+            <option value="clearance" {% if current_service == 'clearance' %}selected{% endif %}>Mayor's Clearance</option>
+            <option value="marriage" {% if current_service == 'marriage' %}selected{% endif %}>Marriage Applications</option>
+            <option value="facility" {% if current_service == 'facility' %}selected{% endif %}>Facility Requests</option>
+            <option value="vehicle" {% if current_service == 'vehicle' %}selected{% endif %}>Vehicle Requests</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-primary w-100">
+            <i class="bi bi-funnel me-1"></i> Apply
+          </button>
+          <a class="btn btn-sm btn-outline-secondary w-100" href="{{ url_for('system_admin.reports', page=1, service='all', status='all', report_type=current_report_type, date_from='', date_to='') }}">
+            Reset
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <p class="rpt-section-label px-1 mb-2">2️⃣ Summary Report Cards (Top Section)</p>
+  <div class="row g-3 mb-4 px-1">
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="rpt-card p-3 h-100">
+        <div class="rpt-kpi-label">Total Requests</div>
+        <div class="rpt-kpi-val">{{ total_requests }}</div>
+        <div class="rpt-kpi-sub">All services</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="rpt-card p-3 h-100">
+        <div class="rpt-kpi-label">Pending Requests</div>
+        <div class="rpt-kpi-val text-warning">{{ pending_requests }}</div>
+        <div class="rpt-kpi-sub">Awaiting action</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="rpt-card p-3 h-100">
+        <div class="rpt-kpi-label">Approved Requests</div>
+        <div class="rpt-kpi-val text-primary">{{ approved_requests }}</div>
+        <div class="rpt-kpi-sub">In progress</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="rpt-card p-3 h-100">
+        <div class="rpt-kpi-label">Completed Requests</div>
+        <div class="rpt-kpi-val text-success">{{ completed_requests }}</div>
+        <div class="rpt-kpi-sub">Closed successfully</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="rpt-card p-3 h-100">
+        <div class="rpt-kpi-label">Rejected Requests</div>
+        <div class="rpt-kpi-val text-danger">{{ rejected_requests }}</div>
+        <div class="rpt-kpi-sub">Not pursued</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rpt-card mb-4 mx-1 p-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <p class="rpt-section-label mb-0">Optional (Per Service)</p>
+      <span class="small text-muted">Based on the selected date range.</span>
+    </div>
+    <div class="d-flex flex-wrap gap-3 mt-2">
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Mayor's Clearance – {{ per_service_clearance }}</span>
+      <span class="badge bg-success-subtle text-success border border-success-subtle">Marriage Applications – {{ per_service_marriage }}</span>
+      <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Facility Requests – {{ per_service_facility }}</span>
+      <span class="badge bg-secondary-subtle text-secondary border">Vehicle Requests – {{ per_service_vehicle }}</span>
+    </div>
+  </div>
+
+  <p class="rpt-section-label px-1 mb-2">3️⃣ Main Reports Table (VERY IMPORTANT)</p>
+  <div class="rpt-card mx-1">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 rpt-table">
+        <thead>
+          <tr>
+            <th scope="col">Request ID</th>
+            <th scope="col">Service Type</th>
+            <th scope="col">Requester</th>
+            <th scope="col">Purpose</th>
+            <th scope="col">Date Submitted</th>
+            <th scope="col">Date Completed</th>
+            <th scope="col">Status</th>
+            <th scope="col">Assigned Staff</th>
+            <th scope="col" class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if rows %}
+            {% for r in rows %}
+              <tr>
+                <td class="ps-4 font-monospace small">{{ r.request_id }}</td>
+                <td><span class="badge bg-light text-dark border">{{ r.service_type }}</span></td>
+                <td class="small">{{ r.requester }}</td>
+                <td class="small text-muted" style="max-width:18rem;">
+                  {{ r.purpose or '—' }}
+                </td>
+                <td class="small text-nowrap">
+                  {% if r.submitted_date %}{{ r.submitted_date.strftime('%b %d, %Y') }}{% else %}—{% endif %}
+                </td>
+                <td class="small text-nowrap">
+                  {% if r.completed_date %}{{ r.completed_date.strftime('%b %d, %Y') }}{% else %}—{% endif %}
+                </td>
+                <td>
+                  {% if r.status_bucket == 'pending' %}
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">{{ r.status_label }}</span>
+                  {% elif r.status_bucket == 'approved' %}
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ r.status_label }}</span>
+                  {% elif r.status_bucket == 'completed' %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">{{ r.status_label }}</span>
+                  {% elif r.status_bucket == 'rejected' %}
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">{{ r.status_label }}</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary border">{{ r.status_label }}</span>
+                  {% endif %}
+                </td>
+                <td class="small">{{ r.assigned_staff or '—' }}</td>
+                <td class="pe-4 text-end text-nowrap">
+                  <a href="{{ url_for('system_admin.service_request_detail', kind=r.kind, req_id=r.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="9" class="text-center text-muted py-5">No reports match your filters.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pagination.total > 0 %}
+      <div class="d-flex justify-content-between align-items-center px-4 py-3 border-top">
+        <span class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        <div class="btn-group btn-group-sm">
+          {% if pagination.has_prev %}
+            <a class="btn btn-outline-secondary" href="{{ page_url(pagination.prev_num) }}">Previous</a>
+          {% else %}
+            <button class="btn btn-outline-secondary" disabled>Previous</button>
+          {% endif %}
+          {% if pagination.has_next %}
+            <a class="btn btn-outline-secondary" href="{{ page_url(pagination.next_num) }}">Next</a>
+          {% else %}
+            <button class="btn btn-outline-secondary" disabled>Next</button>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <p class="rpt-section-label px-1 mb-2">4️⃣ Charts Section (Visual Reports)</p>
+  <div class="row g-3 mx-1">
+    {% if current_report_type in ['all', 'services'] %}
+    <div class="col-12 col-lg-6">
+      <div class="rpt-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">📊 A. Service Request Distribution</span>
+        </div>
+        <div class="position-relative" style="height:260px;">
+          <canvas id="donutServiceDist"></canvas>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if current_report_type in ['all', 'performance'] %}
+    <div class="col-12 col-lg-6">
+      <div class="rpt-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">📈 B. Monthly Request Activity</span>
+        </div>
+        <div class="position-relative" style="height:260px;">
+          <canvas id="lineMonthlyActivity"></canvas>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if current_report_type in ['all', 'performance'] %}
+    <div class="col-12 col-lg-6">
+      <div class="rpt-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">🥧 C. Approval Status Breakdown</span>
+        </div>
+        <div class="position-relative" style="height:260px;">
+          <canvas id="pieApprovalBreakdown"></canvas>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if current_report_type in ['all', 'users'] %}
+    <div class="col-12 col-lg-6">
+      <div class="rpt-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">📊 D. User Activity Overview</span>
+        </div>
+        <div class="position-relative" style="height:260px;">
+          <canvas id="donutUserDist"></canvas>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const serviceLabels = {{ service_labels_json|safe }};
+  const serviceValues = {{ service_values_json|safe }};
+
+  const monthlyLabels = {{ monthly_labels_json|safe }};
+  const monthlyValues = {{ monthly_values_json|safe }};
+
+  const pieLabels = {{ pie_labels_json|safe }};
+  const pieValues = {{ pie_values_json|safe }};
+
+  const userLabels = {{ user_labels_json|safe }};
+  const userValues = {{ user_values_json|safe }};
+
+  if (document.getElementById('donutServiceDist')) {
+    new Chart(document.getElementById('donutServiceDist'), {
+      type: 'doughnut',
+      data: {
+        labels: serviceLabels,
+        datasets: [{
+          data: serviceValues,
+          backgroundColor: ['#2563eb', '#16a34a', '#f59e0b', '#64748b']
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+
+  if (document.getElementById('lineMonthlyActivity')) {
+    new Chart(document.getElementById('lineMonthlyActivity'), {
+      type: 'line',
+      data: {
+        labels: monthlyLabels,
+        datasets: [{
+          label: 'Requests',
+          data: monthlyValues,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.15)',
+          tension: 0.3,
+          fill: true
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+  }
+
+  if (document.getElementById('pieApprovalBreakdown')) {
+    new Chart(document.getElementById('pieApprovalBreakdown'), {
+      type: 'pie',
+      data: {
+        labels: pieLabels,
+        datasets: [{
+          data: pieValues,
+          backgroundColor: ['#f59e0b', '#3b82f6', '#22c55e', '#ef4444']
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+
+  if (document.getElementById('donutUserDist')) {
+    new Chart(document.getElementById('donutUserDist'), {
+      type: 'doughnut',
+      data: {
+        labels: userLabels,
+        datasets: [{
+          data: userValues,
+          backgroundColor: ['#3b82f6', '#64748b']
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+</script>
+{% endblock %}
+

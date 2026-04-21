@@ -1,0 +1,104 @@
+{# Requires: application (MarriageApplication). #}
+{% set workflow = [
+    ('submitted', 'Submitted'),
+    ('under_review', 'For Verification'),
+    ('payment_pending', 'Payment Pending'),
+    ('paid', 'Payment Verified'),
+    ('scheduled', 'Scheduled'),
+    ('solemnized', 'Solemnized'),
+    ('completed', 'Completed'),
+    ('released', 'Released')
+] %}
+{% set raw_status = application.status|lower %}
+{# DB flow: schedule before payment verify. "scheduled" row = waiting on payment → charter step Payment Pending. #}
+{# After payment verified, next office action is solemnization → highlight Solemnized as current step. #}
+{% set status_to_step = {
+    'submitted': 'submitted',
+    'under_review': 'under_review',
+    'verified': 'under_review',
+    'for_verification': 'under_review',
+    'payment_pending': 'payment_pending',
+    'scheduled': 'payment_pending',
+    'paid': 'solemnized',
+    'solemnized': 'released',
+    'completed': 'completed',
+    'released': 'released',
+    'rejected': 'rejected'
+} %}
+{% set current = status_to_step.get(raw_status, raw_status) %}
+{% set ns = namespace(current_index=-1) %}
+{% for code, _label in workflow %}
+    {% if code == current %}
+        {% set ns.current_index = loop.index0 %}
+    {% endif %}
+{% endfor %}
+
+<div class="ma-view-section marriage-workflow-tracker">
+    <div class="ma-view-section-title">Status Workflow</div>
+    <div class="ma-steps">
+        {% for code, label in workflow %}
+            {% set idx = loop.index0 %}
+            {% if current == 'rejected' %}
+                {% set step_state = 'blocked' %}
+            {% elif current == code %}
+                {% set step_state = 'current' %}
+            {% elif ns.current_index >= idx and ns.current_index != -1 %}
+                {% set step_state = 'done' %}
+            {% else %}
+                {% set step_state = 'todo' %}
+            {% endif %}
+            <div class="ma-step {{ step_state }}">
+                <div class="ma-step-dot"></div>
+                <div class="ma-step-label">{{ label }}</div>
+            </div>
+        {% endfor %}
+    </div>
+    {% if current == 'rejected' %}
+        <p class="small text-danger mb-0 mt-2"><i class="bi bi-x-circle me-1"></i>Application has been rejected.</p>
+    {% endif %}
+</div>
+
+<style>
+.marriage-workflow-tracker.ma-view-section { margin-bottom: 1.25rem; }
+.marriage-workflow-tracker .ma-view-section-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem; color: #111827; }
+.ma-steps{
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+.ma-step{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border:1px solid #E5E7EB;
+    border-radius:10px;
+    background:#fff;
+}
+.ma-step-dot{
+    width:10px;
+    height:10px;
+    border-radius:999px;
+    background:#E5E7EB;
+}
+.ma-step-label{
+    font-size:0.85rem;
+    color:#6B7280;
+    font-weight:600;
+}
+.ma-step.done .ma-step-dot{ background:#10B981; }
+.ma-step.current .ma-step-dot{
+    background:#10B981;
+    box-shadow: 0 0 0 4px rgba(16,185,129,.18);
+}
+.ma-step.todo .ma-step-dot{ background:#E5E7EB; }
+.ma-step.blocked{
+    border-color: rgba(239,68,68,.35);
+    background: rgba(239,68,68,.06);
+}
+.ma-step.blocked .ma-step-dot{ background:#EF4444; }
+.ma-step.blocked .ma-step-label{ color:#7F1D1D; }
+@media (max-width: 768px){
+    .ma-steps{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>

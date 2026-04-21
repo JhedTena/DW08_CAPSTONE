@@ -1,0 +1,95 @@
+{% extends "layout.html" %}
+{% block title %}Municipal Accounting Office - Citizen Charter{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/citizen_charter.css') }}">
+<style>
+.charter-sidebar {
+    display: block !important;
+    position: sticky !important;
+    top: 80px !important;
+    height: calc(100vh - 80px) !important;
+    overflow-y: auto !important;
+    z-index: 100 !important;
+    align-self: flex-start !important;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+.charter-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.charter-sidebar::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+.charter-sidebar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.charter-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+@media (max-width: 768px) {
+    .charter-sidebar {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="citizen-charter-container">
+    <div class="charter-wrapper">
+        {% include 'components/citizen_charter_sidebar.html' %}
+        <!-- Main Content -->
+        <main class="charter-main">
+            <!-- Header -->
+            <div class="charter-header charter-header-compact">
+                <div class="office-info">
+                    <h1>Municipal Accounting Office</h1>
+                    <p class="lead">Municipal Government of Nagcarlan</p>
+                    <p class="charter-subtitle">Citizen Charter</p>
+                </div>
+            </div>
+
+            <!-- Horizontal Infographic Section -->
+            <div class="horizontal-infographic-section">
+                <div class="horizontal-infographic-header">
+                    <h2><i class="bi bi-diagram-3 me-2"></i>Accounting Office Citizen Charter Overview</h2>
+                    <p class="horizontal-infographic-subtitle">Complete process flow for all services in one view</p>
+                </div>
+                
+                <div class="horizontal-infographic-container">
+                    <div class="horizontal-infographic-wrapper">
+                        <img src="{{ url_for('static', filename='images/infographics/accountant_citizen_charter.svg') }}" 
+                             alt="Accounting Office Citizen Charter Infographic" 
+                             class="horizontal-infographic-image">
+                    </div>
+                    
+                    <div class="horizontal-infographic-actions">
+                        <a href="{{ url_for('static', filename='images/infographics/accountant_citizen_charter.svg') }}" 
+                           target="_blank" 
+                           class="btn-horizontal-view">
+                            <i class="bi bi-arrows-fullscreen me-2"></i>View Full Size
+                        </a>
+                        <a href="{{ url_for('static', filename='images/infographics/accountant_citizen_charter.svg') }}" 
+                           download="accountant_citizen_charter.svg" 
+                           class="btn-horizontal-download">
+                            <i class="bi bi-download me-2"></i>Download Infographic
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}
+<!-- Footer removed for office pages to prevent button interference -->
+{% endblock %}

@@ -1,0 +1,306 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Request details{% endblock %}
+{% block page_title %}Request details{% endblock %}
+
+{% macro doc_row(label, filename, folder) %}
+  {% if filename %}
+  <li class="d-flex justify-content-between align-items-center gap-2 py-1 border-bottom">
+    <span>{{ label }}</span>
+    <a href="{{ url_for('static', filename='uploads/' ~ folder ~ '/' ~ filename) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Open</a>
+  </li>
+  {% else %}
+  <li class="text-muted small py-1 border-bottom">{{ label }} — <em>Not uploaded</em></li>
+  {% endif %}
+{% endmacro %}
+
+{% block extra_css %}
+<style>
+  .srq-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .srq-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .srq-card-h { border-bottom:1px solid #e5e7eb; padding:1rem 1.25rem; }
+  .srq-flow { position:relative; padding-left:1.25rem; border-left:2px solid #e5e7eb; margin-left:.5rem; }
+  .srq-flow-step { position:relative; padding-bottom:1rem; }
+  .srq-flow-step::before {
+    content:''; position:absolute; left:-1.45rem; top:.2rem; width:.65rem; height:.65rem; border-radius:50%;
+    background:#e5e7eb; border:2px solid #fff; box-shadow:0 0 0 1px #e5e7eb;
+  }
+  .srq-flow-step.done::before { background:#22c55e; box-shadow:0 0 0 1px #22c55e; }
+  .srq-flow-step.current::before { background:#2563eb; box-shadow:0 0 0 1px #2563eb; }
+</style>
+{% endblock %}
+
+{% block system_admin_content %}
+<div class="srq-page">
+  <div class="srq-card mb-4">
+    <div class="srq-card-h d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <p class="small text-muted text-uppercase fw-semibold mb-1" style="letter-spacing:.06em;">Request details</p>
+        {% if kind == 'mc' %}
+          <h1 class="h4 mb-1">Mayor&rsquo;s clearance</h1>
+          <p class="font-monospace small text-muted mb-0">{{ entity.request_id }}</p>
+        {% elif kind == 'ma' %}
+          <h1 class="h4 mb-1">Marriage application</h1>
+          <p class="font-monospace small text-muted mb-0">{{ entity.request_id }}</p>
+        {% elif kind == 'fr' %}
+          <h1 class="h4 mb-1">Facility request</h1>
+          <p class="font-monospace small text-muted mb-0">FR-{{ '%04d'|format(entity.id) }}</p>
+        {% else %}
+          <h1 class="h4 mb-1">Vehicle request</h1>
+          <p class="font-monospace small text-muted mb-0">VR-{{ '%04d'|format(entity.id) }}</p>
+        {% endif %}
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('system_admin.service_requests') }}" class="btn btn-sm btn-outline-secondary">Back to list</a>
+      </div>
+    </div>
+
+    <div class="p-4">
+      {% if entity.status == 'rejected' %}
+      <div class="alert alert-danger border mb-4">
+        <strong>Rejected.</strong>
+        {% if entity.rejection_reason %}<div class="small mt-1">{{ entity.rejection_reason }}</div>{% endif %}
+      </div>
+      {% endif %}
+
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <h2 class="h6 text-uppercase text-muted mb-3" style="letter-spacing:.06em;">Citizen &amp; details</h2>
+          <dl class="row small mb-0">
+            <dt class="col-sm-4 text-muted">Citizen</dt>
+            <dd class="col-sm-8">
+              {% if entity.citizen %}
+                <a href="{{ url_for('system_admin.view_citizen', citizen_id=entity.citizen_id) }}">{{ entity.citizen.get_full_name() }}</a>
+              {% else %}—{% endif %}
+            </dd>
+            {% if kind == 'mc' %}
+            <dt class="col-sm-4 text-muted">Requester</dt>
+            <dd class="col-sm-8">{{ entity.requester_name }}</dd>
+            <dt class="col-sm-4 text-muted">Contact</dt>
+            <dd class="col-sm-8">{{ entity.contact_number }}</dd>
+            {% elif kind == 'ma' %}
+            <dt class="col-sm-4 text-muted">Couple</dt>
+            <dd class="col-sm-8">{{ entity.groom_name }} &amp; {{ entity.bride_name }}</dd>
+            <dt class="col-sm-4 text-muted">Contact</dt>
+            <dd class="col-sm-8">{{ entity.contact_number }}</dd>
+            <dt class="col-sm-4 text-muted">Preferred date</dt>
+            <dd class="col-sm-8">{% if entity.preferred_wedding_date %}{{ entity.preferred_wedding_date.strftime('%b %d, %Y') }}{% else %}—{% endif %}</dd>
+            {% elif kind == 'fr' %}
+            <dt class="col-sm-4 text-muted">Requester</dt>
+            <dd class="col-sm-8">{{ entity.requester_name }}</dd>
+            <dt class="col-sm-4 text-muted">Facility</dt>
+            <dd class="col-sm-8">{{ entity.facility_type|replace('_',' ')|title }}</dd>
+            <dt class="col-sm-4 text-muted">Purpose</dt>
+            <dd class="col-sm-8">{{ entity.purpose }}</dd>
+            <dt class="col-sm-4 text-muted">When</dt>
+            <dd class="col-sm-8">{% if entity.requested_date %}{{ entity.requested_date.strftime('%b %d, %Y') }}{% endif %} · {{ entity.requested_time or '—' }}</dd>
+            {% else %}
+            <dt class="col-sm-4 text-muted">Requester</dt>
+            <dd class="col-sm-8">{{ entity.requester_name }}</dd>
+            <dt class="col-sm-4 text-muted">Type</dt>
+            <dd class="col-sm-8">{{ entity.vehicle_type|replace('_',' ')|title }}</dd>
+            <dt class="col-sm-4 text-muted">Destination</dt>
+            <dd class="col-sm-8">{{ entity.destination }}</dd>
+            {% if entity.patient_name %}
+            <dt class="col-sm-4 text-muted">Patient</dt>
+            <dd class="col-sm-8">{{ entity.patient_name }}</dd>
+            {% endif %}
+            {% if entity.illness_description %}
+            <dt class="col-sm-4 text-muted">Clinical notes</dt>
+            <dd class="col-sm-8">{{ entity.illness_description }}</dd>
+            {% endif %}
+            {% endif %}
+          </dl>
+
+          <h2 class="h6 text-uppercase text-muted mt-4 mb-3" style="letter-spacing:.06em;">Submitted documents</h2>
+          <ul class="list-unstyled small mb-0">
+            {% if kind == 'mc' %}
+              {{ doc_row('Police clearance', entity.police_clearance_filename, 'mayors_clearance') }}
+              {{ doc_row('Barangay clearance', entity.barangay_clearance_filename, 'mayors_clearance') }}
+              {{ doc_row('Official receipt', entity.official_receipt_filename, 'mayors_clearance') }}
+            {% elif kind == 'ma' %}
+              {{ doc_row('Marriage license', entity.marriage_license_filename, 'marriage_applications') }}
+              {{ doc_row('Sponsors list', entity.sponsors_list_filename, 'marriage_applications') }}
+              {{ doc_row('Official receipt', entity.official_receipt_filename, 'marriage_applications') }}
+            {% elif kind == 'fr' %}
+              {{ doc_row('Request letter', entity.request_letter_filename, 'facility_requests') }}
+            {% else %}
+              {{ doc_row('Request letter', entity.request_letter_filename, 'vehicle_requests') }}
+              {{ doc_row('Certificate of indigency', entity.indigency_cert_filename, 'vehicle_requests') }}
+            {% endif %}
+          </ul>
+        </div>
+
+        <div class="col-lg-5">
+          <h2 class="h6 text-uppercase text-muted mb-3" style="letter-spacing:.06em;">Status &amp; assignment</h2>
+          <p class="mb-2">
+            <span class="badge bg-light text-dark border me-1">{{ hub_status_label(entity.status) }}</span>
+          </p>
+          <dl class="small mb-4">
+            <dt class="text-muted">Assigned staff</dt>
+            <dd>
+              {% if kind == 'mc' %}
+                Verifier: {{ hub_staff_label(entity.verifier) }}<br>
+                Approver: {{ hub_staff_label(entity.approver) }}<br>
+                Released by: {{ hub_staff_label(entity.releaser) }}
+              {% elif kind == 'ma' %}
+                Review: {{ hub_staff_label(entity.reviewer) }}<br>
+                Schedule: {{ hub_staff_label(entity.scheduler) }}<br>
+                Payment: {{ hub_staff_label(entity.payment_verifier) }}<br>
+                Solemnized: {{ hub_staff_label(entity.solemnizer) }}<br>
+                Released: {{ hub_staff_label(entity.releaser) }}
+              {% elif kind == 'fr' %}
+                {{ hub_staff_label(entity.assigned_user) }}
+              {% else %}
+                {{ hub_staff_label(entity.assigned_user) }}
+                {% if entity.driver_name %}<br>Driver: {{ entity.driver_name }}{% endif %}
+                {% if entity.nurse_name %}<br>Nurse: {{ entity.nurse_name }}{% endif %}
+              {% endif %}
+            </dd>
+          </dl>
+
+          <h2 class="h6 text-uppercase text-muted mb-3" style="letter-spacing:.06em;">Workflow</h2>
+          <div class="srq-flow small">
+            {% if kind == 'mc' %}
+              {% if entity.status == 'rejected' %}
+              <div class="srq-flow-step done current">
+                <strong class="text-danger">Rejected</strong>
+                <div class="text-muted">Workflow stopped.</div>
+              </div>
+              {% else %}
+              <div class="srq-flow-step {% if entity.submitted_date %}done{% endif %} {% if entity.status == 'submitted' %}current{% endif %}">
+                <strong>Submitted</strong>
+                <div class="text-muted">{% if entity.submitted_date %}{{ entity.submitted_date.strftime('%b %d, %Y %I:%M %p') }}{% else %}—{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.verified_date %}done{% endif %} {% if entity.status == 'verified' %}current{% endif %}">
+                <strong>For verification</strong>
+                <div class="text-muted">{% if entity.verified_date %}{{ entity.verified_date.strftime('%b %d, %Y %I:%M %p') }}{% else %}Pending{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.approved_date %}done{% endif %} {% if entity.status == 'approved' %}current{% endif %}">
+                <strong>Approved</strong>
+                <div class="text-muted">{% if entity.approved_date %}{{ entity.approved_date.strftime('%b %d, %Y %I:%M %p') }}{% else %}Pending{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.completed_date %}done{% endif %} {% if entity.status == 'completed' %}current{% endif %}">
+                <strong>Completed / released</strong>
+                <div class="text-muted">{% if entity.completed_date %}{{ entity.completed_date.strftime('%b %d, %Y %I:%M %p') }}{% else %}Pending{% endif %}</div>
+              </div>
+              {% endif %}
+            {% elif kind == 'ma' %}
+              {% if entity.status == 'rejected' %}
+              <div class="srq-flow-step done current">
+                <strong class="text-danger">Rejected</strong>
+                <div class="text-muted">Workflow stopped.</div>
+              </div>
+              {% else %}
+              <div class="srq-flow-step {% if entity.submitted_date %}done{% endif %} {% if entity.status == 'submitted' %}current{% endif %}">
+                <strong>Submitted</strong>
+                <div class="text-muted">{% if entity.submitted_date %}{{ entity.submitted_date.strftime('%b %d, %Y') }}{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.under_review_date %}done{% endif %} {% if entity.status == 'under_review' %}current{% endif %}">
+                <strong>For verification / review</strong>
+                <div class="text-muted">{% if entity.under_review_date %}{{ entity.under_review_date.strftime('%b %d, %Y') }}{% else %}Pending{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.scheduled_date %}done{% endif %} {% if entity.status == 'scheduled' %}current{% endif %}">
+                <strong>Scheduled</strong>
+                <div class="text-muted">{% if entity.scheduled_wedding_date %}{{ entity.scheduled_wedding_date.strftime('%b %d, %Y') }}{% else %}—{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.paid_date %}done{% endif %} {% if entity.status == 'paid' %}current{% endif %}">
+                <strong>Approved (paid)</strong>
+                <div class="text-muted">{% if entity.paid_date %}{{ entity.paid_date.strftime('%b %d, %Y') }}{% else %}Pending{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.solemnized_date %}done{% endif %} {% if entity.status == 'solemnized' %}current{% endif %}">
+                <strong>Solemnized</strong>
+                <div class="text-muted">{% if entity.solemnized_date %}{{ entity.solemnized_date.strftime('%b %d, %Y') }}{% else %}Pending{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.released_date %}done{% endif %} {% if entity.status == 'released' %}current{% endif %}">
+                <strong>Released</strong>
+                <div class="text-muted">{% if entity.released_date %}{{ entity.released_date.strftime('%b %d, %Y') }}{% else %}Pending{% endif %}</div>
+              </div>
+              {% endif %}
+            {% elif kind == 'fr' %}
+              {% if entity.status == 'rejected' %}
+              <div class="srq-flow-step done current">
+                <strong class="text-danger">Rejected</strong>
+                <div class="text-muted">This request was not approved.</div>
+              </div>
+              {% else %}
+              <div class="srq-flow-step {% if entity.submitted_date %}done{% endif %} {% if entity.status == 'pending' %}current{% endif %}">
+                <strong>Submitted</strong>
+                <div class="text-muted">{% if entity.submitted_date %}{{ entity.submitted_date.strftime('%b %d, %Y') }}{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.status in ['approved','completed'] %}done{% endif %} {% if entity.status == 'approved' %}current{% endif %}">
+                <strong>Approved</strong>
+                <div class="text-muted">{% if entity.approved_date %}{{ entity.approved_date.strftime('%b %d, %Y') }}{% else %}Pending{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.status == 'completed' %}done current{% endif %}">
+                <strong>Completed</strong>
+                <div class="text-muted">{% if entity.completed_date %}{{ entity.completed_date.strftime('%b %d, %Y') }}{% else %}Pending{% endif %}</div>
+              </div>
+              {% endif %}
+            {% else %}
+              {% if entity.status == 'rejected' %}
+              <div class="srq-flow-step done current">
+                <strong class="text-danger">Rejected</strong>
+                <div class="text-muted">This request was not completed.</div>
+              </div>
+              {% else %}
+              <div class="srq-flow-step {% if entity.submitted_date %}done{% endif %} {% if entity.status == 'pending' %}current{% endif %}">
+                <strong>Submitted</strong>
+                <div class="text-muted">{% if entity.submitted_date %}{{ entity.submitted_date.strftime('%b %d, %Y') }}{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.status in ['approved','scheduled','in_transit','completed'] %}done{% endif %} {% if entity.status in ['approved','scheduled'] %}current{% endif %}">
+                <strong>Approved / scheduled</strong>
+                <div class="text-muted">{% if entity.scheduled_date %}{{ entity.scheduled_date.strftime('%b %d, %Y') }}{% elif entity.approved_date %}{{ entity.approved_date.strftime('%b %d, %Y') }}{% else %}Pending{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.status in ['in_transit','completed'] %}done{% endif %} {% if entity.status == 'in_transit' %}current{% endif %}">
+                <strong>In transit</strong>
+                <div class="text-muted">{% if entity.status == 'in_transit' %}In progress{% else %}—{% endif %}</div>
+              </div>
+              <div class="srq-flow-step {% if entity.status == 'completed' %}done current{% endif %}">
+                <strong>Completed</strong>
+                <div class="text-muted">{% if entity.completed_date %}{{ entity.completed_date.strftime('%b %d, %Y') }}{% else %}Pending{% endif %}</div>
+              </div>
+              {% endif %}
+            {% endif %}
+          </div>
+
+          {% if kind in ['fr','vr'] %}
+          <hr class="my-4">
+          <h2 class="h6 text-uppercase text-muted mb-3" style="letter-spacing:.06em;">Admin actions</h2>
+          <p class="small text-muted mb-3">Assign staff and update status (facility &amp; vehicle). Clearance and marriage workflows stay with Secretary / Municipal Admin tools.</p>
+          <form method="post" action="{{ url_for('system_admin.service_request_admin_update', kind=kind, req_id=entity.id) }}" class="vstack gap-3">
+            <div>
+              <label class="form-label small">Assign staff</label>
+              <select name="assigned_to" class="form-select form-select-sm">
+                <option value="">— Unassigned —</option>
+                {% for u in staff_choices %}
+                <option value="{{ u.id }}" {% if entity.assigned_to == u.id %}selected{% endif %}>{{ u.get_full_name() or u.username }} ({{ u.role|replace('_',' ') }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="form-label small">Update status</label>
+              <select name="status" class="form-select form-select-sm">
+                {% if kind == 'fr' %}
+                  {% for s in hub_fr_statuses %}
+                  <option value="{{ s }}" {% if entity.status == s %}selected{% endif %}>{{ hub_status_label(s) }}</option>
+                  {% endfor %}
+                {% else %}
+                  {% for s in hub_vr_statuses %}
+                  <option value="{{ s }}" {% if entity.status == s %}selected{% endif %}>{{ hub_status_label(s) }}</option>
+                  {% endfor %}
+                {% endif %}
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save changes</button>
+          </form>
+          {% else %}
+          <div class="alert alert-light border small mt-3 mb-0">
+            <strong>Clearance &amp; marriage:</strong> use Secretary / Municipal Admin dashboards to move workflow steps, verify documents, and record payments.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

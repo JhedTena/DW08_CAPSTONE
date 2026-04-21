@@ -1,0 +1,139 @@
+<!-- System Administrator Sidebar (FINAL) -->
+{% set path = request.path %}
+{% set ep = request.endpoint or '' %}
+<nav class="sidebar sidebar--system-admin">
+    <div class="sidebar-header">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/Nagcarlan-512px.png') }}" alt="iNagcarlan Logo" class="logo-img">
+            <div class="logo-text">
+                <h5 class="municipality-name">E-mayor and Citizen Services</h5>
+                <p class="system-admin-text">System Administrator</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-menu">
+        <div class="menu-section">
+            <h6 class="menu-section-title">Dashboard</h6>
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="{{ url_for('system_admin.dashboard') }}" class="menu-link {% if ep == 'system_admin.dashboard' %}active{% endif %}">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="menu-section">
+            <h6 class="menu-section-title">User Management</h6>
+            <ul class="menu-list">
+                <li class="menu-item menu-item--sub">
+                    <a href="{{ url_for('system_admin.users') }}" class="menu-link {% if path.startswith('/admin/system-admin/users') %}active{% endif %}">
+                        <i class="bi bi-person-badge"></i>
+                        <span>Staff Users</span>
+                    </a>
+                </li>
+                <li class="menu-item menu-item--sub">
+                    <a href="{{ url_for('system_admin.citizens') }}" class="menu-link {% if path.startswith('/admin/system-admin/citizens') %}active{% endif %}">
+                        <i class="bi bi-people"></i>
+                        <span>Citizens</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="menu-section menu-section--service-mgmt">
+            <h6 class="menu-section-title menu-section-title--stacked">
+                <span class="menu-section-title-row">
+                    <span class="menu-section-emoji" aria-hidden="true">🏛️</span>
+                    <span class="menu-section-title-main">Service management</span>
+                </span>
+                <span class="menu-section-title-sub">Module overview</span>
+            </h6>
+            <ul class="menu-list">
+                <li class="menu-item menu-item--sub">
+                    <a href="{{ url_for('admin.municipal_services') }}" class="menu-link {% if path.startswith('/admin/municipal-services') %}active{% endif %}">
+                        <i class="bi bi-journal-text"></i>
+                        <span>Municipal Services</span>
+                    </a>
+                </li>
+                <li class="menu-item menu-item--sub">
+                    <a href="{{ url_for('system_admin.service_requests') }}" class="menu-link {% if path.startswith('/admin/system-admin/service-requests') %}active{% endif %}">
+                        <i class="bi bi-inboxes"></i>
+                        <span>Service Requests</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="menu-section">
+            <h6 class="menu-section-title">System Monitoring</h6>
+            <ul class="menu-list">
+                <li class="menu-item menu-item--sub">
+                    <a href="{{ url_for('system_admin.notifications') }}" class="menu-link {% if path.startswith('/admin/system-admin/notifications') %}active{% endif %}">
+                        <i class="bi bi-bell"></i>
+                        <span>NOTIFICATIONS</span>
+                        {% if unread_count is defined and unread_count and unread_count > 0 %}
+                            <span class="badge rounded-pill bg-danger ms-auto">{{ unread_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="menu-item menu-item--sub">
+                    <a href="{{ url_for('system_admin.audit_trail') }}" class="menu-link {% if path.startswith('/admin/system-admin/audit-trail') %}active{% endif %}">
+                        <i class="bi bi-shield-lock"></i>
+                        <span>AUDIT LOGS</span>
+                    </a>
+                </li>
+                <li class="menu-item menu-item--sub">
+                    <a href="{{ url_for('system_admin.activity_logs') }}" class="menu-link {% if path.startswith('/admin/system-admin/activity-logs') %}active{% endif %}">
+                        <i class="bi bi-activity"></i>
+                        <span>ACTIVITY LOGS</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="menu-section">
+            <h6 class="menu-section-title">Reports</h6>
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="{{ url_for('system_admin.reports') }}" class="menu-link {% if ep == 'system_admin.reports' %}active{% endif %}">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="menu-section">
+            <h6 class="menu-section-title">System Settings</h6>
+            <ul class="menu-list">
+                <li class="menu-item menu-item--sub">
+                    <a href="{{ url_for('system_admin.backup') }}" class="menu-link {% if path.startswith('/admin/system-admin/backup') %}active{% endif %}">
+                        <i class="bi bi-cloud-arrow-down"></i>
+                        <span>BACKUP &amp; RESTORE</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="menu-section">
+            <h6 class="menu-section-title">Settings</h6>
+            <ul class="menu-list">
+                <li class="menu-item">
+                    <a href="{{ url_for('users.profile') }}" class="menu-link {% if ep == 'users.profile' %}active{% endif %}">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="{{ url_for('auth.logout') }}" class="menu-link menu-link-logout">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

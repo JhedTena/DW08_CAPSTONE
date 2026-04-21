@@ -1,0 +1,299 @@
+{% extends "admin/layout.html" %}
+{% block title %}Vehicle Requests{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% macro vr_status_badge(req) -%}
+{% set s = req.status %}
+{% if s == 'pending' %}<span class="vr-badge vr-badge--verify">For Verification</span>
+{% elif s == 'under_review' %}<span class="vr-badge vr-badge--forward">With Municipal Admin</span>
+{% elif s == 'ma_approved' %}<span class="vr-badge vr-badge--approved">Approved (MA)</span>
+{% elif s == 'approved' %}<span class="vr-badge vr-badge--forward">Forwarded to MHO</span>
+{% elif s == 'scheduled' %}<span class="vr-badge vr-badge--scheduled">Scheduled</span>
+{% elif s == 'in_transit' %}<span class="vr-badge vr-badge--dispatch">Dispatched</span>
+{% elif s == 'completed' %}<span class="vr-badge vr-badge--done">Completed</span>
+{% elif s in ['rejected', 'cancelled'] %}<span class="vr-badge vr-badge--cancel">Cancelled</span>
+{% elif s == 'no_show' %}<span class="vr-badge vr-badge--noshow">No Show</span>
+{% else %}<span class="vr-badge vr-badge--muted">{{ (s or '—')|replace('_', ' ')|title }}</span>
+{% endif %}
+{%- endmacro %}
+
+{% block admin_content %}
+<div class="container-fluid vr-page" id="vr-list-root"
+     data-url-vehicle-docs="{{ url_for('secretary.vehicle_request_documents_detail_json', request_id=999001) }}"
+     data-url-verify="{{ url_for('secretary.verify_vehicle_request', request_id=999001) }}"
+     data-url-forward="{{ url_for('secretary.forward_vehicle_to_mho', request_id=999001) }}"
+     data-url-reject="{{ url_for('secretary.reject_vehicle_request_json', request_id=999001) }}">
+    <header class="vr-header">
+        <h1 class="vr-title"><span class="vr-title-emoji" aria-hidden="true">🚑</span> Vehicle Requests</h1>
+        <p class="vr-subtitle">Verify and process requests for the use of government vehicles (ambulance).</p>
+    </header>
+
+    <form class="vr-toolbar" method="get" action="{{ url_for('secretary.manage_requests') }}">
+        <input type="hidden" name="type" value="vehicle">
+        <div class="vr-field vr-field--search">
+            <label class="vr-label" for="vr-q">Search</label>
+            <input id="vr-q" name="q" type="search" class="form-control vr-input" value="{{ search_q }}" placeholder="Requester, patient, ID, purpose…">
+        </div>
+        <div class="vr-field">
+            <label class="vr-label" for="vr-status">Status</label>
+            <select id="vr-status" name="status" class="form-select vr-input">
+                <option value="all" {% if current_status == 'all' %}selected{% endif %}>All statuses</option>
+                <option value="submitted" {% if current_status == 'submitted' %}selected{% endif %}>Submitted</option>
+                <option value="forward_to_admin" {% if current_status == 'forward_to_admin' %}selected{% endif %}>Forward To admin</option>
+                <option value="approve" {% if current_status == 'approve' %}selected{% endif %}>Approve</option>
+                <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div class="vr-field">
+            <label class="vr-label" for="vr-from">From</label>
+            <input id="vr-from" name="date_from" type="date" class="form-control vr-input" value="{{ date_from }}">
+        </div>
+        <div class="vr-field">
+            <label class="vr-label" for="vr-to">To</label>
+            <input id="vr-to" name="date_to" type="date" class="form-control vr-input" value="{{ date_to }}">
+        </div>
+        <div class="vr-actions">
+            <button type="submit" class="btn vr-btn-primary">Apply</button>
+            <a href="{{ url_for('secretary.manage_requests', type='vehicle', status='all') }}" class="btn btn-light vr-btn-reset">Reset</a>
+        </div>
+    </form>
+
+    <section class="vr-cards">
+        <article class="vr-card"><p class="vr-card-label">Total Requests</p><p class="vr-card-value">{{ total_requests }}</p><p class="vr-card-sub">Requests</p></article>
+        <article class="vr-card"><p class="vr-card-label">For Verification</p><p class="vr-card-value">{{ for_verification_count }}</p><p class="vr-card-sub">Pending</p></article>
+        <article class="vr-card"><p class="vr-card-label">Forwarded</p><p class="vr-card-value">{{ forwarded_count }}</p><p class="vr-card-sub">Sent to MHO</p></article>
+        <article class="vr-card"><p class="vr-card-label">Scheduled</p><p class="vr-card-value">{{ scheduled_count }}</p><p class="vr-card-sub">Scheduled</p></article>
+        <article class="vr-card"><p class="vr-card-label">Completed</p><p class="vr-card-value">{{ completed_count }}</p><p class="vr-card-sub">Completed</p></article>
+        <article class="vr-card"><p class="vr-card-label">Cancelled / No Show</p><p class="vr-card-value">{{ cancelled_count }}</p><p class="vr-card-sub">Records</p></article>
+    </section>
+
+    <section class="vr-table-shell">
+        <h2 class="vr-section-title">Requests</h2>
+        {% if vehicle_requests %}
+        <div class="table-responsive vr-table-wrap">
+            <table class="table vr-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Requester</th>
+                        <th>Patient</th>
+                        <th>Purpose</th>
+                        <th>Requested Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in vehicle_requests %}
+                    {% set purpose_col = (req.illness_description if req.vehicle_type == 'ambulance' and req.illness_description else req.purpose) or '—' %}
+                    <tr>
+                        <td class="vr-mono">VR-{{ req.submitted_date.strftime('%Y') if req.submitted_date else '----' }}-{{ '%04d'|format(req.id) }}</td>
+                        <td>{{ req.requester_name }}</td>
+                        <td>{{ req.patient_name if req.vehicle_type == 'ambulance' and req.patient_name else '—' }}</td>
+                        <td>{{ purpose_col }}</td>
+                        <td>{{ req.requested_date.strftime('%b %d, %Y') if req.requested_date else '—' }}</td>
+                        <td>{{ vr_status_badge(req) }}</td>
+                        <td class="text-end"><button type="button" class="btn btn-sm vr-btn-view vr-open-view" data-request-id="{{ req.id }}">View</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="vr-empty">No vehicle requests match the current filters.</p>
+        {% endif %}
+
+        {% if vehicle_pagination and vehicle_pagination.pages > 1 %}
+        <nav class="vr-pagination" aria-label="Vehicle requests pagination">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item {% if not vehicle_pagination.has_prev %}disabled{% endif %}">
+                    {% if vehicle_pagination.has_prev %}
+                    <a class="page-link" href="{{ url_for('secretary.manage_requests', type='vehicle', page=vehicle_pagination.prev_num, status=current_status, q=search_q, date_from=date_from, date_to=date_to) }}">Previous</a>
+                    {% else %}<span class="page-link">Previous</span>{% endif %}
+                </li>
+                <li class="page-item disabled"><span class="page-link">Page {{ vehicle_pagination.page }} of {{ vehicle_pagination.pages }}</span></li>
+                <li class="page-item {% if not vehicle_pagination.has_next %}disabled{% endif %}">
+                    {% if vehicle_pagination.has_next %}
+                    <a class="page-link" href="{{ url_for('secretary.manage_requests', type='vehicle', page=vehicle_pagination.next_num, status=current_status, q=search_q, date_from=date_from, date_to=date_to) }}">Next</a>
+                    {% else %}<span class="page-link">Next</span>{% endif %}
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </section>
+</div>
+
+<div class="modal fade" id="vrViewModal" tabindex="-1" aria-labelledby="vrViewModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content vr-modal-shell border-0 shadow">
+      <div class="modal-header vr-modal-head border-0">
+        <div class="w-100">
+          <p class="vr-modal-back mb-1">← Vehicle Requests</p>
+          <h2 class="vr-modal-title mb-1" id="vrViewModalLabel">Vehicle Request</h2>
+          <p class="vr-modal-subtitle mb-0">Details, documents, and secretary verification.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body vr-modal-body" id="vrModalBody"></div>
+      <div class="modal-footer border-0 pt-0 flex-wrap gap-2" id="vrModalFooter">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+        <div class="ms-auto d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-outline-danger" id="vrRejectBtn" hidden disabled>Reject</button>
+          <button type="button" class="btn btn-outline-primary" id="vrVerifyBtn" hidden disabled>Verify Request</button>
+          <button type="button" class="btn vr-btn-primary" id="vrForwardBtn" hidden disabled>Forward to MHO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.vr-page{--bg:#F5F7FA;--b:#E5E7EB;--t:#111827;--m:#6B7280;background:var(--bg);padding:1.5rem 0 2rem;min-height:70vh}
+.vr-header{margin-bottom:1rem}
+.vr-title{font-size:1.35rem;font-weight:700;color:var(--t);margin:0 0 .35rem}
+.vr-title-emoji{margin-right:.35rem}
+.vr-subtitle{margin:0;color:var(--m);font-size:.9rem;max-width:42rem}
+.vr-toolbar,.vr-table-shell,.vr-card{background:#fff;border:1px solid var(--b);border-radius:10px}
+.vr-toolbar{padding:1rem;display:flex;gap:.7rem;flex-wrap:wrap;align-items:flex-end;margin:1rem 0}
+.vr-field{display:flex;flex-direction:column;gap:.35rem;min-width:10rem}.vr-field--search{flex:1 1 15rem}
+.vr-label{font-size:.7rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.06em}
+.vr-input{border:1px solid var(--b);border-radius:8px;min-height:2.35rem;font-size:.875rem}
+.vr-actions{display:flex;gap:.5rem;margin-left:auto}.vr-btn-primary{background:#2563EB;border-color:#2563EB;color:#fff;border-radius:8px}.vr-btn-reset{border:1px solid var(--b);border-radius:8px}
+.vr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;margin-bottom:1rem}
+.vr-card{padding:.85rem;text-align:center;border-radius:10px;background:#fff;border:1px solid var(--b)}
+.vr-card-label{margin:0;font-size:.68rem;color:var(--m);text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.vr-card-value{margin:.2rem 0 0;font-size:1.25rem;font-weight:700;color:var(--t)}
+.vr-card-sub{margin:0;font-size:.75rem;color:var(--m)}
+.vr-table-shell{padding:1rem}
+.vr-section-title{margin:0 0 .8rem;font-size:.95rem;font-weight:600;color:var(--t)}
+.vr-table-wrap{border:1px solid var(--b);border-radius:8px;overflow:hidden;background:#fff}
+.vr-page .table.vr-table>thead>tr>th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--m);background:#F8FAFC;border:none;border-bottom:1px solid var(--b);padding:.65rem .85rem;white-space:nowrap}
+.vr-table td{padding:.75rem .85rem;font-size:.875rem;color:var(--t);vertical-align:middle}
+.vr-mono{font-family:ui-monospace,monospace;font-size:.8rem}
+.vr-badge{font-size:.75rem;font-weight:600;padding:.24rem .56rem;border-radius:999px;display:inline-block}
+.vr-badge--verify{background:#FEF3C7;color:#92400E}
+.vr-badge--forward{background:#DBEAFE;color:#1E40AF}
+.vr-badge--scheduled{background:#EDE9FE;color:#5B21B6}
+.vr-badge--dispatch{background:#E0E7FF;color:#3730A3}
+.vr-badge--done{background:#D1FAE5;color:#065F46}
+.vr-badge--cancel{background:#FEE2E2;color:#991B1B}
+.vr-badge--noshow{background:#E5E7EB;color:#374151}
+.vr-badge--muted{background:#F3F4F6;color:#4B5563}
+.vr-btn-view{background:#2563EB;border-color:#2563EB;color:#fff;border-radius:6px}
+.vr-pagination{margin-top:.9rem;display:flex;justify-content:center}
+.vr-pagination .pagination{background:#F8FAFC;border:1px solid var(--b);border-radius:999px;padding:.2rem}
+.vr-empty{color:var(--m);margin:0;font-size:.9rem}
+.vr-modal-shell{border-radius:12px;overflow:hidden}
+.vr-modal-head{padding:1.1rem 1.25rem .7rem;background:#fff;align-items:flex-start}
+.vr-modal-back{font-size:.8125rem;color:#2563EB;font-weight:600}
+.vr-modal-title{font-size:1.12rem;font-weight:700;color:var(--t)}
+.vr-modal-subtitle{font-size:.875rem;color:var(--m)}
+.vr-modal-body{background:#F8FAFC;padding:.4rem 1.25rem .8rem}
+.vr-sec{border:1px solid var(--b);border-radius:10px;background:#fff;padding:.9rem 1rem;margin-bottom:.75rem}
+.vr-sec-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m);margin:0 0 .55rem}
+.vr-flow{font-size:.8125rem;color:var(--t);line-height:1.65;margin:0;padding-left:1rem}
+.vr-flow li{margin-bottom:.2rem}
+.vr-kv>div{display:grid;grid-template-columns:9rem 1fr;gap:.7rem;padding:.4rem 0;border-bottom:1px solid #F3F4F6}
+.vr-kv>div:last-child{border-bottom:none}
+.vr-kv dt{margin:0;color:var(--m);font-weight:600;font-size:.84rem}
+.vr-kv dd{margin:0;font-size:.875rem;color:var(--t)}
+.vr-checklist{margin:0;padding-left:1.1rem;font-size:.875rem;color:var(--t)}
+.vr-checklist li{margin-bottom:.35rem}
+.vr-checklist--docs{list-style:none;padding-left:0}
+.vr-checklist--docs li{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.vr-checklist--docs .vr-checklist-label{flex:1;min-width:0}
+</style>
+
+<script>
+(function(){
+ var root=document.getElementById('vr-list-root'); if(!root) return;
+ var docsTpl=root.dataset.urlVehicleDocs||'', verifyTpl=root.dataset.urlVerify||'', forwardTpl=root.dataset.urlForward||'', rejectTpl=root.dataset.urlReject||'';
+ var docsUrl=function(id){return docsTpl.replace('999001',String(id));};
+ var endpoint=function(tpl,id){return tpl.replace('999001',String(id));};
+ var modalEl=document.getElementById('vrViewModal'), bodyEl=document.getElementById('vrModalBody'), titleEl=document.getElementById('vrViewModalLabel');
+ var verifyBtn=document.getElementById('vrVerifyBtn'), forwardBtn=document.getElementById('vrForwardBtn'), rejectBtn=document.getElementById('vrRejectBtn');
+ var esc=function(s){if(s==null||s==='')return'';var d=document.createElement('div');d.textContent=s;return d.innerHTML;};
+
+ function renderModal(d){
+  var wf='<section class="vr-sec"><h3 class="vr-sec-title">Workflow</h3><ol class="vr-flow mb-0"><li>Submitted</li><li>For Verification (Secretary)</li><li>Forwarded to MHO</li><li>Scheduled (MHO)</li><li>Dispatched</li><li>Completed</li></ol><p class="small text-muted mb-0 mt-2">Other: Cancelled / No Show</p></section>';
+  var req='<section class="vr-sec"><h3 class="vr-sec-title">Requester Information</h3><dl class="vr-kv"><div><dt>Full Name</dt><dd>'+esc(d.citizen_name)+'</dd></div><div><dt>Contact Number</dt><dd>'+esc(d.citizen_phone)+'</dd></div><div><dt>Barangay</dt><dd>'+esc(d.citizen_barangay)+'</dd></div></dl></section>';
+  var pat='';
+  if(d.is_ambulance){
+   pat='<section class="vr-sec"><h3 class="vr-sec-title">Patient Information</h3><dl class="vr-kv"><div><dt>Patient Name</dt><dd>'+esc(d.patient_name||'—')+'</dd></div><div><dt>Illness / Condition</dt><dd>'+esc(d.illness_description||'—')+'</dd></div><div><dt>Hospital Destination</dt><dd>'+esc(d.destination)+'</dd></div></dl></section>';
+  }
+  var reqLetter=d.request_letter_url
+   ?'<li><span class="vr-checklist-label">Request Letter</span><a href="'+esc(d.request_letter_url)+'" target="_blank" rel="noopener" class="btn btn-sm btn-primary flex-shrink-0">Open</a></li>'
+   :'<li><span class="vr-checklist-label">Request Letter</span><span class="text-danger flex-shrink-0">Missing</span></li>';
+  var indRow=d.is_ambulance
+   ?(d.indigency_url?'<li><span class="vr-checklist-label">Certificate of Indigency</span><a href="'+esc(d.indigency_url)+'" target="_blank" rel="noopener" class="btn btn-sm btn-primary flex-shrink-0">Open</a></li>':'<li><span class="vr-checklist-label">Certificate of Indigency</span><span class="text-danger flex-shrink-0">Missing</span></li>')
+   :'<li><span class="vr-checklist-label">Certificate of Indigency</span><span class="text-muted flex-shrink-0">Not required</span></li>';
+  var docs='<section class="vr-sec"><h3 class="vr-sec-title">Submitted Requirements</h3><ul class="vr-checklist vr-checklist--docs mb-0">'+reqLetter+indRow+'</ul></section>';
+  var info='<section class="vr-sec"><h3 class="vr-sec-title">Request Info</h3><dl class="vr-kv"><div><dt>Request ID</dt><dd>'+esc(d.vr_id_display||('#'+d.id))+'</dd></div><div><dt>Vehicle Type</dt><dd>'+esc(d.vehicle_type)+'</dd></div><div><dt>Requested Date &amp; Time</dt><dd>'+esc(d.requested_date_display)+'</dd></div><div><dt>Status</dt><dd><strong>'+esc(d.status_display)+'</strong></dd></div></dl></section>';
+  var ver='<section class="vr-sec mb-0"><h3 class="vr-sec-title">Verification (Secretary)</h3><ul class="vr-checklist mb-2"><li>Check request letter completeness</li><li>Validate patient details, date/time, hospital info (ambulance)</li><li>Check Certificate of Indigency when required</li></ul>';
+  if(d.all_docs_ok) ver+='<p class="text-success small mb-0"><i class="bi bi-check-circle me-1"></i>'+esc(d.verification_message)+'</p>';
+  else ver+='<p class="text-warning small mb-0"><i class="bi bi-exclamation-triangle me-1"></i>'+esc(d.verification_message)+'</p>';
+  ver+='</section>';
+  return wf+req+pat+docs+info+ver;
+ }
+
+ function wireFooter(d){
+  function hideAll(){[verifyBtn,forwardBtn,rejectBtn].forEach(function(b){if(b){b.hidden=true;b.disabled=true;b.onclick=null;}});}
+  hideAll();
+  if(!d.success)return;
+  if(rejectBtn&&d.can_reject){rejectBtn.hidden=false;rejectBtn.disabled=false;rejectBtn.onclick=function(){
+   var reason=window.prompt('Rejection reason (required):',''); if(reason===null)return;
+   reason=(reason||'').trim(); if(!reason){window.alert('Please enter a reason.');return;}
+   rejectBtn.disabled=true;
+   fetch(endpoint(rejectTpl,d.id),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({rejection_reason:reason})})
+    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+    .then(function(res){rejectBtn.disabled=false; if(res.ok&&res.j.success){bootstrap.Modal.getOrCreateInstance(modalEl).hide();location.reload();} else window.alert((res.j&&res.j.message)||'Could not reject.');})
+    .catch(function(){rejectBtn.disabled=false;window.alert('Could not reject.');});
+  };}
+  if(verifyBtn&&d.can_verify){verifyBtn.hidden=false;verifyBtn.disabled=false;verifyBtn.onclick=function(){
+   if(!window.confirm('Verify and mark this request as reviewed (forwarded to MHO queue)?'))return;
+   verifyBtn.disabled=true;
+   fetch(endpoint(verifyTpl,d.id),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+    .then(function(res){verifyBtn.disabled=false; if(res.ok&&res.j.success){bootstrap.Modal.getOrCreateInstance(modalEl).hide();location.reload();} else window.alert((res.j&&res.j.message)||'Could not verify.');})
+    .catch(function(){verifyBtn.disabled=false;window.alert('Could not verify.');});
+  };}
+  if(forwardBtn&&d.can_forward_mho){forwardBtn.hidden=false;forwardBtn.disabled=false;forwardBtn.onclick=function(){
+   if(!window.confirm('Forward this request to MHO for scheduling?'))return;
+   forwardBtn.disabled=true;
+   fetch(endpoint(forwardTpl,d.id),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+    .then(function(res){forwardBtn.disabled=false; if(res.ok&&res.j.success){bootstrap.Modal.getOrCreateInstance(modalEl).hide();location.reload();} else window.alert((res.j&&res.j.message)||'Could not forward.');})
+    .catch(function(){forwardBtn.disabled=false;window.alert('Could not forward.');});
+  };}
+ }
+
+ function openModal(id){
+  if(!modalEl||!bodyEl||!titleEl)return;
+  titleEl.textContent='Vehicle Request';
+  bodyEl.innerHTML='<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm" role="status"></div></div>';
+  if(verifyBtn){verifyBtn.hidden=true;verifyBtn.disabled=true;verifyBtn.onclick=null;}
+  if(forwardBtn){forwardBtn.hidden=true;forwardBtn.disabled=true;forwardBtn.onclick=null;}
+  if(rejectBtn){rejectBtn.hidden=true;rejectBtn.disabled=true;rejectBtn.onclick=null;}
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  fetch(docsUrl(id),{credentials:'same-origin'})
+   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+   .then(function(res){
+    if(!res.ok||!res.j.success) throw new Error((res.j&&res.j.message)||'Could not load.');
+    var d=res.j;
+    if(d.kind!=='vehicle') throw new Error('Invalid response.');
+    titleEl.textContent='Vehicle Request — '+(d.vr_id_display||('#'+d.id));
+    bodyEl.innerHTML=renderModal(d);
+    wireFooter(d);
+   })
+   .catch(function(err){bodyEl.innerHTML='<p class="text-danger mb-0">'+esc(err.message||'Could not load.')+'</p>';});
+ }
+
+ root.querySelectorAll('.vr-open-view').forEach(function(btn){
+  btn.addEventListener('click',function(){openModal(btn.getAttribute('data-request-id'));});
+ });
+})();
+</script>
+{% endblock %}

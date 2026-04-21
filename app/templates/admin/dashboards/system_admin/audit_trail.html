@@ -1,0 +1,234 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block system_admin_content %}
+<div class="atl-page py-4">
+  <div class="container-fluid">
+    <div class="atl-hero mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <p class="atl-section mb-1">
+            {% if log_scope == 'audit' %}2️⃣ AUDIT LOGS{% else %}3️⃣ ACTIVITY LOGS{% endif %}
+          </p>
+          <h1 class="h4 mb-1">{{ 'Audit Logs' if log_scope == 'audit' else 'Activity Logs' }}</h1>
+          <p class="text-muted small mb-0">
+            {% if log_scope == 'audit' %}Track critical system actions and security events.{% else %}Track general system activities and user interactions.{% endif %}
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          {% if log_scope == 'audit' %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('system_admin.export_audit_trail', scope='audit', user=current_user_filter, action=current_action_filter, date_from=date_from, date_to=date_to) }}">
+              <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+            </a>
+          {% else %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('system_admin.export_audit_trail', scope='activity', user=current_user_filter, action=current_action_filter, date_from=date_from, date_to=date_to) }}">
+              <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+            </a>
+          {% endif %}
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>Print
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-4 g-3">
+      {% if log_scope == 'audit' %}
+        <div class="col-6 col-md-3">
+          <div class="atl-card p-3 h-100">
+            <div class="atl-kpi-label">Total Logs</div>
+            <div class="atl-kpi-val">{{ summary_total_logs }}</div>
+            <div class="atl-kpi-sub">All records</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="atl-card p-3 h-100">
+            <div class="atl-kpi-label">Admin Actions</div>
+            <div class="atl-kpi-val text-primary">{{ summary_admin_actions }}</div>
+            <div class="atl-kpi-sub">Non-security</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="atl-card p-3 h-100">
+            <div class="atl-kpi-label">Login Attempts</div>
+            <div class="atl-kpi-val text-warning">{{ summary_login_attempts }}</div>
+            <div class="atl-kpi-sub">Auth activity</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="atl-card p-3 h-100">
+            <div class="atl-kpi-label">Failed Logins</div>
+            <div class="atl-kpi-val text-danger">{{ summary_failed_logins }}</div>
+            <div class="atl-kpi-sub">Security alerts</div>
+          </div>
+        </div>
+      {% else %}
+        <div class="col-6 col-md-3">
+          <div class="atl-card p-3 h-100">
+            <div class="atl-kpi-label">Total Activities</div>
+            <div class="atl-kpi-val">{{ summary_total_activities }}</div>
+            <div class="atl-kpi-sub">All actions</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="atl-card p-3 h-100">
+            <div class="atl-kpi-label">User Actions</div>
+            <div class="atl-kpi-val text-primary">{{ summary_user_actions }}</div>
+            <div class="atl-kpi-sub">Profiles &amp; changes</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="atl-card p-3 h-100">
+            <div class="atl-kpi-label">Request Updates</div>
+            <div class="atl-kpi-val text-success">{{ summary_request_updates }}</div>
+            <div class="atl-kpi-sub">Requests &amp; workflow</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="atl-card p-3 h-100">
+            <div class="atl-kpi-label">System Events</div>
+            <div class="atl-kpi-val text-info">{{ summary_system_events }}</div>
+            <div class="atl-kpi-sub">System-level</div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card atl-filter border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <form method="GET" class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label small">From</label>
+            <input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from or '' }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">To</label>
+            <input type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to or '' }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">User</label>
+            <select name="user" class="form-select form-select-sm">
+              <option value="all" {% if current_user_filter == 'all' %}selected{% endif %}>All</option>
+              {% for u in users %}
+                <option value="{{ u.id }}" {% if current_user_filter != 'all' and current_user_filter|string == u.id|string %}selected{% endif %}>{{ u.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">{% if log_scope == 'audit' %}Action Type{% else %}Activity Type{% endif %}</label>
+            <select name="action" class="form-select form-select-sm">
+              <option value="all" {% if current_action_filter == 'all' %}selected{% endif %}>All</option>
+              {% for a in actions %}
+                {% if a %}<option value="{{ a }}" {% if current_action_filter == a %}selected{% endif %}>{{ a }}</option>{% endif %}
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Apply</button>
+          </div>
+          <div class="col-auto">
+            <a class="btn btn-outline-secondary btn-sm w-100" href="{{ url_for(request.endpoint, page=1, user='all', action='all', date_from='', date_to='') }}">Reset</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="atl-table card border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 atl-core">
+          <thead>
+            <tr>
+              {% if log_scope == 'audit' %}
+                <th scope="col">Log ID</th>
+                <th scope="col">User</th>
+                <th scope="col">Action</th>
+                <th scope="col">Module</th>
+                <th scope="col">IP Address</th>
+                <th scope="col" class="text-end">Date &amp; Time</th>
+              {% else %}
+                <th scope="col">Activity ID</th>
+                <th scope="col">User</th>
+                <th scope="col">Activity</th>
+                <th scope="col">Module</th>
+                <th scope="col">Related ID</th>
+                <th scope="col" class="text-end">Date &amp; Time</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% if audit_logs.items %}
+              {% for log in audit_logs.items %}
+                <tr>
+                  {% if log_scope == 'audit' %}
+                    <td class="ps-4 font-monospace small">{{ 'A-' ~ ('%04d'|format(log.id)) }}</td>
+                    <td class="small">{{ log.user.username if log.user else '—' }}</td>
+                    <td><span class="badge bg-secondary">{{ log.action }}</span></td>
+                    <td class="small">{{ log.module }}</td>
+                    <td class="small text-muted">{{ log.ip_address or '—' }}</td>
+                    <td class="small text-end text-nowrap pe-4">{{ log.timestamp.strftime('%b %d, %Y %I:%M %p') if log.timestamp else '' }}</td>
+                  {% else %}
+                    <td class="ps-4 font-monospace small">{{ 'ACT-' ~ ('%04d'|format(log.id)) }}</td>
+                    <td class="small">{{ log.user.username if log.user else '—' }}</td>
+                    <td><span class="badge bg-primary">{{ log.action }}</span></td>
+                    <td class="small">{{ log.module }}</td>
+                    <td class="small text-muted">{{ log.entity_id if log.entity_id is not none else '—' }}</td>
+                    <td class="small text-end text-nowrap pe-4">{{ log.timestamp.strftime('%b %d, %Y %I:%M %p') if log.timestamp else '' }}</td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="6" class="text-center text-muted py-5">No records found.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if audit_logs.pages and audit_logs.pages > 1 %}
+        <div class="card-footer d-flex justify-content-between align-items-center">
+          <span class="small text-muted">Page {{ audit_logs.page }} of {{ audit_logs.pages }}</span>
+          <nav>
+            <ul class="pagination pagination-sm mb-0">
+              {% if audit_logs.has_prev %}
+                <li class="page-item">
+                  <a class="page-link" href="{{ url_for(request.endpoint, page=audit_logs.prev_num, user=current_user_filter, action=current_action_filter, date_from=date_from, date_to=date_to) }}">Prev</a>
+                </li>
+              {% endif %}
+              {% if audit_logs.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="{{ url_for(request.endpoint, page=audit_logs.next_num, user=current_user_filter, action=current_action_filter, date_from=date_from, date_to=date_to) }}">Next</a>
+                </li>
+              {% endif %}
+            </ul>
+          </nav>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .atl-page { background:#f5f7fa; }
+  .atl-hero { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:1.25rem 1.25rem; }
+  .atl-section { font-size:.65rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#94a3b8; margin:0; }
+  .atl-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .atl-kpi-label { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:#64748b; }
+  .atl-kpi-val { font-size:1.5rem; font-weight:800; color:#1e293b; }
+  .atl-kpi-sub { font-size:.8rem; color:#94a3b8; }
+  .atl-filter .card-body { border-radius:12px; }
+  .atl-core thead th {
+    font-size:.6875rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em;
+    background:#f8fafc; border-bottom:1px solid #e5e7eb; color:#64748b;
+  }
+  .atl-core td { vertical-align:middle; }
+</style>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Edit user{% endblock %}
+{% block page_title %}Edit user{% endblock %}
+
+{% block extra_css %}
+<style>
+  .uf-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .uf-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; max-width:720px; }
+  .uf-card-h { border-bottom:1px solid #e5e7eb; padding:1rem 1.25rem; }
+</style>
+{% endblock %}
+
+{% block system_admin_content %}
+<div class="uf-page">
+  <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <a href="{{ url_for('system_admin.users') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to list</a>
+    <a href="{{ url_for('system_admin.view_user', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">View details</a>
+  </div>
+  <div class="uf-card mx-auto">
+    <div class="uf-card-h">
+      <h1 class="h5 mb-0">Edit user</h1>
+      <p class="text-muted small mb-0">{{ user.username }}</p>
+    </div>
+    <div class="p-4">
+      <form method="post" action="{{ url_for('system_admin.edit_user', user_id=user.id) }}">
+        <div class="mb-3">
+          <label class="form-label">Username <span class="text-danger">*</span></label>
+          <input type="text" name="username" class="form-control" value="{{ user.username }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Full name <span class="text-danger">*</span></label>
+          <input type="text" name="full_name" class="form-control" value="{{ full_name_default }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email <span class="text-danger">*</span></label>
+          <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">New password</label>
+            <input type="password" name="password" id="password" class="form-control" minlength="8" placeholder="Leave blank to keep">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Confirm password</label>
+            <input type="password" name="confirm_password" id="confirm_password" class="form-control">
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Role <span class="text-danger">*</span></label>
+            <select class="form-select" name="role" id="role" required>
+              <option value="system_admin" {% if user.role == 'system_admin' %}selected{% endif %}>System Admin</option>
+              <option value="municipal_admin" {% if user.role == 'municipal_admin' %}selected{% endif %}>Municipal Admin</option>
+              <option value="secretary" {% if user.role == 'secretary' %}selected{% endif %}>Secretary</option>
+              <option value="mho_staff" {% if user.role == 'mho_staff' %}selected{% endif %}>MHO Staff</option>
+              <option value="office_staff" {% if user.role == 'office_staff' %}selected{% endif %}>Office Staff</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Office <span id="office-required" class="text-danger" style="display:{% if user.role == 'office_staff' %}inline{% else %}none{% endif %};">*</span></label>
+            <select class="form-select" name="office" id="office">
+              <option value="">Select office</option>
+              {% for key in staff_office_keys %}
+              <option value="{{ key }}" {% if user.office == key %}selected{% endif %}>{{ offices[key].name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Account status</label>
+          {% set acct = user.account_status or ('active' if user.is_active else 'inactive') %}
+          <select class="form-select" name="account_status">
+            <option value="active" {% if acct == 'active' %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if acct == 'inactive' %}selected{% endif %}>Inactive</option>
+            <option value="suspended" {% if acct == 'suspended' %}selected{% endif %}>Suspended</option>
+          </select>
+        </div>
+        <div class="d-flex justify-content-between gap-2">
+          <a href="{{ url_for('system_admin.view_user', user_id=user.id) }}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const role = document.getElementById('role');
+  const office = document.getElementById('office');
+  const req = document.getElementById('office-required');
+  function sync() {
+    const os = role.value === 'office_staff';
+    office.required = os;
+    req.style.display = os ? 'inline' : 'none';
+  }
+  role.addEventListener('change', sync);
+  sync();
+  document.getElementById('confirm_password').addEventListener('input', function() {
+    const p = document.getElementById('password').value;
+    if (!p) { this.setCustomValidity(''); return; }
+    this.setCustomValidity(p !== this.value ? 'Passwords do not match' : '');
+  });
+  document.querySelector('form').addEventListener('submit', function(e) {
+    const p = document.getElementById('password').value;
+    const c = document.getElementById('confirm_password').value;
+    if (p && p.length < 8) { e.preventDefault(); alert('Password must be at least 8 characters.'); }
+    if (p && p !== c) { e.preventDefault(); alert('Passwords do not match.'); }
+  });
+})();
+</script>
+{% endblock %}

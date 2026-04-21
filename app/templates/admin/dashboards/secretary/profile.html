@@ -1,0 +1,79 @@
+{% extends "admin/layout.html" %}
+{% block title %}Profile{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid vfd-minimal">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="vfd-card">
+                <div class="vfd-header">
+                    <h1 class="vfd-title">User Profile</h1>
+                    <span class="vfd-badge vfd-badge-role">{{ current_user.role.title() }}</span>
+                </div>
+                <div class="vfd-body">
+                    <section class="vfd-section">
+                        <h2 class="vfd-section-title">Personal Information</h2>
+                        <div class="vfd-table-wrap">
+                            <table class="vfd-table">
+                                <tr><th>Username</th><td>{{ current_user.username }}</td></tr>
+                                <tr><th>First Name</th><td>{{ current_user.first_name or '—' }}</td></tr>
+                                <tr><th>Last Name</th><td>{{ current_user.last_name or '—' }}</td></tr>
+                                <tr><th>Email</th><td>{{ current_user.email }}</td></tr>
+                                <tr><th>Role</th><td>{{ current_user.role.title() }}</td></tr>
+                                <tr><th>Account Status</th><td><span class="vfd-status-dot {{ 'active' if current_user.is_active else 'inactive' }}">{{ 'Active' if current_user.is_active else 'Inactive' }}</span></td></tr>
+                            </table>
+                        </div>
+                    </section>
+                    <section class="vfd-section">
+                        <h2 class="vfd-section-title">Account Information</h2>
+                        <div class="vfd-table-wrap">
+                            <table class="vfd-table">
+                                <tr><th>Member Since</th><td>{{ current_user.created_at.strftime('%B %d, %Y') if current_user.created_at else '—' }}</td></tr>
+                                <tr><th>Last Login</th><td>{{ current_user.last_login.strftime('%B %d, %Y at %I:%M %p') if current_user.last_login else 'Never' }}</td></tr>
+                                <tr><th>User ID</th><td>#{{ current_user.id }}</td></tr>
+                            </table>
+                        </div>
+                    </section>
+                    <div class="vfd-actions">
+                        <a href="{{ url_for('secretary.dashboard') }}" class="vfd-btn vfd-btn-back">Back to Dashboard</a>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('users.edit_profile') }}" class="vfd-btn vfd-btn-outline">Edit Profile</a>
+                            <a href="{{ url_for('users.change_password') }}" class="vfd-btn vfd-btn-primary">Change Password</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+.vfd-minimal { --vfd-bg: #fcfcfc; --vfd-card: #fff; --vfd-border: #eee; --vfd-text: #1a1a1a; --vfd-primary: #16a34a; --vfd-primary-hover: #15803d; }
+.vfd-minimal { background: var(--vfd-bg); padding: 1.75rem 0; min-height: 60vh; }
+.vfd-card { background: var(--vfd-card); border: 1px solid var(--vfd-border); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+.vfd-header { padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--vfd-border); background: #fefefe; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+.vfd-title { font-size: 1.15rem; font-weight: 700; color: var(--vfd-text); margin: 0; }
+.vfd-badge-role { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 6px; background: #e0e7ff; color: #3730a3; }
+.vfd-body { padding: 1.5rem 1.75rem; }
+.vfd-section { margin-bottom: 1.75rem; }
+.vfd-section-title { font-size: 0.95rem; font-weight: 700; color: var(--vfd-text); margin: 0 0 0.6rem 0; }
+.vfd-table-wrap { border: 1px solid var(--vfd-border); border-radius: 8px; overflow: hidden; background: #fff; }
+.vfd-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.vfd-table th { width: 32%; padding: 0.65rem 1rem; text-align: left; font-weight: 600; color: var(--vfd-text); background: #fafafa; border-bottom: 1px solid var(--vfd-border); }
+.vfd-table td { padding: 0.65rem 1rem; color: var(--vfd-text); border-bottom: 1px solid #f5f5f5; }
+.vfd-table tr:last-child th, .vfd-table tr:last-child td { border-bottom: none; }
+.vfd-status-dot.active { color: #059669; }
+.vfd-status-dot.inactive { color: #b91c1c; }
+.vfd-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--vfd-border); }
+.vfd-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.875rem; font-weight: 500; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+.vfd-btn-back { background: #f5f5f5; color: var(--vfd-text); border-color: #ddd; }
+.vfd-btn-back:hover { background: #eee; color: var(--vfd-text); }
+.vfd-btn-primary { background: var(--vfd-primary); color: #fff; border-color: var(--vfd-primary); }
+.vfd-btn-primary:hover { background: var(--vfd-primary-hover); color: #fff; }
+.vfd-btn-outline { background: #fff; color: var(--vfd-text); border-color: #bbb; }
+.vfd-btn-outline:hover { background: #f5f5f5; color: var(--vfd-text); }
+</style>
+{% endblock %}

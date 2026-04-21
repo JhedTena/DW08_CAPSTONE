@@ -1,0 +1,683 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}Submit Complaint{% endblock %}
+
+{% block citizen_content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- Simple Header -->
+            <div class="text-center mb-5">
+                <div class="header-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h1 class="page-title-simple">Submit a Complaint</h1>
+                <p class="page-subtitle-simple">Report issues and help improve our community</p>
+            </div>
+
+            <!-- Clean Form Card -->
+            <div class="form-card-modern">
+                <form method="POST" action="" enctype="multipart/form-data" id="complaintForm">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="form-section">
+                        <!-- Complaint Type -->
+                        <div class="form-item">
+                            <label class="form-label-clean">Complaint Type</label>
+                            {{ form.complaint_type(class="form-select-clean") }}
+                            {% if form.complaint_type.errors %}
+                                <div class="error-message">
+                                    {% for error in form.complaint_type.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Title -->
+                        <div class="form-item">
+                            <label class="form-label-clean">Title</label>
+                            {{ form.title(class="form-input-clean", placeholder="Brief title for your complaint") }}
+                            {% if form.title.errors %}
+                                <div class="error-message">
+                                    {% for error in form.title.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Location -->
+                        <div class="form-item">
+                            <label class="form-label-clean">Location</label>
+                            {{ form.location(class="form-input-clean", placeholder="Where did this happen?") }}
+                            {% if form.location.errors %}
+                                <div class="error-message">
+                                    {% for error in form.location.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-item">
+                            <label class="form-label-clean">Description</label>
+                            {{ form.description(class="form-textarea-clean", rows="5", placeholder="Describe the issue in detail...") }}
+                            {% if form.description.errors %}
+                                <div class="error-message">
+                                    {% for error in form.description.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Severity and Contact Preference -->
+                        <div class="row-clean">
+                            <div class="form-item form-item-half">
+                                <label class="form-label-clean">Severity</label>
+                                {{ form.severity(class="form-select-clean") }}
+                                {% if form.severity.errors %}
+                                    <div class="error-message">
+                                        {% for error in form.severity.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-item form-item-half">
+                                <label class="form-label-clean">Contact Preference</label>
+                                {{ form.contact_preference(class="form-select-clean") }}
+                                {% if form.contact_preference.errors %}
+                                    <div class="error-message">
+                                        {% for error in form.contact_preference.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Urgency Reason -->
+                        <div class="form-item">
+                            <label class="form-label-clean">Why is this urgent? (Optional)</label>
+                            {{ form.urgency_reason(class="form-textarea-clean", rows="2", placeholder="Explain why this needs immediate attention...") }}
+                            {% if form.urgency_reason.errors %}
+                                <div class="error-message">
+                                    {% for error in form.urgency_reason.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Photo Upload -->
+                        <div class="form-item">
+                            <label class="form-label-clean">Photos (Optional)</label>
+                            <div class="upload-area-modern" id="uploadArea">
+                                <div class="upload-content">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Drop photos here or click to browse</p>
+                                    {{ form.photo(class="form-file-clean", id="photoInput", accept="image/*") }}
+                                    <button type="button" class="btn-upload" onclick="document.getElementById('photoInput').click()">
+                                        Choose Photos
+                                    </button>
+                                </div>
+                            </div>
+                            {% if form.photo.errors %}
+                                <div class="error-message">
+                                    {% for error in form.photo.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="hint-text">JPG, PNG, GIF • Max 5MB per file</small>
+                            
+                            <!-- Photo Gallery -->
+                            <div id="photoGallery" class="mt-3" style="display: none;">
+                                <div class="photo-gallery-header">
+                                    <span class="photo-count">0 photos</span>
+                                    <button type="button" class="btn-clear" onclick="clearAllPhotos()">
+                                        <i class="fas fa-times"></i> Clear All
+                                    </button>
+                                </div>
+                                <div id="photoGrid" class="photo-grid"></div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="form-actions">
+                            <a href="{{ url_for('citizen.my_complaints') }}" class="btn-cancel">
+                                <i class="fas fa-times"></i>
+                                Cancel
+                            </a>
+                            {{ form.submit(class="btn-submit") }}
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Quick Info -->
+            <div class="info-blocks">
+                <div class="info-block">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <strong>Confidential</strong>
+                        <span>Your privacy is protected</span>
+                    </div>
+                </div>
+                <div class="info-block">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>Response</strong>
+                        <span>Within 3 business days</span>
+                    </div>
+                </div>
+                <div class="info-block">
+                    <i class="fas fa-bullhorn"></i>
+                    <div>
+                        <strong>Community</strong>
+                        <span>Help us improve</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const photoInput = document.getElementById('photoInput');
+    const photoGallery = document.getElementById('photoGallery');
+    const photoGrid = document.getElementById('photoGrid');
+    const photoCount = document.querySelector('.photo-count');
+    
+    let uploadedFiles = [];
+    
+    // Drag and drop
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        handleFiles(e.dataTransfer.files);
+    });
+    
+    uploadArea.addEventListener('click', function() {
+        photoInput.click();
+    });
+    
+    photoInput.addEventListener('change', function(e) {
+        handleFiles(e.target.files);
+    });
+    
+    function handleFiles(files) {
+        Array.from(files).forEach(file => {
+            if (validateFile(file)) {
+                addFileToGallery(file);
+            }
+        });
+    }
+    
+    function validateFile(file) {
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/bmp', 'image/webp'];
+        const maxSize = 5 * 1024 * 1024;
+        
+        if (!allowedTypes.includes(file.type)) {
+            alert('Please select a valid image file.');
+            return false;
+        }
+        
+        if (file.size > maxSize) {
+            alert('File size must be less than 5MB.');
+            return false;
+        }
+        
+        return true;
+    }
+    
+    function addFileToGallery(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const photoItem = document.createElement('div');
+            photoItem.className = 'photo-item';
+            photoItem.innerHTML = `
+                <img src="${e.target.result}" alt="Preview">
+                <button type="button" class="photo-remove" onclick="removePhoto(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            photoGrid.appendChild(photoItem);
+            uploadedFiles.push(file);
+            photoGallery.style.display = 'block';
+            updatePhotoCount();
+        };
+        reader.readAsDataURL(file);
+    }
+    
+    function updatePhotoCount() {
+        photoCount.textContent = uploadedFiles.length + ' photo' + (uploadedFiles.length !== 1 ? 's' : '');
+    }
+    
+    window.removePhoto = function(button) {
+        const photoItem = button.closest('.photo-item');
+        const index = Array.from(photoGrid.children).indexOf(photoItem);
+        
+        photoItem.remove();
+        uploadedFiles.splice(index, 1);
+        updatePhotoCount();
+        
+        if (uploadedFiles.length === 0) {
+            photoGallery.style.display = 'none';
+        }
+    };
+    
+    window.clearAllPhotos = function() {
+        photoGrid.innerHTML = '';
+        uploadedFiles = [];
+        photoInput.value = '';
+        photoGallery.style.display = 'none';
+    };
+    
+    // Form validation
+    document.getElementById('complaintForm').addEventListener('submit', function(e) {
+        const submitBtn = this.querySelector('input[type="submit"]');
+        submitBtn.value = 'Submitting...';
+        submitBtn.disabled = true;
+    });
+});
+</script>
+
+<style>
+:root {
+    --primary: #3B82F6;
+    --primary-dark: #2563EB;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --success: #10B981;
+    --error: #EF4444;
+    --warning: #F59E0B;
+}
+
+/* Header */
+.header-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+}
+
+.header-icon i {
+    font-size: 2.5rem;
+    color: white;
+}
+
+.page-title-simple {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle-simple {
+    font-size: 1rem;
+    color: var(--gray-600);
+}
+
+/* Form Card */
+.form-card-modern {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--gray-200);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.form-section {
+    padding: 2rem;
+}
+
+.form-item {
+    margin-bottom: 1.5rem;
+}
+
+.form-item-half {
+    flex: 1;
+    margin-right: 1rem;
+}
+
+.form-item-half:last-child {
+    margin-right: 0;
+}
+
+.row-clean {
+    display: flex;
+    gap: 1rem;
+}
+
+@media (max-width: 576px) {
+    .row-clean {
+        flex-direction: column;
+    }
+    .form-item-half {
+        margin-right: 0;
+    }
+}
+
+.form-label-clean {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 0.5rem;
+}
+
+.form-input-clean,
+.form-select-clean {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.2s;
+}
+
+.form-input-clean:focus,
+.form-select-clean:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-textarea-clean {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    transition: all 0.2s;
+}
+
+.form-textarea-clean:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.hint-text {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+    margin-top: 0.375rem;
+}
+
+.error-message {
+    color: var(--error);
+    font-size: 0.8125rem;
+    margin-top: 0.375rem;
+}
+
+/* Upload Area */
+.upload-area-modern {
+    border: 2px dashed var(--gray-300);
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    background: var(--gray-50);
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.upload-area-modern:hover {
+    border-color: var(--primary);
+    background: #F0F8FF;
+}
+
+.upload-area-modern.dragover {
+    border-color: var(--primary);
+    background: #E7F3FF;
+}
+
+.upload-content i {
+    font-size: 3rem;
+    color: var(--gray-400);
+    margin-bottom: 0.5rem;
+}
+
+.upload-content p {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+    margin-bottom: 1rem;
+}
+
+.btn-upload {
+    padding: 0.5rem 1.5rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-upload:hover {
+    background: var(--primary-dark);
+}
+
+.form-file-clean {
+    display: none;
+}
+
+/* Photo Gallery */
+.photo-gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.photo-count {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-700);
+}
+
+.btn-clear {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    background: none;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    color: var(--gray-600);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-clear:hover {
+    border-color: var(--error);
+    color: var(--error);
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.75rem;
+}
+
+.photo-item {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border: 2px solid var(--gray-200);
+}
+
+.photo-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-remove {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 24px;
+    height: 24px;
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.photo-remove:hover {
+    background: var(--error);
+    transform: scale(1.1);
+}
+
+.photo-remove i {
+    font-size: 0.75rem;
+}
+
+/* Buttons */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    background: white;
+    border: 2px solid var(--gray-300);
+    border-radius: 8px;
+    color: var(--gray-700);
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-cancel:hover {
+    border-color: var(--gray-400);
+    color: var(--gray-900);
+    text-decoration: none;
+}
+
+.btn-submit {
+    flex: 1;
+    padding: 0.875rem 1.5rem;
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.btn-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+}
+
+.btn-submit:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+@media (max-width: 576px) {
+    .form-actions {
+        flex-direction: column;
+    }
+    .btn-cancel,
+    .btn-submit {
+        width: 100%;
+    }
+}
+
+/* Info Blocks */
+.info-blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.info-block {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+}
+
+.info-block i {
+    font-size: 1.5rem;
+    color: #F59E0B;
+}
+
+.info-block div {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-block strong {
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+    margin-bottom: 0.125rem;
+}
+
+.info-block span {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-title-simple {
+        font-size: 1.5rem;
+    }
+    
+    .form-section {
+        padding: 1.5rem;
+    }
+    
+    .upload-area-modern {
+        padding: 1.5rem;
+    }
+    
+    .info-blocks {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

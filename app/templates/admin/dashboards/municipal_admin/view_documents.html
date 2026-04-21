@@ -1,0 +1,222 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+{% block title %}View Request Documents{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="m-0">
+                        <i class="fas fa-file-alt me-2"></i>Request Documents - Request #{{ request.id }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Citizen Information -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">Citizen Information</h6>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Name</th>
+                                <td>{{ citizen.get_full_name() }}</td>
+                            </tr>
+                            <tr>
+                                <th>Email</th>
+                                <td>{{ citizen.email }}</td>
+                            </tr>
+                            <tr>
+                                <th>Phone Number</th>
+                                <td>{{ citizen.phone_number or 'N/A' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Address</th>
+                                <td>{{ citizen.get_full_address() }}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Request Information -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">Request Information</h6>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Request ID</th>
+                                <td>#{{ request.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Vehicle Type</th>
+                                <td>
+                                    <span class="text-{{ 'danger' if request.vehicle_type == 'ambulance' else 'info' }} fw-bold">
+                                        {{ request.vehicle_type.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Destination</th>
+                                <td>{{ request.destination }}</td>
+                            </tr>
+                            {% if request.patient_name %}
+                            <tr>
+                                <th>Patient Name</th>
+                                <td>{{ request.patient_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Illness/Condition</th>
+                                <td>{{ request.illness_description }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <th>Requested Date</th>
+                                <td>{{ request.requested_date.strftime('%B %d, %Y') }} at {{ request.requested_time.strftime('%I:%M %p') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>
+                                    <span class="text-{{ 'warning' if request.status == 'pending' else ('success' if request.status == 'approved' else 'danger') }} fw-bold">
+                                        {{ request.status.title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Uploaded Documents -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">Uploaded Documents</h6>
+                        
+                        <div class="row">
+                            <!-- Request Letter -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100 {{ 'border-success' if documents.request_letter else 'border-danger' }}">
+                                    <div class="card-header bg-{{ 'success' if documents.request_letter else 'danger' }} text-white">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-file-alt me-2"></i>Request Letter
+                                        </h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        {% if documents.request_letter %}
+                                        <i class="fas fa-file-pdf fa-5x text-primary mb-3"></i>
+                                        <p class="mb-3"><strong>{{ documents.request_letter }}</strong></p>
+                                        <a href="{{ url_for('municipal_admin.view_document', request_id=request.id, document_type='request_letter') }}" 
+                                           target="_blank" class="btn btn-primary btn-lg">
+                                            <i class="fas fa-eye me-2"></i>View Document
+                                        </a>
+                                        <a href="{{ url_for('static', filename='uploads/vehicle_requests/' + documents.request_letter) }}" 
+                                           download class="btn btn-outline-primary btn-lg ms-2">
+                                            <i class="fas fa-download me-2"></i>Download
+                                        </a>
+                                        {% else %}
+                                        <i class="fas fa-times-circle fa-5x text-danger mb-3"></i>
+                                        <p class="text-danger mb-0"><strong>Not Uploaded</strong></p>
+                                        <small class="text-muted">No request letter was submitted</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Certificate of Indigency -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100 {{ 'border-success' if documents.indigency_cert else 'border-warning' }}">
+                                    <div class="card-header bg-{{ 'success' if documents.indigency_cert else 'warning' }} text-{{ 'white' if documents.indigency_cert else 'dark' }}">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-file-medical me-2"></i>Certificate of Indigency
+                                        </h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        {% if documents.indigency_cert %}
+                                        <i class="fas fa-file-medical fa-5x text-success mb-3"></i>
+                                        <p class="mb-3"><strong>{{ documents.indigency_cert }}</strong></p>
+                                        <a href="{{ url_for('municipal_admin.view_document', request_id=request.id, document_type='indigency_cert') }}" 
+                                           target="_blank" class="btn btn-success btn-lg">
+                                            <i class="fas fa-eye me-2"></i>View Certificate
+                                        </a>
+                                        <a href="{{ url_for('static', filename='uploads/vehicle_requests/' + documents.indigency_cert) }}" 
+                                           download class="btn btn-outline-success btn-lg ms-2">
+                                            <i class="fas fa-download me-2"></i>Download
+                                        </a>
+                                        {% else %}
+                                        <i class="fas fa-exclamation-triangle fa-5x text-warning mb-3"></i>
+                                        <p class="text-warning mb-0"><strong>Not Uploaded</strong></p>
+                                        <small class="text-muted">
+                                            {% if request.vehicle_type == 'ambulance' %}
+                                            Certificate of Indigency is required for ambulance requests
+                                            {% else %}
+                                            Not required for this vehicle type
+                                            {% endif %}
+                                        </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document Verification Status -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">Document Verification Status</h6>
+                        <div class="alert alert-{{ 'success' if documents.request_letter and (documents.indigency_cert or request.vehicle_type != 'ambulance') else 'warning' }}">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-{{ 'check-circle' if documents.request_letter and (documents.indigency_cert or request.vehicle_type != 'ambulance') else 'exclamation-triangle' }} fa-2x me-3"></i>
+                                <div>
+                                    {% if documents.request_letter and (documents.indigency_cert or request.vehicle_type != 'ambulance') %}
+                                    <h5 class="mb-0">All Required Documents Submitted</h5>
+                                    <p class="mb-0">This request has all necessary documentation for processing.</p>
+                                    {% else %}
+                                    <h5 class="mb-0">Missing Required Documents</h5>
+                                    <p class="mb-0">
+                                        {% if not documents.request_letter %}
+                                        Request Letter is missing. 
+                                        {% endif %}
+                                        {% if request.vehicle_type == 'ambulance' and not documents.indigency_cert %}
+                                        Certificate of Indigency is required for ambulance requests.
+                                        {% endif %}
+                                    </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('municipal_admin.dashboard') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                        <div>
+                            {% if request.status == 'pending' or request.status == 'under_review' %}
+                            <a href="{{ url_for('municipal_admin.vehicle_requests') }}"
+                               class="btn btn-primary me-2">
+                                <i class="fas fa-truck me-2"></i>Open Vehicle Requests to approve / reject
+                            </a>
+                            {% endif %}
+                            <a href="{{ url_for('municipal_admin.vehicle_requests') }}"
+                               class="btn btn-outline-secondary">
+                                <i class="fas fa-list me-2"></i>Vehicle Requests list
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-header h6 {
+        font-weight: 600;
+    }
+    
+    .border-success {
+        border-width: 2px !important;
+    }
+    
+    .border-danger {
+        border-width: 2px !important;
+    }
+    
+    .border-warning {
+        border-width: 2px !important;
+    }
+</style>
+{% endblock %}
+

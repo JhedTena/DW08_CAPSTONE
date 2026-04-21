@@ -1,0 +1,113 @@
+{% extends "admin/layout.html" %}
+{% block title %}Reject Vehicle Request{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="m-0">
+                        <i class="fas fa-times-circle me-2"></i>Reject Vehicle Request #{{ request.id }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Request Details -->
+                    <div class="alert alert-warning mb-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Warning:</strong> You are about to reject this request. The citizen will be notified of the rejection.
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">Request Information</h6>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Requester Name</th>
+                                <td>{{ request.requester_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Vehicle Type</th>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if request.vehicle_type == 'ambulance' else 'info' }}">
+                                        {{ request.vehicle_type.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Destination</th>
+                                <td>{{ request.destination }}</td>
+                            </tr>
+                            <tr>
+                                <th>Requested Date</th>
+                                <td>{{ request.requested_date.strftime('%B %d, %Y %I:%M %p') }}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Uploaded Documents -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">Uploaded Documents</h6>
+                        <div class="row">
+                            {% if request.request_letter_filename %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title"><i class="fas fa-file-alt me-2"></i>Request Letter</h6>
+                                        <a href="{{ url_for('secretary.view_document', request_id=request.id, document_type='request_letter') }}" 
+                                           target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>View Document
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if request.indigency_cert_filename %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title"><i class="fas fa-file-medical me-2"></i>Certificate of Indigency</h6>
+                                        <a href="{{ url_for('secretary.view_document', request_id=request.id, document_type='indigency_cert') }}" 
+                                           target="_blank" class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-eye me-1"></i>View Certificate
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Rejection Form -->
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Rejection Reason <span class="text-danger">*</span></strong></label>
+                            <textarea name="rejection_reason" class="form-control" rows="4" required placeholder="Please provide a clear reason for rejection..."></textarea>
+                            <small class="text-muted">This message will be sent to the citizen.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Internal Admin Notes (Optional)</label>
+                            <textarea name="admin_notes" class="form-control" rows="2" placeholder="Internal notes not visible to citizen..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('secretary.manage_requests') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-times me-2"></i>Reject Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

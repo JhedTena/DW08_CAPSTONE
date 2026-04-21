@@ -1,0 +1,295 @@
+<nav class="sidebar-modern">
+    <div class="sidebar-header-modern">
+        <div class="sidebar-logo-modern">
+            <div class="logo-icon-modern">
+                <i class="bi bi-building"></i>
+            </div>
+            <div class="logo-text-modern">
+                <div class="logo-title-modern">Office Portal</div>
+                <small class="logo-subtitle-modern">{% if office_name is defined %}{{ office_name }}{% elif office_staff_portal_name is defined %}{{ office_staff_portal_name }}{% else %}Office{% endif %}</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-menu-modern">
+        {% set on_dash = request.endpoint == 'office_staff.dashboard' %}
+        {% set req_active = request.endpoint == 'office_staff.appointment_requests' %}
+        {% set sched_active = request.endpoint == 'office_staff.schedule_calendar' %}
+        {% set dash_active = on_dash and request.args.get('status', 'all') == 'all' and request.args.get('date', 'all') == 'all' %}
+
+        <div class="menu-section-modern">
+            <ul class="menu-list-modern">
+                <li class="menu-item-modern">
+                    <a href="{{ url_for('office_staff.dashboard') }}"
+                       class="menu-link-modern {% if dash_active %}active{% endif %}">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="menu-section-modern">
+            <h6 class="menu-section-title-modern">Appointment Management</h6>
+            <ul class="menu-list-modern menu-submenu-modern">
+                <li class="menu-item-modern">
+                    <a href="{{ url_for('office_staff.appointment_requests') }}"
+                       class="menu-link-modern menu-sublink-modern {% if req_active %}active{% endif %}">
+                        <i class="bi bi-inbox"></i>
+                        <span>Appointment requests</span>
+                    </a>
+                </li>
+                <li class="menu-item-modern">
+                    <a href="{{ url_for('office_staff.schedule_calendar') }}"
+                       class="menu-link-modern menu-sublink-modern {% if sched_active %}active{% endif %}">
+                        <i class="bi bi-calendar3"></i>
+                        <span>Schedule / Calendar</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="menu-section-modern">
+            <ul class="menu-list-modern">
+                <li class="menu-item-modern">
+                    <a href="{{ url_for('office_staff.reports') }}"
+                       class="menu-link-modern {% if request.endpoint == 'office_staff.reports' %}active{% endif %}">
+                        <i class="bi bi-file-earmark-bar-graph"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="menu-section-modern">
+            <h6 class="menu-section-title-modern">Settings</h6>
+            <ul class="menu-list-modern menu-submenu-modern">
+                <li class="menu-item-modern">
+                    <a href="{{ url_for('users.profile') }}"
+                       class="menu-link-modern menu-sublink-modern {% if request.endpoint in ('users.profile', 'users.edit_profile', 'users.change_password') %}active{% endif %}">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="menu-item-modern">
+                    <a href="{{ url_for('admin.logout') }}"
+                       class="menu-link-modern menu-sublink-modern">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<style>
+/* Professional Minimalist Sidebar Styles */
+:root {
+    --sidebar-bg: #ffffff;
+    --sidebar-border: #e5e7eb;
+    --sidebar-text: #1a1a1a;
+    --sidebar-text-secondary: #6b7280;
+    --sidebar-hover: #f8f9fa;
+    --sidebar-active: #2563eb;
+    --sidebar-active-bg: #eff6ff;
+    --sidebar-radius: 10px;
+    --sidebar-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-modern {
+    width: 280px;
+    min-width: 280px;
+    max-width: 280px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--sidebar-border);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.sidebar-header-modern {
+    padding: 2rem 1.5rem;
+    border-bottom: 1px solid var(--sidebar-border);
+}
+
+.sidebar-logo-modern {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.logo-icon-modern {
+    width: 40px;
+    height: 40px;
+    background: var(--sidebar-hover);
+    border: 1px solid var(--sidebar-border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sidebar-text);
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.logo-text-modern {
+    flex: 1;
+    min-width: 0;
+}
+
+.logo-title-modern {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sidebar-text);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.logo-subtitle-modern {
+    font-size: 0.75rem;
+    color: var(--sidebar-text-secondary);
+    display: block;
+    margin-top: 0.125rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-menu-modern {
+    flex: 1;
+    padding: 1.5rem 0;
+    overflow-y: auto;
+}
+
+.menu-section-modern {
+    margin-bottom: 1.75rem;
+}
+
+.menu-section-modern:last-child {
+    margin-bottom: 0;
+}
+
+.menu-section-title-modern {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sidebar-text-secondary);
+    padding: 0 1.5rem;
+    margin: 0 0 0.5rem 0;
+}
+
+.menu-list-modern {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu-submenu-modern .menu-sublink-modern {
+    padding-left: 2.25rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.menu-submenu-modern .menu-sublink-modern i {
+    font-size: 0.9375rem;
+    width: 18px;
+}
+
+.menu-item-modern {
+    margin: 0;
+}
+
+.menu-link-modern {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: var(--sidebar-transition);
+    border-left: 3px solid transparent;
+}
+
+.menu-link-modern i {
+    font-size: 1rem;
+    width: 20px;
+    text-align: center;
+    color: var(--sidebar-text-secondary);
+    transition: var(--sidebar-transition);
+}
+
+.menu-link-modern:hover {
+    background: var(--sidebar-hover);
+    color: var(--sidebar-text);
+    border-left-color: #3b82f6;
+}
+
+.menu-link-modern:hover i {
+    color: #3b82f6;
+}
+
+.menu-link-modern.active {
+    background: var(--sidebar-hover);
+    color: var(--sidebar-text);
+    border-left-color: #3b82f6;
+    font-weight: 600;
+}
+
+.menu-link-modern.active i {
+    color: #3b82f6;
+}
+
+.sidebar-modern::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar-modern::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar-modern::-webkit-scrollbar-thumb {
+    background: var(--sidebar-border);
+    border-radius: 3px;
+}
+
+.sidebar-modern::-webkit-scrollbar-thumb:hover {
+    background: var(--sidebar-text-secondary);
+}
+
+@media (max-width: 768px) {
+    .sidebar-modern {
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .sidebar-header-modern {
+        padding: 1rem;
+    }
+
+    .logo-subtitle-modern {
+        display: none;
+    }
+
+    .menu-link-modern {
+        padding: 0.625rem 1rem;
+    }
+
+    .menu-section-title-modern {
+        padding: 0 1rem;
+    }
+
+    .menu-submenu-modern .menu-sublink-modern {
+        padding-left: 1.75rem;
+    }
+}
+</style>

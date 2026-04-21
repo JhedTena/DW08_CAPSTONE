@@ -1,0 +1,81 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Notification details{% endblock %}
+{% block page_title %}Notification details{% endblock %}
+
+{% block extra_css %}
+<style>
+  .nd-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .nd-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .nd-card-h { border-bottom:1px solid #e5e7eb; padding:1rem 1.25rem; }
+  .nd-section-label { font-size:.65rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#94a3b8; margin-bottom:.35rem; }
+  .nd-dl dt { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:#64748b; }
+  .nd-req li { margin-bottom:.25rem; }
+</style>
+{% endblock %}
+
+{% block system_admin_content %}
+<div class="nd-page">
+  <div class="nd-card mb-4">
+    <div class="nd-card-h d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <p class="nd-section-label">Notifications · View details</p>
+        <h1 class="h4 mb-1">{{ notification.title }}</h1>
+        <p class="text-muted small mb-0">{{ notification.notification_type.replace('_', ' ')|title }}</p>
+      </div>
+      <a href="{{ url_for('system_admin.notifications') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+    </div>
+
+    <div class="p-4">
+      <div class="mb-4 d-flex flex-wrap align-items-center gap-2">
+        {% if notification.is_read %}
+          <span class="badge bg-success-subtle text-success border border-success-subtle">Read</span>
+        {% else %}
+          <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Unread</span>
+        {% endif %}
+        <span class="badge bg-light text-dark border">Priority: {{ notification.priority.title() }}</span>
+        {% if not notification.is_read %}
+          <form method="POST" action="{{ url_for('system_admin.mark_notification_read', notification_id=notification.id) }}" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-outline-success">
+              <i class="bi bi-check2 me-1"></i>Mark as Read
+            </button>
+          </form>
+        {% endif %}
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <h2 class="h6 text-uppercase text-muted mb-3" style="letter-spacing:.06em;">Message</h2>
+          <p class="text-muted mb-0" style="white-space:pre-wrap;">{{ notification.message }}</p>
+        </div>
+        <div class="col-lg-5">
+          <h2 class="h6 text-uppercase text-muted mb-3" style="letter-spacing:.06em;">Context</h2>
+          <dl class="row nd-dl mb-0">
+            <dt class="col-sm-4">User</dt>
+            <dd class="col-sm-8 small text-muted">
+              {% if notification.user %}{{ notification.user.username }}
+              {% elif notification.citizen %}{{ notification.citizen.get_full_name() }}
+              {% else %}—{% endif %}
+            </dd>
+
+            <dt class="col-sm-4">Related request</dt>
+            <dd class="col-sm-8 small text-muted">
+              {% if notification.related_id %}
+                <a href="{{ notification.get_redirect_url() or '#' }}" {% if not notification.get_redirect_url() %}onclick="return false"{% endif %}>
+                  {{ notification.notification_type.replace('_',' ')|title }} #{{ notification.related_id }}
+                </a>
+              {% else %}
+                —{% endif %}
+            </dd>
+
+            <dt class="col-sm-4">Date &amp; time</dt>
+            <dd class="col-sm-8 small text-muted">
+              {% if notification.created_at %}{{ notification.created_at.strftime('%b %d, %Y %I:%M %p') }}{% else %}—{% endif %}
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

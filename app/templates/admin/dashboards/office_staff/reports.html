@@ -1,0 +1,389 @@
+{% extends "admin/layout.html" %}
+{% block title %}Reports — {{ office_name }}{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/office_staff/sidebar.html' %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-content { background: #F5F7FA !important; }
+.dashboard-container .sidebar-modern + .main-content,
+.dashboard-container:has(.sidebar-modern) .main-content { margin-left: 0 !important; }
+.rp-wrap { max-width: 1400px; margin: 0 auto; }
+.rp-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.rp-header { padding: 1.5rem 1.75rem; }
+.rp-title { font-size: 1.5rem; font-weight: 700; color: #111827; margin: 0 0 .35rem 0; }
+.rp-sub { color: #6B7280; font-size: .9375rem; margin: 0; }
+.rp-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #E5E7EB; }
+.rp-toolbar form { display: flex; flex-wrap: wrap; gap: .65rem; align-items: flex-end; flex: 1; }
+.rp-label { font-size: .72rem; font-weight: 600; text-transform: uppercase; color: #6B7280; display: block; margin-bottom: .25rem; }
+.rp-input, .rp-select {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: .45rem .65rem;
+    font-size: .875rem;
+    background: #fff;
+}
+.rp-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .5rem .9rem;
+    border-radius: 8px;
+    font-size: .8125rem;
+    font-weight: 600;
+    border: 1px solid #E5E7EB;
+    background: #fff;
+    color: #111827;
+    text-decoration: none;
+    cursor: pointer;
+}
+.rp-btn:hover { background: #F9FAFB; color: #111827; }
+.rp-btn-primary { background: #2563EB; border-color: #2563EB; color: #fff; }
+.rp-btn-primary:hover { background: #1D4ED8; color: #fff; }
+.rp-summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-bottom: 1rem; }
+@media (max-width: 1100px) { .rp-summary { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px) { .rp-summary { grid-template-columns: 1fr 1fr; } }
+.rp-sum { padding: 1.15rem 1.25rem; border: 1px solid #E5E7EB; border-radius: 12px; background: #fff; }
+.rp-sum-num { font-size: 1.6rem; font-weight: 700; color: #111827; }
+.rp-sum-lbl { font-size: .72rem; font-weight: 600; text-transform: uppercase; color: #6B7280; margin-top: .25rem; }
+.rp-sum-sub { font-size: .78rem; color: #9CA3AF; margin-top: .15rem; }
+.rp-svc-row { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 1.25rem; }
+.rp-svc-pill {
+    padding: .4rem .85rem;
+    border-radius: 999px;
+    border: 1px solid #E5E7EB;
+    background: #fff;
+    font-size: .8125rem;
+    color: #374151;
+}
+.rp-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+@media (max-width: 768px) { .rp-metrics { grid-template-columns: 1fr; } }
+.rp-met { padding: 1rem 1.2rem; border: 1px solid #E5E7EB; border-radius: 12px; background: #fff; }
+.rp-met-val { font-size: 1.45rem; font-weight: 700; color: #111827; }
+.rp-met-lbl { font-size: .8125rem; color: #6B7280; margin-top: .25rem; }
+.rp-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+@media (max-width: 992px) { .rp-charts { grid-template-columns: 1fr; } }
+.rp-chart-card { padding: 1.15rem 1.25rem 1.5rem; }
+.rp-chart-h { font-size: .9375rem; font-weight: 600; margin-bottom: .75rem; color: #111827; }
+.rp-chart-box { position: relative; height: 240px; }
+.rp-section-h { padding: 1rem 1.35rem; border-bottom: 1px solid #E5E7EB; font-weight: 600; font-size: 1rem; }
+.rp-table-wrap { overflow-x: auto; }
+.rp-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.rp-table th {
+    text-align: left;
+    padding: .75rem 1rem;
+    background: #FAFBFC;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: #6B7280;
+    border-bottom: 1px solid #E5E7EB;
+}
+.rp-table td { padding: .75rem 1rem; border-bottom: 1px solid #E5E7EB; vertical-align: top; }
+.rp-badge { display: inline-block; padding: .2rem .5rem; border-radius: 6px; font-size: .72rem; font-weight: 600; text-transform: capitalize; }
+.rp-badge-pending { background: #FEF9C3; color: #CA8A04; }
+.rp-badge-confirmed { background: #DBEAFE; color: #2563EB; }
+.rp-badge-completed { background: #DCFCE7; color: #16A34A; }
+.rp-badge-cancelled { background: #FEE2E2; color: #DC2626; }
+.rp-badge-no_show { background: #F3F4F6; color: #6B7280; }
+.rp-pag { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding: 1rem 1.35rem; border-top: 1px solid #E5E7EB; font-size: .875rem; color: #6B7280; }
+.rp-pag a { color: #2563EB; font-weight: 600; text-decoration: none; }
+.rp-pag a:hover { text-decoration: underline; }
+.rp-group { padding: 1rem 1.35rem 1.25rem; font-size: .875rem; color: #374151; }
+.rp-group h6 { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #6B7280; margin: 1rem 0 .5rem; }
+@media print {
+    .sidebar-modern, .top-header, .no-print, .breadcrumb { display: none !important; }
+    .main-content { margin: 0 !important; width: 100% !important; }
+    .page-content { background: #fff !important; }
+    .rp-charts { break-inside: avoid; }
+}
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="rp-wrap">
+    <div class="rp-card rp-header">
+        <h1 class="rp-title">Reports</h1>
+        <p class="rp-sub">View and export all appointment data and analytics.</p>
+
+        <div class="rp-toolbar">
+            <form method="get" action="{{ url_for('office_staff.reports') }}">
+                <div>
+                    <span class="rp-label">Date from</span>
+                    <input class="rp-input" type="date" name="date_from" value="{{ date_from.strftime('%Y-%m-%d') }}">
+                </div>
+                <div>
+                    <span class="rp-label">Date to</span>
+                    <input class="rp-input" type="date" name="date_to" value="{{ date_to.strftime('%Y-%m-%d') }}">
+                </div>
+                <div>
+                    <span class="rp-label">Status</span>
+                    <select class="rp-select" name="status">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                        <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                        <option value="no_show" {% if status_filter == 'no_show' %}selected{% endif %}>No show</option>
+                    </select>
+                </div>
+                <div>
+                    <span class="rp-label">Service</span>
+                    <select class="rp-select" name="service">
+                        <option value="all">All services</option>
+                        {% for s in service_options %}
+                        <option value="{{ s }}" {% if service_filter == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <span class="rp-label">Office</span>
+                    <input class="rp-input" type="text" value="{{ office_name }}" disabled title="Your assigned office">
+                </div>
+                <button type="submit" class="rp-btn rp-btn-primary no-print">Apply filters</button>
+            </form>
+            <div class="rp-actions no-print">
+                <button type="button" class="rp-btn" onclick="window.print()" title="Use your browser dialog and choose Save as PDF">
+                    <i class="bi bi-file-earmark-pdf"></i> Export PDF
+                </button>
+                <a class="rp-btn rp-btn-primary" href="{{ url_for('office_staff.reports_export', date_from=date_from.isoformat(), date_to=date_to.isoformat(), status=status_filter, service=service_filter) }}">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Export Excel
+                </a>
+                <button type="button" class="rp-btn" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+            </div>
+        </div>
+        <p class="small text-muted mb-0 mt-2 no-print"><strong>Export PDF:</strong> use <kbd>Print</kbd> and choose &quot;Save as PDF&quot; in your browser. <strong>Export Excel:</strong> downloads CSV for Excel.</p>
+    </div>
+
+    <div class="rp-summary">
+        <div class="rp-sum">
+            <div class="rp-sum-num">{{ total_appointments }}</div>
+            <div class="rp-sum-lbl">Total appointments</div>
+            <div class="rp-sum-sub">In range &amp; filters</div>
+        </div>
+        <div class="rp-sum">
+            <div class="rp-sum-num text-warning">{{ pending_count }}</div>
+            <div class="rp-sum-lbl">Pending</div>
+            <div class="rp-sum-sub">Awaiting</div>
+        </div>
+        <div class="rp-sum">
+            <div class="rp-sum-num text-primary">{{ confirmed_count }}</div>
+            <div class="rp-sum-lbl">Confirmed</div>
+            <div class="rp-sum-sub">Scheduled</div>
+        </div>
+        <div class="rp-sum">
+            <div class="rp-sum-num text-success">{{ completed_count }}</div>
+            <div class="rp-sum-lbl">Completed</div>
+            <div class="rp-sum-sub">Finished</div>
+        </div>
+        <div class="rp-sum">
+            <div class="rp-sum-num text-secondary">{{ cancelled_noshow_total }}</div>
+            <div class="rp-sum-lbl">Cancelled / No show</div>
+            <div class="rp-sum-sub">{{ cancelled_count }} + {{ no_show_count }} records</div>
+        </div>
+    </div>
+
+    {% if top_services %}
+    <div class="rp-svc-row no-print">
+        {% for item in top_services %}
+        <span class="rp-svc-pill">{{ item.name }} — <strong>{{ item.count }}</strong></span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="rp-metrics no-print">
+        <div class="rp-met">
+            <div class="rp-met-val">{{ completion_rate_pct }}%</div>
+            <div class="rp-met-lbl">Completion rate <span class="text-muted">(completed ÷ completed + cancelled + no-show)</span></div>
+        </div>
+        <div class="rp-met">
+            <div class="rp-met-val">{{ no_show_rate_pct }}%</div>
+            <div class="rp-met-lbl">No-show rate <span class="text-muted">(of appointments in range)</span></div>
+        </div>
+        <div class="rp-met">
+            <div class="rp-met-val">{{ avg_per_day }}</div>
+            <div class="rp-met-lbl">Avg appointments / day <span class="text-muted">(in date range)</span></div>
+        </div>
+    </div>
+
+    <div class="rp-charts no-print">
+        <div class="rp-card rp-chart-card">
+            <div class="rp-chart-h">A. Service distribution</div>
+            <div class="rp-chart-box"><canvas id="rpChartService" aria-label="Service distribution"></canvas></div>
+        </div>
+        <div class="rp-card rp-chart-card">
+            <div class="rp-chart-h">B. Appointment trends (by month)</div>
+            <div class="rp-chart-box"><canvas id="rpChartTrend" aria-label="Trends"></canvas></div>
+        </div>
+        <div class="rp-card rp-chart-card">
+            <div class="rp-chart-h">C. Status breakdown</div>
+            <div class="rp-chart-box"><canvas id="rpChartStatus" aria-label="Status"></canvas></div>
+        </div>
+        <div class="rp-card rp-chart-card">
+            <div class="rp-chart-h">D. Daily volume (week of {{ date_to.strftime('%b %d') }})</div>
+            <div class="rp-chart-box"><canvas id="rpChartBar" aria-label="Daily volume"></canvas></div>
+        </div>
+    </div>
+
+    <div class="rp-card no-print">
+        <div class="rp-section-h">Grouped summary</div>
+        <div class="rp-group row">
+            <div class="col-md-4">
+                <h6>By status</h6>
+                <ul class="mb-0">
+                    {% for k in ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'] %}
+                    <li><strong>{{ k|replace('_', ' ')|title }}:</strong> {{ by_status[k] }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6>By service</h6>
+                <ul class="mb-0">
+                    {% for item in service_breakdown[:12] %}
+                    <li><strong>{{ item.name }}:</strong> {{ item.count }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6>By office</h6>
+                <p class="mb-0">{{ office_name }} (assigned office)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="rp-card">
+        <div class="rp-section-h">Appointment data</div>
+        <p class="small text-muted px-3 mb-0 no-print">Report title: <strong>Office appointments</strong> · Range: <strong>{{ date_from.strftime('%b %d, %Y') }} – {{ date_to.strftime('%b %d, %Y') }}</strong> · Total: <strong>{{ total_appointments }}</strong></p>
+        {% if appointments %}
+        <div class="rp-table-wrap">
+            <table class="rp-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Citizen</th>
+                        <th>Contact</th>
+                        <th>Service</th>
+                        <th>Office</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+                        <td class="font-monospace small">{{ a.appointment_number }}</td>
+                        <td>{{ a.citizen_name }}</td>
+                        <td>{{ a.contact_number }}</td>
+                        <td>{{ a.service }}</td>
+                        <td>{{ a.office_name }}</td>
+                        <td class="text-nowrap">{{ a.appointment_date.strftime('%b %d, %Y') }}</td>
+                        <td class="text-nowrap">{{ a.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td><span class="rp-badge rp-badge-{{ a.status }}">{{ a.status|replace('_', ' ') }}</span></td>
+                        <td class="small">{{ (a.purpose or '—')|truncate(80) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="rp-pag no-print">
+            <span>Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
+            <div>
+                {% if pagination.has_prev %}
+                <a href="{{ url_for('office_staff.reports', page=pagination.prev_num, date_from=date_from.isoformat(), date_to=date_to.isoformat(), status=status_filter, service=service_filter) }}">Previous</a>
+                {% else %}
+                <span class="text-muted">Previous</span>
+                {% endif %}
+                &nbsp;·&nbsp;
+                {% if pagination.has_next %}
+                <a href="{{ url_for('office_staff.reports', page=pagination.next_num, date_from=date_from.isoformat(), date_to=date_to.isoformat(), status=status_filter, service=service_filter) }}">Next</a>
+                {% else %}
+                <span class="text-muted">Next</span>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="p-5 text-center text-muted small">No appointments match the current filters.</div>
+        {% endif %}
+    </div>
+</div>
+
+<script type="application/json" id="rp-chart-data">{{ {
+    'serviceLabels': chart_service_labels,
+    'serviceData': chart_service_data,
+    'trendLabels': chart_trend_labels,
+    'trendData': chart_trend_data,
+    'statusLabels': ['Pending', 'Confirmed', 'Completed', 'Cancelled', 'No show'],
+    'statusData': chart_status_data,
+    'barLabels': chart_bar_labels,
+    'barData': chart_bar_data
+}|tojson|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    var el = document.getElementById('rp-chart-data');
+    if (!el) return;
+    var D = JSON.parse(el.textContent);
+    var colors = { primary: '#2563EB', warn: '#CA8A04', ok: '#16A34A', bad: '#DC2626', gray: '#6B7280' };
+    function safeChart(id, cfg) {
+        var c = document.getElementById(id);
+        if (!c) return;
+        var data = cfg.data && cfg.data.datasets && cfg.data.datasets[0] && cfg.data.datasets[0].data;
+        if (data && (cfg.type === 'doughnut' || cfg.type === 'pie') && !data.some(function(x) { return x > 0; })) {
+            c.parentElement.innerHTML = '<p class="text-muted small p-3 mb-0">No data for current filters.</p>';
+            return;
+        }
+        new Chart(c, cfg);
+    }
+    safeChart('rpChartService', {
+        type: 'doughnut',
+        data: {
+            labels: D.serviceLabels,
+            datasets: [{ data: D.serviceData, backgroundColor: ['#2563EB', '#CA8A04', '#16A34A', '#DC2626', '#8B5CF6', '#6B7280'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+    safeChart('rpChartTrend', {
+        type: 'line',
+        data: {
+            labels: D.trendLabels,
+            datasets: [{ label: 'Appointments', data: D.trendData, borderColor: colors.primary, backgroundColor: 'rgba(37,99,235,0.1)', fill: true, tension: 0.3 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+    safeChart('rpChartStatus', {
+        type: 'pie',
+        data: {
+            labels: D.statusLabels,
+            datasets: [{
+                data: D.statusData,
+                backgroundColor: ['#CA8A04', '#2563EB', '#16A34A', '#DC2626', '#6B7280']
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+    safeChart('rpChartBar', {
+        type: 'bar',
+        data: {
+            labels: D.barLabels,
+            datasets: [{ label: 'Count', data: D.barData, backgroundColor: 'rgba(37, 99, 235, 0.65)' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+})();
+</script>
+{% endblock %}

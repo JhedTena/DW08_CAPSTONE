@@ -1,0 +1,1496 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
+<style>
+/* Shared variables for facility form (match facility_request.html) */
+:root {
+    --primary: #4A90E2;
+    --primary-light: #E8F4FD;
+    --primary-hover: #357ABD;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --success: #10B981;
+    --error: #EF4444;
+}
+
+/* Landscape header + form styles reused in floating form */
+.header-icon-landscape {
+    width: 28px;
+    height: 28px;
+    background: transparent;
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+}
+
+.header-icon-landscape i {
+    font-size: 0.9rem;
+    color: var(--primary);
+}
+
+.page-title-landscape {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.15rem;
+    display: inline-flex;
+    align-items: center;
+}
+
+.page-subtitle-landscape {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    margin-bottom: 0;
+}
+
+.form-card-landscape {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 1rem;
+    max-width: 640px;
+}
+
+.form-header-inside {
+    padding: 1rem 1rem 0.75rem 1rem;
+    border-bottom: 1px solid var(--gray-200);
+    margin-bottom: 0.5rem;
+}
+
+.form-section-landscape {
+    padding: 0 1rem 1rem 1rem;
+}
+
+.form-content-wrapper {
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.form-category-section {
+    margin-bottom: 1.25rem;
+}
+
+.form-category-section:last-of-type {
+    margin-bottom: 0.75rem;
+}
+
+.form-step {
+    display: none;
+}
+
+.form-step.active {
+    display: block;
+}
+
+.progress-infographic {
+    background: transparent;
+    border-radius: 0;
+    padding: 0.75rem 1rem;
+    margin: 0 1rem 0.75rem 1rem;
+    box-shadow: none;
+    border: none;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.progress-steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    margin: 0 1rem;
+}
+
+.progress-steps::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--gray-200);
+    z-index: 0;
+    transform: translateY(-50%);
+}
+
+.progress-steps .progress-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 2px;
+    background: var(--primary);
+    z-index: 1;
+    transform: translateY(-50%);
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.progress-step {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.progress-step-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    transition: all 0.3s ease;
+    margin-bottom: 0.3rem;
+}
+
+.progress-step.active .progress-step-circle {
+    background: var(--primary);
+    border-color: var(--primary);
+    transform: scale(1.05);
+}
+
+.progress-step.completed .progress-step-circle {
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.progress-step-circle i {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    transition: all 0.3s ease;
+}
+
+.progress-step.active .progress-step-circle i,
+.progress-step.completed .progress-step-circle i {
+    color: white;
+}
+
+.progress-step-label {
+    font-size: 0.55rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: all 0.3s ease;
+    line-height: 1.2;
+}
+
+.progress-step.active .progress-step-label {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.progress-step.completed .progress-step-label {
+    color: var(--success);
+}
+
+.step-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.btn-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    min-width: 100px;
+    justify-content: center;
+    line-height: 1.4;
+}
+
+.btn-step-back {
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    color: var(--gray-700);
+}
+
+.btn-step-back:hover {
+    border-color: var(--gray-400);
+    color: var(--gray-900);
+    text-decoration: none;
+}
+
+.btn-step-next {
+    background: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+    box-shadow: 0 1px 2px rgba(74, 144, 226, 0.15);
+}
+
+.btn-step-next:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: white;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.2);
+}
+
+.form-label-landscape {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: 0.4rem;
+}
+
+.form-input-landscape,
+.form-select-landscape {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    background: white;
+    transition: all 0.2s;
+}
+
+.form-input-landscape:focus,
+.form-select-landscape:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.08);
+}
+
+.form-textarea-landscape {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    resize: vertical;
+    transition: all 0.2s;
+    min-height: 80px;
+    background: white;
+}
+
+.form-textarea-landscape:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.08);
+}
+
+.error-message-landscape {
+    color: var(--error);
+    font-size: 0.7rem;
+    margin-top: 0.2rem;
+}
+
+.char-counter-landscape {
+    color: var(--gray-600);
+    font-size: 0.7rem;
+}
+
+.file-upload-wrapper-landscape {
+    position: relative;
+}
+
+.form-file-landscape {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.file-upload-label-landscape {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.875rem;
+    background: white;
+    border: 1.5px dashed var(--gray-300);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    justify-content: center;
+}
+
+.file-upload-label-landscape:hover {
+    background: var(--gray-50);
+    border-color: var(--primary);
+}
+
+.file-upload-label-landscape i {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    transition: color 0.2s;
+}
+
+.file-upload-label-landscape span {
+    color: var(--gray-600);
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+
+.form-actions-landscape {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.btn-cancel-landscape {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.5rem;
+    background: white;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 8px;
+    color: var(--gray-700);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    min-width: 120px;
+}
+
+.btn-submit-landscape {
+    padding: 0.6rem 1.5rem;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 1px 2px rgba(74, 144, 226, 0.15);
+    min-width: 120px;
+}
+
+/* Minimalist Design for services list */
+body {
+    overflow-x: hidden;
+}
+
+.services-container {
+    padding: 2rem 0 3rem 0;
+}
+
+.section-badge {
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    color: #6b7280;
+    padding: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: none;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+
+.services-section {
+    padding: 1.5rem 0;
+}
+
+.service-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: none;
+    border: 1px solid #e5e7eb;
+    height: 100%;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.service-card:hover {
+    border-color: #d1d5db;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.service-icon {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: auto;
+    height: auto;
+    margin: 0 0 1rem 0;
+    background: none;
+    border-radius: 0;
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+}
+
+.service-icon-facility,
+.service-icon-vehicle,
+.service-icon-complaint,
+.service-icon-clearance,
+.service-icon-marriage,
+.service-icon-appointment {
+    color: #111827;
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+}
+
+.service-icon-facility i,
+.service-icon-vehicle i,
+.service-icon-complaint i,
+.service-icon-clearance i,
+.service-icon-marriage i,
+.service-icon-appointment i {
+    font-size: 1.75rem;
+    font-weight: 300;
+    opacity: 0.9;
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+}
+
+.service-card:hover .service-icon,
+.service-card:hover .service-icon-facility,
+.service-card:hover .service-icon-vehicle,
+.service-card:hover .service-icon-complaint,
+.service-card:hover .service-icon-clearance,
+.service-card:hover .service-icon-marriage,
+.service-card:hover .service-icon-appointment {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+}
+
+.service-icon i,
+.service-icon-facility i,
+.service-icon-vehicle i,
+.service-icon-complaint i,
+.service-icon-clearance i,
+.service-icon-marriage i,
+.service-icon-appointment i {
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+}
+
+.service-card:hover .service-icon i,
+.service-card:hover .service-icon-facility i,
+.service-card:hover .service-icon-vehicle i,
+.service-card:hover .service-icon-complaint i,
+.service-card:hover .service-icon-clearance i,
+.service-card:hover .service-icon-marriage i,
+.service-card:hover .service-icon-appointment i {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+}
+
+.service-header {
+    text-align: left;
+    margin-bottom: 0.75rem;
+}
+
+.service-header h4 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.service-status-indicator {
+    display: none;
+}
+
+.service-description {
+    font-size: 0.875rem;
+    color: #4b5563;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+    text-align: left;
+    flex-grow: 1;
+}
+
+.service-features {
+    display: none;
+}
+
+.service-actions {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: auto;
+}
+
+.service-actions .btn {
+    font-size: 0.875rem;
+    padding: 0.625rem 1.25rem;
+    font-weight: 500;
+    border-radius: 6px;
+    background: #f9fafb;
+    border: 1px solid #d1d5db;
+    color: #111827;
+    transition: all 0.2s ease;
+}
+
+.service-actions .btn:hover {
+    background: #e5e7eb;
+    border-color: #9ca3af;
+    color: #111827;
+}
+
+.other-services-section {
+    background: transparent;
+    border-radius: 0;
+    padding: 2rem 0 0 0;
+    margin-top: 3rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.other-services-section .section-badge {
+    background: transparent;
+    color: #6b7280;
+}
+
+.services-section h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #111827;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+}
+
+.services-section .lead {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Floating modal – only the form card is visible (no modal box) */
+.facility-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    padding: 1rem;
+}
+
+.facility-modal-backdrop.show {
+    display: flex;
+}
+
+/* Wrapper is transparent – only .form-card-landscape is visible */
+.facility-modal {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    max-width: 704px;
+    width: 100%;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+
+.facility-modal-body {
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.facility-modal-body .form-content-wrapper {
+    max-width: 704px;
+}
+
+/* Form card is the only visible content in the modal */
+.facility-modal-body .form-card-landscape {
+    margin: 0 auto;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 704px;
+    transform: scale(0.968);
+    transform-origin: center center;
+    max-height: 90vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.facility-modal-body .form-card-landscape::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+@media (max-width: 768px) {
+    .facility-modal {
+        max-height: 100vh;
+    }
+}
+
+/* Other E-mayor forms (Vehicle, Clearance, etc.) – same form-only modal: same size as Facility */
+.facility-modal-body .form-modal-iframe-wrap {
+    margin: 0 auto;
+    flex: 0 0 auto;
+    width: 704px;
+    max-width: 100%;
+    transform: scale(0.968);
+    transform-origin: center center;
+    max-height: 90vh;
+    overflow: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.facility-modal-body .form-modal-iframe-wrap::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+.facility-modal-body .form-modal-iframe-wrap iframe {
+    width: 704px;
+    max-width: 100%;
+    height: 90vh;
+    min-height: 520px;
+    border: none;
+    background: transparent;
+    display: block;
+}
+
+/* Success state (Vehicle, Clearance, Marriage, Appointment) — same copy as facility modal */
+#serviceFormModal #serviceModalSuccess {
+    width: 704px;
+    max-width: 100%;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--gray-200, #E5E7EB);
+}
+
+.emayor-hero {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    padding: 2rem 2.5rem;
+    background-size: cover;
+    background-position: center;
+}
+
+.emayor-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.55));
+}
+
+.emayor-hero-content {
+    position: relative;
+    z-index: 1;
+    color: #f9fafb;
+}
+
+.emayor-hero-title {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+}
+
+.emayor-hero-subtitle {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    opacity: 0.9;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+    .services-container {
+        min-height: auto;
+        padding: 1rem 0;
+    }
+    
+    .service-features {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .services-section h2 {
+        font-size: 1.5rem;
+    }
+    
+    .service-card {
+        padding: 1.25rem;
+    }
+}
+
+/* Force remove all icon animations - highest priority override */
+.services-container .service-card .service-icon,
+.services-container .service-card:hover .service-icon,
+.services-container .service-card .service-icon i,
+.services-container .service-card:hover .service-icon i,
+.services-container .service-card .service-icon-facility,
+.services-container .service-card:hover .service-icon-facility,
+.services-container .service-card .service-icon-vehicle,
+.services-container .service-card:hover .service-icon-vehicle,
+.services-container .service-card .service-icon-complaint,
+.services-container .service-card:hover .service-icon-complaint,
+.services-container .service-card .service-icon-clearance,
+.services-container .service-card:hover .service-icon-clearance,
+.services-container .service-card .service-icon-marriage,
+.services-container .service-card:hover .service-icon-marriage,
+.services-container .service-card .service-icon-appointment,
+.services-container .service-card:hover .service-icon-appointment {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+    -webkit-transform: none !important;
+    -webkit-transition: none !important;
+    -webkit-animation: none !important;
+}
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="emayor-hero" data-bg-image="{{ url_for('static', filename='images/Nagcarlan_backgorund.png') }}">
+            <div class="emayor-hero-content">
+                <h1 class="emayor-hero-title mb-1">E-MAYOR SERVICES</h1>
+                <p class="emayor-hero-subtitle mb-0">Direct municipal services managed by the Mayor's Office</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="services-container">
+    <!-- For Mayor Section -->
+    <section class="services-section">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="section-badge">For Mayor</div>
+                    <h2 class="mt-1 mb-2">Mayor's Office Services</h2>
+                    <p class="lead text-muted">Services managed directly by the Office of the Municipal Mayor</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-6 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon service-icon-facility">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <div class="service-header">
+                            <h4>Facility Requests</h4>
+                        </div>
+                        <p class="service-description">Request municipal facilities such as covered courts, evacuation centers, or community halls.</p>
+                        <div class="service-actions">
+                            <a
+                                {% if current_user.is_authenticated %}
+                                href="javascript:void(0);"
+                                class="btn"
+                                onclick="openFacilityRequestModal()"
+                                {% else %}
+                                href="{{ url_for('auth.login') }}"
+                                class="btn"
+                                {% endif %}
+                            >
+                                Request Facility
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon service-icon-vehicle">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <div class="service-header">
+                            <h4>Vehicle & Ambulance</h4>
+                            </div>
+                        <p class="service-description">Request ambulances or government vehicles for medical emergencies, events, or official municipal use.</p>
+                        <div class="service-actions">
+                            <a
+                                {% if current_user.is_authenticated %}
+                                href="javascript:void(0);"
+                                class="btn service-modal-open"
+                                data-service-url="{{ url_for('public.vehicle_request') }}"
+                                {% else %}
+                                href="{{ url_for('auth.login') }}"
+                                class="btn"
+                                {% endif %}
+                            >
+                                Request Vehicle
+                            </a>
+                        </div>
+                            </div>
+                            </div>
+                
+                <div class="col-lg-6 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon service-icon-clearance">
+                            <i class="bi bi-file-earmark-check"></i>
+                            </div>
+                        <div class="service-header">
+                            <h4>Mayor's Clearance</h4>
+                        </div>
+                        <p class="service-description">Apply for official Mayor's Clearance.</p>
+                        <div class="service-actions">
+                            <a
+                                {% if current_user.is_authenticated %}
+                                href="javascript:void(0);"
+                                class="btn service-modal-open"
+                                data-service-url="{{ url_for('public.mayors_clearance') }}"
+                                {% else %}
+                                href="{{ url_for('auth.login') }}"
+                                class="btn"
+                                {% endif %}
+                            >
+                                Request Clearance
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon service-icon-marriage">
+                            <i class="bi bi-heart"></i>
+                        </div>
+                        <div class="service-header">
+                            <h4>Marriage Application</h4>
+                        </div>
+                        <p class="service-description">Apply for solemnization of marriage by the Municipal Mayor.</p>
+                        <div class="service-actions">
+                            <a
+                                {% if current_user.is_authenticated %}
+                                href="javascript:void(0);"
+                                class="btn service-modal-open"
+                                data-service-url="{{ url_for('public.marriage_application') }}"
+                                {% else %}
+                                href="{{ url_for('auth.login') }}"
+                                class="btn"
+                                {% endif %}
+                            >
+                                Apply for Marriage
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Others Section -->
+    <section class="services-section other-services-section mt-5">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="section-badge">Others</div>
+                    <h2 class="mt-1 mb-2">Other Services</h2>
+                    <p class="lead text-muted">Additional municipal services and reporting</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-6 col-md-6">
+                    <div class="service-card">
+                        <div class="service-icon service-icon-appointment">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <div class="service-header">
+                            <h4>Online Appointment</h4>
+                        </div>
+                        <p class="service-description">Schedule an appointment with any municipal office for various services.</p>
+                        <div class="service-actions">
+                            <a
+                                {% if current_user.is_authenticated %}
+                                href="javascript:void(0);"
+                                class="btn service-modal-open"
+                                data-service-url="{{ url_for('public.book_appointment') }}"
+                                {% else %}
+                                href="{{ url_for('auth.login') }}"
+                                class="btn"
+                                {% endif %}
+                            >
+                                Book Appointment
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if current_user.is_authenticated and form %}
+    <!-- Floating facility request form modal (matches facility_request size/layout) -->
+    <div class="facility-modal-backdrop" id="facilityModal">
+        <div class="facility-modal">
+            <div class="facility-modal-body">
+                <div class="form-card-landscape" style="margin: 0 auto;">
+                    <!-- Shown after successful submit (user stays on E-mayor Services with modal open) -->
+                    <div id="facilityModalSuccess" class="p-4 text-center" style="display: none;">
+                        <div class="mb-3"><i class="fas fa-check-circle text-success" style="font-size: 3rem;" aria-hidden="true"></i></div>
+                        <h2 class="h4 fw-bold text-dark mb-2">Request submitted</h2>
+                        <p class="text-muted mb-4">Your facility request has been received. You will be notified once it is reviewed.</p>
+                        <button type="button" class="btn btn-primary px-4" onclick="closeFacilityRequestModalAfterSuccess()">Close</button>
+                    </div>
+                    <form method="POST"
+                          action="{{ url_for('public.facility_request') }}"
+                          enctype="multipart/form-data"
+                          id="facilityRequestFormModal">
+                        {{ form.hidden_tag() }}
+
+                        <!-- Header Inside Form (with close button inside form) -->
+                        <div class="form-header-inside form-header-with-close">
+                            <button type="button" class="form-close-btn-inside" onclick="closeFacilityRequestModal()" aria-label="Close">&times;</button>
+                            <div>
+                                <h1 class="page-title-landscape">
+                                    <div class="header-icon-landscape">
+                                        <i class="fas fa-building"></i>
+                                    </div>
+                                    Request Government Facility
+                                </h1>
+                                <p class="page-subtitle-landscape">Request municipal facilities for your events</p>
+                            </div>
+                        </div>
+
+                        <!-- Progress Infographic -->
+                        <div class="progress-infographic">
+                            <div class="progress-steps">
+                                <div class="progress-line" id="progressLineModal" style="width: 0%;"></div>
+                                <div class="progress-step active" id="progressStep1Modal">
+                                    <div class="progress-step-circle">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <div class="progress-step-label">Personal &amp; Facility</div>
+                                </div>
+                                <div class="progress-step" id="progressStep2Modal">
+                                    <div class="progress-step-circle">
+                                        <i class="bi bi-calendar-event"></i>
+                                    </div>
+                                    <div class="progress-step-label">Schedule &amp; Details</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section-landscape">
+                            <!-- Step 1: Personal Information & Facility Details -->
+                            <div class="form-step active" id="step1Modal">
+                                <div class="row g-2 justify-content-center">
+                                    <div class="col-12 form-content-wrapper">
+                                        <!-- Personal Information -->
+                                        <div class="form-category-section">
+                                            <div class="row g-2">
+                                                <div class="col-12">
+                                                    <label class="form-label-landscape">Your Name</label>
+                                                    {{ form.requester_name(class="form-input-landscape", readonly=True) }}
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label-landscape">Contact Number <span class="text-danger">*</span></label>
+                                                    {{ form.contact_number(class="form-input-landscape", placeholder="09123456789", id="contactNumberModal") }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Facility Details -->
+                                        <div class="form-category-section">
+                                            <div class="row g-2">
+                                                <div class="col-md-8">
+                                                    <label class="form-label-landscape">Facility Type <span class="text-danger">*</span></label>
+                                                    {{ form.facility_type(class="form-select-landscape", id="facilityTypeModal") }}
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label-landscape">Duration (Hours) <span class="text-danger">*</span></label>
+                                                    {{ form.duration_hours(class="form-input-landscape", min="1", max="12", value="4", id="durationHoursModal") }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Step Navigation -->
+                                        <div class="step-navigation">
+                                            <button type="button" class="btn-step btn-step-next" id="nextStep1Modal">
+                                                Next
+                                                <i class="fas fa-arrow-right"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Schedule, Event Details & Documents -->
+                            <div class="form-step" id="step2Modal">
+                                <div class="row g-2 justify-content-center">
+                                    <div class="col-12 form-content-wrapper">
+                                        <!-- Schedule -->
+                                        <div class="form-category-section">
+                                            <div class="row g-2">
+                                                <div class="col-md-6">
+                                                    <label class="form-label-landscape">Date <span class="text-danger">*</span></label>
+                                                    {{ form.requested_date(class="form-input-landscape", type="date", id="requestedDateModal", min="") }}
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label-landscape">Time <span class="text-danger">*</span></label>
+                                                    {{ form.requested_time(class="form-input-landscape", type="time", id="requestedTimeModal") }}
+                                                </div>
+                                            </div>
+                                            <!-- Availability Status -->
+                                            <div class="row g-2 mt-2" id="availabilitySectionModal" style="display: none;">
+                                                <div class="col-12">
+                                                    <div id="availabilityStatusModal" class="availability-status-landscape"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Purpose -->
+                                        <div class="form-category-section">
+                                            <div class="row g-2">
+                                                <div class="col-12">
+                                                    <label class="form-label-landscape">Purpose <span class="text-danger">*</span></label>
+                                                    {{ form.purpose(class="form-textarea-landscape", id="purposeTextareaModal", rows="3", maxlength="500", placeholder="Describe the event or activity") }}
+                                                    <div class="d-flex justify-content-end">
+                                                        <small class="char-counter-landscape" id="charCounterModal">500 characters left</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Supporting Documents -->
+                                        <div class="form-category-section">
+                                            <div class="row g-2">
+                                                <div class="col-12">
+                                                    <label class="form-label-landscape">Request Letter (Optional)</label>
+                                                    {{ form.request_letter(class="form-file-landscape", id="requestLetterFileModal") }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Step Navigation -->
+                                        <div class="step-navigation">
+                                            <button type="button" class="btn-step btn-step-back" id="backStep2Modal">
+                                                <i class="fas fa-arrow-left"></i>
+                                                Back
+                                            </button>
+                                            <div class="form-actions-landscape" style="border: none; padding: 0; margin: 0;">
+                                                <input class="btn-submit-landscape" type="submit" value="Submit Request">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if current_user.is_authenticated %}
+    <!-- Form-only modal for Vehicle, Clearance, Marriage, Appointment (same as Facility: only form card visible) -->
+    <div class="facility-modal-backdrop" id="serviceFormModal">
+        <div class="facility-modal">
+            <div class="facility-modal-body">
+                <div id="serviceModalSuccess" class="p-4 text-center" style="display: none;">
+                    <div class="mb-3"><i class="fas fa-check-circle text-success" style="font-size: 3rem;" aria-hidden="true"></i></div>
+                    <h2 class="h4 fw-bold text-dark mb-2">Request submitted</h2>
+                    <p class="text-muted mb-4" id="serviceModalSuccessText"></p>
+                    <button type="button" class="btn btn-primary px-4" onclick="closeServiceModalAfterSuccess()">Close</button>
+                </div>
+                <div class="form-modal-iframe-wrap">
+                    <iframe id="serviceModalIframe" title="Service form"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set hero background image
+    const heroElement = document.querySelector('.emayor-hero[data-bg-image]');
+    if (heroElement) {
+        const bgImage = heroElement.getAttribute('data-bg-image');
+        heroElement.style.backgroundImage = 'url(' + bgImage + ')';
+    }
+
+    // Open service modal from links with data-service-url
+    document.querySelectorAll('a.service-modal-open').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+            e.preventDefault();
+            var url = a.getAttribute('data-service-url');
+            if (url) openServiceModal(url);
+        });
+    });
+
+    // Auto-open specific E-mayor service form when coming from navbar links
+    const params = new URLSearchParams(window.location.search);
+    const serviceKey = params.get('service');
+
+    if (serviceKey) {
+        const serviceUrls = {
+            vehicle: "{{ url_for('public.vehicle_request') }}",
+            clearance: "{{ url_for('public.mayors_clearance') }}",
+            marriage: "{{ url_for('public.marriage_application') }}",
+            appointment: "{{ url_for('public.book_appointment') }}"
+        };
+
+        const facilitySubmitted = params.get('facility_submitted');
+        if (serviceKey === 'facility') {
+            openFacilityRequestModal();
+            if (facilitySubmitted === '1') {
+                showFacilityModalSubmitted();
+                if (window.history && window.history.replaceState) {
+                    var u = new URL(window.location.href);
+                    u.searchParams.delete('facility_submitted');
+                    window.history.replaceState({}, '', u.pathname + (u.search || ''));
+                }
+            }
+        } else if (serviceUrls[serviceKey]) {
+            // Open the corresponding embedded form in the iframe modal
+            openServiceModal(serviceUrls[serviceKey]);
+        }
+    }
+
+    // Set up modal multi-step behavior
+    const nextBtn = document.getElementById('nextStep1Modal');
+    const backBtn = document.getElementById('backStep2Modal');
+    const step1 = document.getElementById('step1Modal');
+    const step2 = document.getElementById('step2Modal');
+    const progressLine = document.getElementById('progressLineModal');
+    const step1Indicator = document.getElementById('progressStep1Modal');
+    const step2Indicator = document.getElementById('progressStep2Modal');
+
+    if (nextBtn && backBtn && step1 && step2) {
+        nextBtn.addEventListener('click', function () {
+            // Basic step-1 validation (similar to main form)
+            var contactNumber = document.getElementById('contactNumberModal');
+            var facilityType = document.getElementById('facilityTypeModal');
+            var durationHours = document.getElementById('durationHoursModal');
+            var isValid = true;
+
+            [contactNumber, facilityType, durationHours].forEach(function (field) {
+                if (field) {
+                    field.classList.remove('is-invalid');
+                }
+            });
+
+            if (!contactNumber || !contactNumber.value || contactNumber.value.length !== 11 || !contactNumber.value.startsWith('09')) {
+                if (contactNumber) contactNumber.classList.add('is-invalid');
+                isValid = false;
+            }
+
+            if (!facilityType || !facilityType.value) {
+                if (facilityType) facilityType.classList.add('is-invalid');
+                isValid = false;
+            }
+
+            if (!durationHours || !durationHours.value || parseInt(durationHours.value) < 1 || parseInt(durationHours.value) > 12) {
+                if (durationHours) durationHours.classList.add('is-invalid');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                alert('Please fill in all required fields correctly before proceeding.');
+                return;
+            }
+
+            // Move to step 2
+            step1.classList.remove('active');
+            step2.classList.add('active');
+            if (progressLine) {
+                progressLine.style.width = '100%';
+            }
+            if (step1Indicator && step2Indicator) {
+                step1Indicator.classList.remove('active');
+                step2Indicator.classList.add('active', 'completed');
+            }
+        });
+
+        backBtn.addEventListener('click', function () {
+            step2.classList.remove('active');
+            step1.classList.add('active');
+            if (progressLine) {
+                progressLine.style.width = '0%';
+            }
+            if (step1Indicator && step2Indicator) {
+                step2Indicator.classList.remove('active', 'completed');
+                step1Indicator.classList.add('active');
+            }
+        });
+    }
+    // Contact number numeric + length restriction
+    var contactNumberModal = document.getElementById('contactNumberModal');
+    if (contactNumberModal) {
+        contactNumberModal.addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '').slice(0, 11);
+        });
+    }
+
+    // Character counter for purpose textarea
+    var purposeTextareaModal = document.getElementById('purposeTextareaModal');
+    var charCounterModal = document.getElementById('charCounterModal');
+    if (purposeTextareaModal && charCounterModal) {
+        function updateCounterModal() {
+            var remaining = 500 - purposeTextareaModal.value.length;
+            charCounterModal.textContent = remaining + ' characters left';
+        }
+        purposeTextareaModal.addEventListener('input', updateCounterModal);
+        updateCounterModal();
+    }
+
+    // Availability checking for modal
+    var facilityTypeModal = document.getElementById('facilityTypeModal');
+    var requestedDateModal = document.getElementById('requestedDateModal');
+    var requestedTimeModal = document.getElementById('requestedTimeModal');
+    var durationHoursModal = document.getElementById('durationHoursModal');
+    var availabilitySectionModal = document.getElementById('availabilitySectionModal');
+    var availabilityStatusModal = document.getElementById('availabilityStatusModal');
+    var checkTimeout;
+
+    function checkAvailabilityModal() {
+        if (!facilityTypeModal.value || !requestedDateModal.value || !requestedTimeModal.value || !durationHoursModal.value) {
+            if (availabilitySectionModal) {
+                availabilitySectionModal.style.display = 'none';
+            }
+            return;
+        }
+
+        if (availabilitySectionModal) {
+            availabilitySectionModal.style.display = 'block';
+        }
+        if (availabilityStatusModal) {
+            availabilityStatusModal.className = 'availability-status-landscape checking';
+            availabilityStatusModal.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking availability...';
+        }
+
+        clearTimeout(checkTimeout);
+        checkTimeout = setTimeout(function () {
+            fetch('/api/check-facility-availability', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    facility_type: facilityTypeModal.value,
+                    requested_date: requestedDateModal.value,
+                    requested_time: requestedTimeModal.value,
+                    duration_hours: parseInt(durationHoursModal.value) || 4
+                })
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    if (!availabilityStatusModal) return;
+                    if (data.available) {
+                        availabilityStatusModal.className = 'availability-status-landscape available';
+                        availabilityStatusModal.innerHTML = '<i class="fas fa-check-circle"></i> ' + data.message;
+                    } else {
+                        availabilityStatusModal.className = 'availability-status-landscape unavailable';
+                        availabilityStatusModal.innerHTML = '<i class="fas fa-times-circle"></i> ' + data.message;
+                    }
+                })
+                .catch(function () {
+                    if (!availabilityStatusModal) return;
+                    availabilityStatusModal.className = 'availability-status-landscape unavailable';
+                    availabilityStatusModal.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error checking availability';
+                });
+        }, 500);
+    }
+
+    if (facilityTypeModal) facilityTypeModal.addEventListener('change', checkAvailabilityModal);
+    if (requestedDateModal) requestedDateModal.addEventListener('change', checkAvailabilityModal);
+    if (requestedTimeModal) requestedTimeModal.addEventListener('input', checkAvailabilityModal);
+    if (durationHoursModal) durationHoursModal.addEventListener('input', checkAvailabilityModal);
+
+    // Disable submit button on submit (avoid double-submit)
+    var formModal = document.getElementById('facilityRequestFormModal');
+    if (formModal) {
+        formModal.addEventListener('submit', function () {
+            var submitBtn = formModal.querySelector('input[type="submit"]');
+            if (submitBtn) {
+                submitBtn.value = 'Processing...';
+                submitBtn.disabled = true;
+            }
+        });
+    }
+});
+
+(function () {
+    var facilityBackdrop = document.getElementById('facilityModal');
+    if (facilityBackdrop) {
+        facilityBackdrop.addEventListener('click', function (e) {
+            if (e.target === facilityBackdrop) closeFacilityRequestModal();
+        });
+    }
+})();
+
+function resetFacilityModalToForm() {
+    var formEl = document.getElementById('facilityRequestFormModal');
+    var successEl = document.getElementById('facilityModalSuccess');
+    if (formEl) formEl.style.display = '';
+    if (successEl) successEl.style.display = 'none';
+}
+
+function showFacilityModalSubmitted() {
+    var formEl = document.getElementById('facilityRequestFormModal');
+    var successEl = document.getElementById('facilityModalSuccess');
+    if (formEl) formEl.style.display = 'none';
+    if (successEl) successEl.style.display = 'block';
+}
+
+function closeFacilityRequestModalAfterSuccess() {
+    closeFacilityRequestModal();
+    resetFacilityModalToForm();
+}
+
+function openFacilityRequestModal() {
+    resetFacilityModalToForm();
+    var modal = document.getElementById('facilityModal');
+    if (modal) {
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+
+        // Reset to step 1 each time modal opens
+        var step1 = document.getElementById('step1Modal');
+        var step2 = document.getElementById('step2Modal');
+        var progressLine = document.getElementById('progressLineModal');
+        var step1Indicator = document.getElementById('progressStep1Modal');
+        var step2Indicator = document.getElementById('progressStep2Modal');
+        if (step1 && step2) {
+            step1.classList.add('active');
+            step2.classList.remove('active');
+        }
+        if (progressLine) {
+            progressLine.style.width = '0%';
+        }
+        if (step1Indicator && step2Indicator) {
+            step1Indicator.classList.add('active');
+            step2Indicator.classList.remove('active', 'completed');
+        }
+
+        // Set min date (same rule as main form: +2 days)
+        var dateInput = document.getElementById('requestedDateModal');
+        if (dateInput) {
+            var today = new Date();
+            today.setDate(today.getDate() + 2);
+            var y = today.getFullYear();
+            var m = String(today.getMonth() + 1).padStart(2, '0');
+            var d = String(today.getDate()).padStart(2, '0');
+            dateInput.min = y + '-' + m + '-' + d;
+        }
+    }
+}
+
+function closeFacilityRequestModal() {
+    var modal = document.getElementById('facilityModal');
+    if (modal) {
+        modal.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+    resetFacilityModalToForm();
+}
+
+function openServiceModal(url) {
+    var base = url.indexOf('?') >= 0 ? url : url;
+    var embedUrl = base.indexOf('embed=') >= 0 ? base : (base + (base.indexOf('?') >= 0 ? '&' : '?') + 'embed=1');
+    var iframe = document.getElementById('serviceModalIframe');
+    var backdrop = document.getElementById('serviceFormModal');
+    var wrap = document.querySelector('#serviceFormModal .form-modal-iframe-wrap');
+    var succ = document.getElementById('serviceModalSuccess');
+    if (succ) succ.style.display = 'none';
+    if (wrap) wrap.style.display = '';
+    if (iframe && backdrop) {
+        iframe.src = embedUrl;
+        backdrop.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function showServiceModalSuccess(bodyText) {
+    var wrap = document.querySelector('#serviceFormModal .form-modal-iframe-wrap');
+    var succ = document.getElementById('serviceModalSuccess');
+    var p = document.getElementById('serviceModalSuccessText');
+    if (wrap) wrap.style.display = 'none';
+    if (p) p.textContent = bodyText || '';
+    if (succ) succ.style.display = 'block';
+}
+
+function closeServiceModalAfterSuccess() {
+    closeServiceModal();
+}
+
+function closeServiceModal() {
+    var backdrop = document.getElementById('serviceFormModal');
+    var iframe = document.getElementById('serviceModalIframe');
+    var wrap = document.querySelector('#serviceFormModal .form-modal-iframe-wrap');
+    var succ = document.getElementById('serviceModalSuccess');
+    if (succ) succ.style.display = 'none';
+    if (wrap) wrap.style.display = '';
+    if (backdrop) backdrop.classList.remove('show');
+    if (iframe) iframe.src = 'about:blank';
+    document.body.style.overflow = '';
+}
+
+(function () {
+    var serviceBackdrop = document.getElementById('serviceFormModal');
+    if (serviceBackdrop) {
+        serviceBackdrop.addEventListener('click', function (e) {
+            if (e.target === serviceBackdrop) closeServiceModal();
+        });
+    }
+    window.addEventListener('message', function (e) {
+        if (e.data === 'closeServiceModal') {
+            closeServiceModal();
+            return;
+        }
+        if (e.data && typeof e.data === 'object' && e.data.type === 'eMayorSubmitted') {
+            showServiceModalSuccess(e.data.body || '');
+        }
+    });
+})();
+</script>
+{% endblock %}

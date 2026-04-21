@@ -1,0 +1,759 @@
+{% extends "admin/layout.html" %}
+{% block title %}Dispatch Management{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/mho_staff/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<style>
+    body { font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; }
+    .page-container {
+        width: 100%; max-width: 100%; margin: 0;
+        padding: clamp(1rem, 2vw, 1.75rem) clamp(0.75rem, 2vw, 1.5rem) 2rem;
+        text-align: left; box-sizing: border-box;
+    }
+    .page-container .row { text-align: left; }
+    .mho-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); padding: 1rem; }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; width: 100%; }
+    .header-row > div:first-child { min-width: 0; flex: 1 1 auto; }
+    .title { font-size: clamp(1.35rem, 2.5vw, 1.5rem); font-weight: 900; color: #0f172a; margin: 0; text-align: left; }
+    .subtitle { color: #6b7280; margin: .25rem 0 0; font-size: .9rem; text-align: left; max-width: 52rem; }
+    .controls { text-align: left; }
+    .controls .form-control, .controls .form-select { border-radius: 10px; padding: .6rem .75rem; }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+        gap: .9rem; margin: 1rem 0; width: 100%;
+    }
+    .kpi { padding: 1rem; text-align: left; }
+    .kpi-label { color: #6b7280; font-size: .8rem; font-weight: 800; margin-bottom: .35rem; }
+    .kpi-value { font-size: 1.4rem; font-weight: 900; color: #0f172a; line-height: 1.1; }
+    .kpi-sub { margin-top: .25rem; font-size: .76rem; color: #6b7280; }
+
+    .table-wrap { border: 1px solid #eef2f7; border-radius: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .dm-table { min-width: min(1200px, max(100%, 720px)); }
+    .dm-table thead th { font-size: .76rem; color: #64748b; text-transform: uppercase; letter-spacing: .45px; background: #f8fafc; border-bottom: 1px solid #e5e7eb; padding: .75rem .85rem; white-space: nowrap; }
+    .dm-table tbody td { padding: .8rem .85rem; font-size: .875rem; color: #334155; border-bottom: 1px solid #f1f5f9; vertical-align: middle; word-break: break-word; }
+    .dm-table .actions-cell { min-width: 9rem; vertical-align: middle; }
+    .dm-table .actions-cell .btn { margin: 0.15rem 0.25rem 0.15rem 0; }
+    .id-pill { font-weight: 900; color: #0f172a; background: #eef2ff; border-radius: 999px; padding: .2rem .6rem; display: inline-block; font-size: .78rem; }
+    .clip { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #475569; }
+    .status-pill { font-size: .75rem; font-weight: 900; padding: .2rem .6rem; border-radius: 999px; display: inline-flex; }
+    .st-pending { background: #dbeafe; color: #1d4ed8; } /* Scheduled / pending dispatch */
+    .st-ongoing { background: #fef3c7; color: #92400e; } /* In transit */
+    .st-completed { background: #dcfce7; color: #166534; }
+    .btn-clean { border-radius: 10px; font-weight: 900; font-size: .85rem; padding: .45rem .75rem; }
+
+    @media (max-width: 767.98px) {
+        .dm-table thead th, .dm-table tbody td { padding: .55rem .5rem; font-size: .8125rem; }
+        .clip { max-width: min(200px, 42vw); }
+    }
+    @media (max-width: 576px) {
+        .clip { max-width: min(140px, 36vw); }
+        .mho-card.controls { padding: 0.85rem; }
+        .kpi-value { font-size: 1.2rem; }
+    }
+    .dm-pagination {
+        flex-direction: column;
+        align-items: stretch !important;
+        text-align: center;
+    }
+    @media (min-width: 576px) {
+        .dm-pagination {
+            flex-direction: row;
+            align-items: center !important;
+            justify-content: space-between !important;
+            text-align: left;
+        }
+        .dm-pagination .pagination-btns { margin-left: auto; justify-content: flex-end; }
+    }
+    
+    .btn-sm-clean { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+    
+    /* Professional Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.5rem 0.875rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .action-btn i {
+        font-size: 0.75rem;
+    }
+    
+    .action-btn-primary {
+        background: #3b82f6;
+        color: #ffffff;
+        border-color: #3b82f6;
+    }
+    
+    .action-btn-primary:hover {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+    }
+    
+    .action-btn-success {
+        background: #10b981;
+        color: #ffffff;
+        border-color: #10b981;
+    }
+    
+    .action-btn-success:hover {
+        background: #059669;
+        border-color: #059669;
+        color: #ffffff;
+    }
+    
+    .action-btn-secondary {
+        background: #6b7280;
+        color: #ffffff;
+        border-color: #6b7280;
+    }
+    
+    .action-btn-secondary:hover {
+        background: #4b5563;
+        border-color: #4b5563;
+        color: #ffffff;
+    }
+    
+    .action-btn-info {
+        background: #06b6d4;
+        color: #ffffff;
+        border-color: #06b6d4;
+    }
+    
+    .action-btn-info:hover {
+        background: #0891b2;
+        border-color: #0891b2;
+        color: #ffffff;
+    }
+
+    #dispatchArrivalFeedback {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+    
+</style>
+
+<div class="page-container">
+    <div class="header-row">
+        <div>
+            <h1 class="title">Dispatch Management</h1>
+            <p class="subtitle">Manage ambulance dispatch operations and monitor ongoing trips.</p>
+        </div>
+    </div>
+
+    <div id="dispatchArrivalFeedback" class="alert alert-success d-none align-items-center mb-3" role="alert">
+        <i class="fas fa-map-marker-alt me-2 fs-5"></i>
+        <div class="flex-grow-1">
+            <strong class="d-block">Arrival confirmed</strong>
+            <span id="dispatchArrivalFeedbackText"></span>
+        </div>
+    </div>
+
+    <div class="mho-card controls mb-3">
+        <form method="GET" class="row g-3">
+            <div class="col-12 col-md-6 col-xl-4">
+                <label class="form-label fw-semibold small">Status Filter</label>
+                <select class="form-select" name="status">
+                    <option value="">All</option>
+                    <option value="scheduled" {% if filters and filters.status=='scheduled' %}selected{% endif %}>Pending Dispatch (Scheduled)</option>
+                    <option value="in_transit" {% if filters and filters.status=='in_transit' %}selected{% endif %}>Active Dispatch (Ongoing)</option>
+                    <option value="completed" {% if filters and filters.status=='completed' %}selected{% endif %}>Completed Dispatch</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-6 col-xl-4">
+                <label class="form-label fw-semibold small">Date Filter</label>
+                <input type="date" class="form-control" name="date" value="{{ (filters.date if filters else '') }}">
+            </div>
+            <div class="col-12 col-xl-4">
+                <label class="form-label fw-semibold small">Search Dispatch</label>
+                <input type="text" class="form-control" name="search" placeholder="Patient, driver, destination..." value="{{ (filters.search if filters else '') }}">
+            </div>
+            <div class="col-12 d-flex gap-2 flex-wrap pt-1">
+                <button type="submit" class="btn btn-primary btn-clean flex-grow-1 flex-sm-grow-0">Apply Filters</button>
+                <a href="{{ url_for('mho_staff.dispatch_monitoring') }}" class="btn btn-outline-secondary btn-clean flex-grow-1 flex-sm-grow-0">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="mho-card kpi">
+            <div class="kpi-label">Total Dispatch</div>
+            <div class="kpi-value">{{ kpis.total if kpis else 0 }}</div>
+            <div class="kpi-sub">Dispatch</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Pending Dispatch</div>
+            <div class="kpi-value">{{ kpis.pending if kpis else 0 }}</div>
+            <div class="kpi-sub">Pending</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Active Dispatch</div>
+            <div class="kpi-value">{{ kpis.active if kpis else 0 }}</div>
+            <div class="kpi-sub">Ongoing</div>
+        </div>
+        <div class="mho-card kpi">
+            <div class="kpi-label">Completed Dispatch</div>
+            <div class="kpi-value">{{ kpis.completed if kpis else 0 }}</div>
+            <div class="kpi-sub">Completed</div>
+        </div>
+    </div>
+
+    <div class="mho-card mb-3">
+        <h5 class="fw-bold mb-3" style="color:#111827;">Dispatch Table (Core)</h5>
+        <div class="table-wrap table-responsive">
+            <table class="table dm-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Dispatch ID</th>
+                        <th>Request ID</th>
+                        <th>Ambulance</th>
+                        <th>Driver</th>
+                        <th>Patient</th>
+                        <th>Pickup Location</th>
+                        <th>Destination</th>
+                        <th>Dispatch Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if dispatch_rows %}
+                        {% for row in dispatch_rows %}
+                            {% set status_label = 'Pending' %}
+                            {% set status_class = 'st-pending' %}
+                            {% if row.status == 'scheduled' %}
+                                {% set status_label = 'Pending' %}
+                                {% set status_class = 'st-pending' %}
+                            {% elif row.status == 'in_transit' %}
+                                {% set status_label = 'Ongoing' %}
+                                {% set status_class = 'st-ongoing' %}
+                            {% elif row.status == 'completed' %}
+                                {% set status_label = 'Completed' %}
+                                {% set status_class = 'st-completed' %}
+                            {% endif %}
+                            <tr>
+                                <td><span class="id-pill">{{ row.dispatch_id }}</span></td>
+                                <td><span class="id-pill">{{ row.request_code }}</span></td>
+                                <td>{{ row.ambulance }}</td>
+                                <td class="clip" title="{{ row.driver }}">{{ row.driver }}</td>
+                                <td class="clip" title="{{ row.patient }}">{{ row.patient }}</td>
+                                <td class="clip" title="{{ row.pickup_location or 'N/A' }}">{{ row.pickup_location or 'N/A' }}</td>
+                                <td class="clip" title="{{ row.destination or 'N/A' }}">{{ row.destination or 'N/A' }}</td>
+                                <td>
+                                    {{ row.dispatch_time.strftime('%b %d, %Y %I:%M %p') if row.dispatch_time else 'Not set' }}
+                                </td>
+                                <td><span class="status-pill {{ status_class }}">{{ status_label }}</span></td>
+                                <td class="actions-cell">
+                                    <a class="btn btn-outline-primary btn-clean btn-sm" href="{{ url_for('mho_staff.dispatch_details', request_id=row.request_id) }}">View</a>
+                                    {% if row.status == 'scheduled' %}
+                                        <button type="button" class="btn btn-success btn-clean btn-sm btn-dispatch"
+                                                data-request-id="{{ row.request_id }}"
+                                                data-patient-name="{{ row.patient|e }}"
+                                                data-vehicle-id="{{ row.ambulance|e }}"
+                                                data-driver-name="{{ row.driver|e }}"
+                                                data-nurse-name="{{ row.nurse|e }}"
+                                                data-destination="{{ row.destination|e }}">
+                                            Dispatch
+                                        </button>
+                                    {% elif row.status == 'in_transit' %}
+                                        <button type="button" class="btn btn-primary btn-clean btn-sm btn-arrived"
+                                                data-request-id="{{ row.request_id }}"
+                                                data-patient-name="{{ row.patient|e }}"
+                                                data-vehicle-id="{{ row.ambulance|e }}"
+                                                data-driver-name="{{ row.driver|e }}"
+                                                data-destination="{{ row.destination|e }}">
+                                            Ongoing
+                                        </button>
+                                        <button type="button" class="btn btn-success btn-clean btn-sm btn-complete"
+                                                data-request-id="{{ row.request_id }}"
+                                                data-patient-name="{{ row.patient|e }}"
+                                                data-vehicle-id="{{ row.ambulance|e }}"
+                                                data-driver-name="{{ row.driver|e }}"
+                                                data-destination="{{ row.destination|e }}">
+                                            Complete
+                                        </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-5">No dispatch records found.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagination %}
+        {% set _start = ((pagination.page - 1) * pagination.per_page + 1) if pagination.total else 0 %}
+        {% set _end = [pagination.page * pagination.per_page, pagination.total] | min %}
+        <div class="dm-pagination d-flex flex-wrap gap-3 mt-3 pt-3 border-top" style="border-color:#e5e7eb;">
+            <div class="small text-muted order-2 order-sm-1">
+                {% if pagination.total %}
+                    Showing <strong>{{ _start }}</strong>–<strong>{{ _end }}</strong> of <strong>{{ pagination.total }}</strong>
+                {% else %}
+                    No results
+                {% endif %}
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap pagination-btns order-1 order-sm-2 w-100 w-sm-auto justify-content-center justify-content-sm-end">
+                {% if pagination.has_prev %}
+                <a class="btn btn-outline-secondary btn-sm btn-clean" href="{{ url_for('mho_staff.dispatch_monitoring', page=pagination.prev_num, status=filters.status, date=filters.date, search=filters.search) }}">Previous</a>
+                {% else %}
+                <button type="button" class="btn btn-outline-secondary btn-sm btn-clean" disabled>Previous</button>
+                {% endif %}
+                <span class="small text-muted fw-semibold px-1 text-nowrap">Page {{ pagination.page }} of {{ pagination.pages if pagination.pages else 1 }}</span>
+                {% if pagination.has_next %}
+                <a class="btn btn-outline-secondary btn-sm btn-clean" href="{{ url_for('mho_staff.dispatch_monitoring', page=pagination.next_num, status=filters.status, date=filters.date, search=filters.search) }}">Next</a>
+                {% else %}
+                <button type="button" class="btn btn-outline-secondary btn-sm btn-clean" disabled>Next</button>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Dispatch Confirmation Modal -->
+<div class="modal fade" id="dispatchConfirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <div class="modal-header border-0 pb-0" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border-radius: 12px 12px 0 0;">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-paper-plane me-2"></i>Confirm Dispatch
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="clearPendingDispatch()"></button>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem;">
+                <p class="mb-3" style="color: #374151; font-weight: 500;">Please review the dispatch details before confirming:</p>
+                <div class="card" style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px;">
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Trip ID:</strong></div>
+                            <div class="col-8" id="confirmTripId">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Patient:</strong></div>
+                            <div class="col-8" id="confirmPatientName">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Destination:</strong></div>
+                            <div class="col-8" id="confirmDestination">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Vehicle:</strong></div>
+                            <div class="col-8" id="confirmVehicleId">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Driver:</strong></div>
+                            <div class="col-8" id="confirmDriverName">-</div>
+                        </div>
+                        <div class="row" id="confirmNurseRow" style="display: none;">
+                            <div class="col-4"><strong style="color: #6b7280;">Nurse:</strong></div>
+                            <div class="col-8" id="confirmNurseName">-</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-3 mb-0" style="border-radius: 8px; border: none; background: #dbeafe; color: #1e40af;">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <small>This will mark the vehicle as "On the Way" and notify the assigned personnel via SMS/Email.</small>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary btn-clean" data-bs-dismiss="modal" onclick="clearPendingDispatch()">Cancel</button>
+                <button type="button" class="btn btn-success btn-clean" id="confirmDispatchBtn" onclick="proceedDispatch()">
+                    <i class="fas fa-paper-plane me-1"></i>Confirm Dispatch
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Arrived Confirmation Modal -->
+<div class="modal fade" id="arrivedConfirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <div class="modal-header border-0 pb-0" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border-radius: 12px 12px 0 0;">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-map-marker-alt me-2"></i>Confirm Arrival
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="clearPendingArrived()"></button>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem;">
+                <p class="mb-3" style="color: #374151; font-weight: 500;">Confirm that the vehicle has arrived at the pickup location:</p>
+                <div class="card" style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px;">
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Trip ID:</strong></div>
+                            <div class="col-8" id="arrivedTripId">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Patient:</strong></div>
+                            <div class="col-8" id="arrivedPatientName">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Destination:</strong></div>
+                            <div class="col-8" id="arrivedDestination">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Vehicle:</strong></div>
+                            <div class="col-8" id="arrivedVehicleId">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Driver:</strong></div>
+                            <div class="col-8" id="arrivedDriverName">-</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-3 mb-0" style="border-radius: 8px; border: none; background: #dbeafe; color: #1e40af;">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <small>This will mark the vehicle as "Arrived" at the pickup location.</small>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary btn-clean" data-bs-dismiss="modal" onclick="clearPendingArrived()">Cancel</button>
+                <button type="button" class="btn btn-primary btn-clean" id="confirmArrivedBtn" onclick="proceedArrived()">
+                    <i class="fas fa-map-marker-alt me-1"></i>Confirm Arrival
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Complete Confirmation Modal -->
+<div class="modal fade" id="completeConfirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <div class="modal-header border-0 pb-0" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border-radius: 12px 12px 0 0;">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-check-circle me-2"></i>Complete Trip
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="clearPendingComplete()"></button>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem;">
+                <p class="mb-3" style="color: #374151; font-weight: 500;">Please review the trip details before completing:</p>
+                <div class="card" style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px;">
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Trip ID:</strong></div>
+                            <div class="col-8" id="completeTripId">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Patient:</strong></div>
+                            <div class="col-8" id="completePatientName">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Destination:</strong></div>
+                            <div class="col-8" id="completeDestination">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Vehicle:</strong></div>
+                            <div class="col-8" id="completeVehicleId">-</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4"><strong style="color: #6b7280;">Driver:</strong></div>
+                            <div class="col-8" id="completeDriverName">-</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-warning mt-3 mb-0" style="border-radius: 8px; border: none; background: #fef3c7; color: #92400e;">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <small>This will mark the trip as "Completed" and update vehicle/personnel status to available.</small>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary btn-clean" data-bs-dismiss="modal" onclick="clearPendingComplete()">Cancel</button>
+                <button type="button" class="btn btn-success btn-clean" id="confirmCompleteBtn" onclick="proceedComplete()">
+                    <i class="fas fa-check-circle me-1"></i>Complete Trip
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let pendingDispatchRequestId = null;
+
+function confirmDispatch(requestId, patientName, vehicleId, driverName, nurseName, destination) {
+    // Store the request ID for the confirmation
+    pendingDispatchRequestId = requestId;
+    
+    // Populate the modal with dispatch details
+    document.getElementById('confirmTripId').textContent = `#${requestId}`;
+    document.getElementById('confirmPatientName').textContent = patientName || 'N/A';
+    document.getElementById('confirmDestination').textContent = destination || 'N/A';
+    document.getElementById('confirmVehicleId').textContent = vehicleId || 'Not assigned';
+    document.getElementById('confirmDriverName').textContent = driverName || 'Not assigned';
+    
+    // Show/hide nurse row based on availability
+    const nurseRow = document.getElementById('confirmNurseRow');
+    const nurseNameEl = document.getElementById('confirmNurseName');
+    if (nurseName && nurseName.trim()) {
+        nurseNameEl.textContent = nurseName;
+        nurseRow.style.display = 'flex';
+    } else {
+        nurseRow.style.display = 'none';
+    }
+    
+    // Show the modal
+    const modal = new bootstrap.Modal(document.getElementById('dispatchConfirmModal'));
+    modal.show();
+}
+
+function proceedDispatch() {
+    if (pendingDispatchRequestId) {
+        updateStatus(pendingDispatchRequestId, 'on_the_way');
+        // Hide the modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('dispatchConfirmModal'));
+        if (modal) {
+            modal.hide();
+        }
+        clearPendingDispatch();
+    }
+}
+
+function clearPendingDispatch() {
+    pendingDispatchRequestId = null;
+}
+
+// Clear pending actions when modals are hidden (via backdrop, ESC key, etc.)
+document.addEventListener('DOMContentLoaded', function() {
+    const dispatchModal = document.getElementById('dispatchConfirmModal');
+    if (dispatchModal) {
+        dispatchModal.addEventListener('hidden.bs.modal', function() {
+            clearPendingDispatch();
+        });
+    }
+    
+    const arrivedModal = document.getElementById('arrivedConfirmModal');
+    if (arrivedModal) {
+        arrivedModal.addEventListener('hidden.bs.modal', function() {
+            clearPendingArrived();
+        });
+    }
+    
+    const completeModal = document.getElementById('completeConfirmModal');
+    if (completeModal) {
+        completeModal.addEventListener('hidden.bs.modal', function() {
+            clearPendingComplete();
+        });
+    }
+    
+    // Event delegation for dispatch buttons
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.btn-dispatch')) {
+            const btn = e.target.closest('.btn-dispatch');
+            confirmDispatch(
+                parseInt(btn.dataset.requestId),
+                btn.dataset.patientName || '',
+                btn.dataset.vehicleId || '',
+                btn.dataset.driverName || '',
+                btn.dataset.nurseName || '',
+                btn.dataset.destination || ''
+            );
+        }
+        
+        if (e.target.closest('.btn-arrived')) {
+            const btn = e.target.closest('.btn-arrived');
+            confirmArrived(
+                parseInt(btn.dataset.requestId),
+                btn.dataset.patientName || '',
+                btn.dataset.vehicleId || '',
+                btn.dataset.driverName || '',
+                btn.dataset.destination || ''
+            );
+        }
+        
+        if (e.target.closest('.btn-complete')) {
+            const btn = e.target.closest('.btn-complete');
+            confirmComplete(
+                parseInt(btn.dataset.requestId),
+                btn.dataset.patientName || '',
+                btn.dataset.vehicleId || '',
+                btn.dataset.driverName || '',
+                btn.dataset.destination || ''
+            );
+        }
+        
+        if (e.target.closest('.btn-view-details')) {
+            const btn = e.target.closest('.btn-view-details');
+            viewRequestDetails(parseInt(btn.dataset.requestId));
+        }
+    });
+});
+
+function updateStatus(requestId, status) {
+    fetch(`/admin/mho-staff/update-dispatch-status/${requestId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({status: status})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred');
+    });
+}
+
+let pendingArrivedRequestId = null;
+let pendingCompleteRequestId = null;
+
+function confirmArrived(requestId, patientName, vehicleId, driverName, destination) {
+    // Store the request ID for the confirmation
+    pendingArrivedRequestId = requestId;
+    
+    // Populate the modal with trip details
+    document.getElementById('arrivedTripId').textContent = `#${requestId}`;
+    document.getElementById('arrivedPatientName').textContent = patientName || 'N/A';
+    document.getElementById('arrivedDestination').textContent = destination || 'N/A';
+    document.getElementById('arrivedVehicleId').textContent = vehicleId || 'Not assigned';
+    document.getElementById('arrivedDriverName').textContent = driverName || 'Not assigned';
+    
+    // Show the modal
+    const modal = new bootstrap.Modal(document.getElementById('arrivedConfirmModal'));
+    modal.show();
+}
+
+function showArrivalSuccessMessage(message) {
+    const box = document.getElementById('dispatchArrivalFeedback');
+    const textEl = document.getElementById('dispatchArrivalFeedbackText');
+    if (!box || !textEl) {
+        alert(message);
+        return;
+    }
+    textEl.textContent = message || 'Ambulance has arrived at pickup location.';
+    box.classList.remove('d-none');
+    box.classList.add('d-flex');
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function proceedArrived() {
+    if (!pendingArrivedRequestId) return;
+    const requestId = pendingArrivedRequestId;
+
+    const modal = bootstrap.Modal.getInstance(document.getElementById('arrivedConfirmModal'));
+    if (modal) {
+        modal.hide();
+    }
+    clearPendingArrived();
+
+    fetch(`/admin/mho-staff/update-dispatch-status/${requestId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({ status: 'arrived' })
+    })
+        .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
+        .then(function (res) {
+            if (res.ok && res.data && res.data.success) {
+                showArrivalSuccessMessage(res.data.message || 'Ambulance has arrived at pickup location.');
+                setTimeout(function () { location.reload(); }, 2800);
+            } else {
+                var msg = (res.data && res.data.message) ? res.data.message : 'Could not confirm arrival.';
+                alert('Error: ' + msg);
+            }
+        })
+        .catch(function () {
+            alert('An error occurred while confirming arrival.');
+        });
+}
+
+function clearPendingArrived() {
+    pendingArrivedRequestId = null;
+}
+
+function confirmComplete(requestId, patientName, vehicleId, driverName, destination) {
+    // Store the request ID for the confirmation
+    pendingCompleteRequestId = requestId;
+    
+    // Populate the modal with trip details
+    document.getElementById('completeTripId').textContent = `#${requestId}`;
+    document.getElementById('completePatientName').textContent = patientName || 'N/A';
+    document.getElementById('completeDestination').textContent = destination || 'N/A';
+    document.getElementById('completeVehicleId').textContent = vehicleId || 'Not assigned';
+    document.getElementById('completeDriverName').textContent = driverName || 'Not assigned';
+    // Show the modal
+    const modal = new bootstrap.Modal(document.getElementById('completeConfirmModal'));
+    modal.show();
+}
+
+function proceedComplete() {
+    if (pendingCompleteRequestId) {
+        fetch(`/admin/mho-staff/update-dispatch-status/${pendingCompleteRequestId}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({status: 'completed', notes: ''})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Hide the modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('completeConfirmModal'));
+                if (modal) {
+                    modal.hide();
+                }
+                clearPendingComplete();
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred');
+        });
+    }
+}
+
+function clearPendingComplete() {
+    pendingCompleteRequestId = null;
+}
+
+function viewRequestDetails(requestId) {
+    window.open("{{ url_for('mho_staff.view_request', request_id=0) }}".replace('0', requestId), '_blank');
+}
+
+function markAllDispatched() {
+    alert('Feature: Mark multiple as dispatched (to be implemented)');
+}
+
+function markAllCompleted() {
+    alert('Feature: Mark multiple as completed (to be implemented)');
+}
+</script>
+{% endblock %}

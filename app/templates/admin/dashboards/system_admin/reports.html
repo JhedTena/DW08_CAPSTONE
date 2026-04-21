@@ -1,0 +1,276 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}System Reports - System Administrator{% endblock %}
+
+{% block system_admin_content %}
+<div class="container-fluid">
+    <!-- Reports Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-0">
+                                <i class="fas fa-chart-bar me-2"></i>System Reports
+                            </h2>
+                            <p class="mb-0">Generate and view system performance reports</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <button class="btn btn-light" onclick="generateReport()">
+                                <i class="fas fa-download me-1"></i>Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Types -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-file-alt me-2"></i>Available Reports
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="card border-primary">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                                    <h6 class="text-primary">User Reports</h6>
+                                    <p class="text-muted">User activity and statistics</p>
+                                    <button class="btn btn-primary btn-sm" onclick="generateUserReport()">
+                                        Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-chart-line fa-2x text-success mb-2"></i>
+                                    <h6 class="text-success">Performance Reports</h6>
+                                    <p class="text-muted">System performance metrics</p>
+                                    <button class="btn btn-success btn-sm" onclick="generatePerformanceReport()">
+                                        Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card border-warning">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-database fa-2x text-warning mb-2"></i>
+                                    <h6 class="text-warning">Database Reports</h6>
+                                    <p class="text-muted">Database usage and health</p>
+                                    <button class="btn btn-warning btn-sm" onclick="generateDatabaseReport()">
+                                        Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card border-info">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-shield-alt fa-2x text-info mb-2"></i>
+                                    <h6 class="text-info">Security Reports</h6>
+                                    <p class="text-muted">Security logs and events</p>
+                                    <button class="btn btn-info btn-sm" onclick="generateSecurityReport()">
+                                        Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Generation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-cog me-2"></i>Report Generation
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form id="reportForm">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="reportType" class="form-label">Report Type</label>
+                                <select class="form-select" id="reportType" name="reportType">
+                                    <option value="user">User Activity Report</option>
+                                    <option value="performance">Performance Report</option>
+                                    <option value="database">Database Report</option>
+                                    <option value="security">Security Report</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="dateFrom" class="form-label">From Date</label>
+                                <input type="date" class="form-control" id="dateFrom" name="dateFrom">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="dateTo" class="form-label">To Date</label>
+                                <input type="date" class="form-control" id="dateTo" name="dateTo">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="format" class="form-label">Output Format</label>
+                                <select class="form-select" id="format" name="format">
+                                    <option value="pdf">PDF</option>
+                                    <option value="excel">Excel</option>
+                                    <option value="csv">CSV</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email Report To</label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="admin@nagcarlan.gov.ph">
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-download me-1"></i>Generate Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Reports -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-history me-2"></i>Recent Reports
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Report Name</th>
+                                    <th>Type</th>
+                                    <th>Generated</th>
+                                    <th>Format</th>
+                                    <th>Size</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>User Activity Report - 2024</td>
+                                    <td><span class="badge bg-primary">User</span></td>
+                                    <td>2024-01-15 10:30</td>
+                                    <td>PDF</td>
+                                    <td>2.3 MB</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Performance Report - January</td>
+                                    <td><span class="badge bg-success">Performance</span></td>
+                                    <td>2024-01-14 15:45</td>
+                                    <td>Excel</td>
+                                    <td>1.8 MB</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Database Health Report</td>
+                                    <td><span class="badge bg-warning">Database</span></td>
+                                    <td>2024-01-13 09:20</td>
+                                    <td>PDF</td>
+                                    <td>1.2 MB</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('reportForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const reportType = document.getElementById('reportType').value;
+    const dateFrom = document.getElementById('dateFrom').value;
+    const dateTo = document.getElementById('dateTo').value;
+    const format = document.getElementById('format').value;
+    const email = document.getElementById('email').value;
+    
+    if (!dateFrom || !dateTo) {
+        alert('Please select both from and to dates.');
+        return;
+    }
+    
+    if (new Date(dateFrom) > new Date(dateTo)) {
+        alert('From date cannot be later than to date.');
+        return;
+    }
+    
+    // Simulate report generation
+    alert(`Generating ${reportType} report from ${dateFrom} to ${dateTo} in ${format} format...`);
+    
+    // Add actual report generation logic here
+});
+
+function generateUserReport() {
+    document.getElementById('reportType').value = 'user';
+    document.getElementById('format').value = 'pdf';
+}
+
+function generatePerformanceReport() {
+    document.getElementById('reportType').value = 'performance';
+    document.getElementById('format').value = 'excel';
+}
+
+function generateDatabaseReport() {
+    document.getElementById('reportType').value = 'database';
+    document.getElementById('format').value = 'pdf';
+}
+
+function generateSecurityReport() {
+    document.getElementById('reportType').value = 'security';
+    document.getElementById('format').value = 'pdf';
+}
+
+function generateReport() {
+    document.getElementById('reportForm').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+{% endblock %}

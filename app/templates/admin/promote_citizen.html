@@ -1,0 +1,106 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Promote Citizen{% endblock %}
+
+{% block page_title %}Promote Citizen{% endblock %}
+
+{% block admin_content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-arrow-up-circle"></i> Promote Citizen
+                    </h1>
+                    <p class="text-muted">Promote {{ citizen.get_full_name() }} to system role</p>
+                </div>
+                <a href="{{ url_for('admin.view_citizen', citizen_id=citizen.id) }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Citizen
+                </a>
+            </div>
+
+            <!-- Citizen Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Citizen Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Name:</label>
+                            <p class="mb-0">{{ citizen.get_full_name() }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Email:</label>
+                            <p class="mb-0">{{ citizen.email }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Citizen ID:</label>
+                            <p class="mb-0">{{ citizen.valid_id_number }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Status:</label>
+                            <div class="mb-0">
+                                {% if citizen.is_verified %}
+                                    <span class="badge bg-success">Verified</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Promotion Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Promotion Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.new_role.id }}" class="form-label">New Role:</label>
+                            {{ form.new_role(class="form-select") }}
+                            {% if form.new_role.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.new_role.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.reason.id }}" class="form-label">Reason for Promotion:</label>
+                            {{ form.reason(class="form-control", rows="3", placeholder="Explain why this citizen is being promoted...") }}
+                            {% if form.reason.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.reason.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Note:</strong> The citizen will be given a default password "changeme123" and will need to change it on first login.
+                        </div>
+                        
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

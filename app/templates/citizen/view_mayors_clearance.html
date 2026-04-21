@@ -1,0 +1,125 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}Mayor's Clearance Details{% endblock %}
+
+{% block citizen_content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-certificate me-2"></i>Request ID: {{ clearance.request_id }}</h4>
+                    <span class="badge bg-{% if clearance.status == 'completed' %}success{% elif clearance.status == 'approved' %}success{% elif clearance.status == 'verified' %}info{% elif clearance.status == 'submitted' %}warning{% else %}danger{% endif %}">
+                        {{ clearance.status.title() }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Requester Name:</strong> {{ clearance.requester_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Contact Number:</strong> {{ clearance.contact_number }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Submitted:</strong> {{ clearance.submitted_date.strftime('%B %d, %Y at %I:%M %p') }}
+                        </div>
+                        {% if clearance.verified_date %}
+                        <div class="col-md-6">
+                            <strong>Verified:</strong> {{ clearance.verified_date.strftime('%B %d, %Y at %I:%M %p') }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if clearance.approved_date %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Approved:</strong> {{ clearance.approved_date.strftime('%B %d, %Y at %I:%M %p') }}
+                        </div>
+                        {% if clearance.completed_date %}
+                        <div class="col-md-6">
+                            <strong>Completed:</strong> {{ clearance.completed_date.strftime('%B %d, %Y at %I:%M %p') }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <h5>Uploaded Documents</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="document-item">
+                                <i class="fas fa-file-pdf fa-2x text-danger mb-2"></i>
+                                <p><strong>Police Clearance</strong></p>
+                                {% if clearance.police_clearance_filename %}
+                                    <a href="{{ url_for('static', filename='uploads/mayors_clearance/' + clearance.police_clearance_filename) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i>View
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Not uploaded</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="document-item">
+                                <i class="fas fa-file-pdf fa-2x text-danger mb-2"></i>
+                                <p><strong>Barangay Clearance</strong></p>
+                                {% if clearance.barangay_clearance_filename %}
+                                    <a href="{{ url_for('static', filename='uploads/mayors_clearance/' + clearance.barangay_clearance_filename) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i>View
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Not uploaded</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="document-item">
+                                <i class="fas fa-file-pdf fa-2x text-danger mb-2"></i>
+                                <p><strong>Official Receipt</strong></p>
+                                {% if clearance.official_receipt_filename %}
+                                    <a href="{{ url_for('static', filename='uploads/mayors_clearance/' + clearance.official_receipt_filename) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i>View
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Not uploaded</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if clearance.rejection_reason %}
+                    <hr>
+                    <div class="alert alert-danger">
+                        <strong>Rejection Reason:</strong> {{ clearance.rejection_reason }}
+                    </div>
+                    {% endif %}
+                    
+                    {% if clearance.status == 'completed' %}
+                    <hr>
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Your Mayor's Clearance is ready for pickup. Please visit the office to collect it.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

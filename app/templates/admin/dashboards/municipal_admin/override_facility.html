@@ -1,0 +1,89 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+{% block title %}Override Decision{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h5 class="m-0">
+                        <i class="fas fa-redo me-2"></i>Override Decision - Facility Request #{{ request.id }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Current Status -->
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Current Status:</strong> 
+                        <span class="text-{{ 'warning' if request.status == 'pending' else ('success' if request.status == 'approved' else 'danger') }} fw-bold">
+                            {{ request.status.title() }}
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">Request Information</h6>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%;">Requester Name</th>
+                                <td>{{ request.requester_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Facility Type</th>
+                                <td>
+                                    <span class="text-primary fw-bold">
+                                        {{ request.facility_type.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Purpose</th>
+                                <td>{{ request.purpose }}</td>
+                            </tr>
+                            <tr>
+                                <th>Requested Date</th>
+                                <td>{{ request.requested_date.strftime('%B %d, %Y') }}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Override Form -->
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">New Status <span class="text-danger">*</span></label>
+                            <select name="new_status" class="form-select" required>
+                                <option value="">-- Select New Status --</option>
+                                <option value="pending" {% if request.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="approved" {% if request.status == 'approved' %}selected{% endif %}>Approved</option>
+                                <option value="rejected" {% if request.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                <option value="completed" {% if request.status == 'completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Override Reason <span class="text-danger">*</span></label>
+                            <textarea name="override_reason" class="form-control" rows="4" required placeholder="Please provide a reason for overriding the previous decision..."></textarea>
+                            <small class="form-text text-muted">This will be recorded in the admin notes for audit purposes.</small>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Warning:</strong> Overriding decisions should only be done in exceptional circumstances. All override actions are logged for audit purposes.
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('municipal_admin.dashboard') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-redo me-2"></i>Override Decision
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

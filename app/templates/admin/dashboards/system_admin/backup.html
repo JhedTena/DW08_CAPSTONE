@@ -1,0 +1,288 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Backup & Restore{% endblock %}
+{% block page_title %}Backup & Restore{% endblock %}
+
+{% block extra_css %}
+<style>
+  .bkr-page { background:#f5f7fa; margin:-0.25rem 0 0; padding:0 0 1.5rem; }
+  .bkr-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+  .bkr-card-h { border-bottom:1px solid #e5e7eb; padding:1rem 1.25rem; }
+  .bkr-label { font-size:.65rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#94a3b8; margin-bottom:.35rem; }
+  .bkr-kpi-label { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:#64748b; }
+  .bkr-kpi-val { font-size:1.5rem; font-weight:700; color:#1e293b; }
+  .bkr-kpi-sub { font-size:.8rem; color:#94a3b8; }
+  .bkr-table thead th {
+    font-size:.6875rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#64748b;
+    background:#f8fafc; border-bottom:1px solid #e5e7eb; padding:.7rem .75rem; white-space:nowrap;
+  }
+  .bkr-table thead th:first-child { padding-left:1.5rem; }
+  .bkr-table thead th:last-child { padding-right:1.5rem; }
+</style>
+{% endblock %}
+
+{% block system_admin_content %}
+<div class="bkr-page">
+  <div class="bkr-card mb-4">
+    <div class="bkr-card-h">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <p class="bkr-label mb-1">BACKUP &amp; RESTORE MODULE</p>
+          <h1 class="h4 mb-1">Backup &amp; Restore</h1>
+          <p class="text-muted small mb-0">Manage system backups, restore data, and maintain database safety.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#createBackupModal">
+            <i class="bi bi-plus-lg me-1"></i>Create Backup
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#restoreBackupModal">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>Restore Backup
+          </button>
+        </div>
+      </div>
+
+      <form method="GET" class="row g-2 align-items-end mt-3">
+        <div class="col-md-4">
+          <label class="form-label small text-muted mb-0">Search Backup</label>
+          <input type="search" class="form-control form-control-sm" name="search" value="{{ current_search }}" placeholder="Backup ID or name">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-0">Date Filter</label>
+          <input type="date" class="form-control form-control-sm" name="date" value="{{ current_date }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-muted mb-0">Status</label>
+          <select name="status" class="form-select form-select-sm">
+            <option value="all" {% if current_status == 'all' %}selected{% endif %}>All</option>
+            <option value="success" {% if current_status == 'success' %}selected{% endif %}>Success</option>
+            <option value="failed" {% if current_status == 'failed' %}selected{% endif %}>Failed</option>
+            <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Pending</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-muted mb-0">Type</label>
+          <select name="backup_type" class="form-select form-select-sm">
+            <option value="all" {% if current_backup_type == 'all' %}selected{% endif %}>All</option>
+            <option value="full" {% if current_backup_type == 'full' %}selected{% endif %}>Full</option>
+            <option value="partial" {% if current_backup_type == 'partial' %}selected{% endif %}>Partial</option>
+          </select>
+        </div>
+        <div class="col-auto d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-outline-primary">Apply</button>
+          <a href="{{ url_for('system_admin.backup') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <p class="bkr-label px-1 mb-2">2️⃣ Backup Summary Cards</p>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="bkr-card p-3 h-100">
+        <div class="bkr-kpi-label">Total Backups</div>
+        <div class="bkr-kpi-val">{{ total_backups }}</div>
+        <div class="bkr-kpi-sub">Archives</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="bkr-card p-3 h-100">
+        <div class="bkr-kpi-label">Last Backup</div>
+        <div class="bkr-kpi-val" style="font-size:1rem;">
+          {% if last_backup %}{{ last_backup.created_at.strftime('%b %d, %Y %I:%M %p') }}{% else %}—{% endif %}
+        </div>
+        <div class="bkr-kpi-sub">Latest run</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="bkr-card p-3 h-100">
+        <div class="bkr-kpi-label">Backup Status</div>
+        <div class="bkr-kpi-val" style="font-size:1rem;">
+          {% if backup_status == 'success' %}<span class="text-success">Successful</span>
+          {% elif backup_status == 'failed' %}<span class="text-danger">Failed</span>
+          {% else %}<span class="text-warning">Pending</span>{% endif %}
+        </div>
+        <div class="bkr-kpi-sub">Latest state</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="bkr-card p-3 h-100">
+        <div class="bkr-kpi-label">Storage Used</div>
+        <div class="bkr-kpi-val">{{ storage_used }}</div>
+        <div class="bkr-kpi-sub">Backup storage</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="bkr-label px-1 mb-2">3️⃣ Backup List Table (CORE)</p>
+  <div class="bkr-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 bkr-table">
+        <thead>
+          <tr>
+            <th scope="col">Backup ID</th>
+            <th scope="col">Backup Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Date Created</th>
+            <th scope="col">File Size</th>
+            <th scope="col">Status</th>
+            <th scope="col">Admin</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if rows %}
+            {% for r in rows %}
+            <tr>
+              <td class="ps-4 font-monospace small">{{ r.backup_id }}</td>
+              <td class="small">{{ r.backup_name }}</td>
+              <td><span class="badge bg-light text-dark border">{{ r.backup_type|title }}</span></td>
+              <td class="small text-nowrap">{{ r.created_at.strftime('%b %d, %Y %I:%M %p') }}</td>
+              <td class="small">{{ human_size(r.size_bytes) }}</td>
+              <td>
+                {% if r.status == 'success' %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">Success</span>
+                {% elif r.status == 'failed' %}
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Failed</span>
+                {% else %}
+                  <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending</span>
+                {% endif %}
+              </td>
+              <td class="small">{{ r.initiated_by }}</td>
+              <td class="pe-4 text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('system_admin.download_backup', filename=r.filename) }}">Download</a>
+                <form method="POST" action="{{ url_for('system_admin.restore_backup', filename=r.filename) }}" class="d-inline" onsubmit="return confirm('Restore from this backup? This may overwrite current data.');">
+                  <input type="hidden" name="restore_db" value="1">
+                  <input type="hidden" name="restore_files" value="1">
+                  <button type="submit" class="btn btn-sm btn-outline-warning">Restore</button>
+                </form>
+                {% if r.status == 'failed' %}
+                <form method="POST" action="{{ url_for('system_admin.retry_backup', filename=r.filename) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">Retry</button>
+                </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('system_admin.delete_backup', filename=r.filename) }}" class="d-inline" onsubmit="return confirm('Delete this backup file?');">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-5">No backups found with current filters.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="createBackupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form method="POST" action="{{ url_for('system_admin.run_backup') }}">
+        <div class="modal-header">
+          <h5 class="modal-title">Create Backup</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Backup Name (optional)</label>
+              <input type="text" name="backup_name" class="form-control" placeholder="e.g. Daily Backup">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Backup Type</label>
+              <select name="backup_type" class="form-select">
+                <option value="full">Full</option>
+                <option value="partial">Partial</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Include</label>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="incDb" name="include_db" value="1" checked>
+                <label class="form-check-label" for="incDb">Database</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="incFiles" name="include_files" value="1" checked>
+                <label class="form-check-label" for="incFiles">Files / Uploads</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Storage Destination</label>
+              <select name="destination" class="form-select">
+                <option value="local">Local</option>
+                <option value="cloud" disabled>Cloud (not configured)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes (optional)</label>
+              <textarea name="notes" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Start Backup</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="restoreBackupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form id="restoreBackupForm" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title">Restore Backup</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-warning small">Warning: restore can overwrite current data.</div>
+          <div class="mb-3">
+            <label class="form-label">Select backup</label>
+            <select class="form-select" id="restoreSelect" required>
+              <option value="">Choose backup...</option>
+              {% for r in rows %}
+                <option value="{{ r.filename }}">{{ r.backup_id }} — {{ r.backup_name }} ({{ r.created_at.strftime('%b %d, %Y %I:%M %p') }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="restore_db" id="restoreDb" value="1" checked>
+            <label class="form-check-label" for="restoreDb">Database</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="restore_files" id="restoreFiles" value="1" checked>
+            <label class="form-check-label" for="restoreFiles">Files / Uploads</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-warning">Restore</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (() => {
+    const form = document.getElementById('restoreBackupForm');
+    const select = document.getElementById('restoreSelect');
+    if (!form || !select) return;
+    form.addEventListener('submit', function (e) {
+      const filename = select.value;
+      if (!filename) {
+        e.preventDefault();
+        return;
+      }
+      form.action = "{{ url_for('system_admin.restore_backup', filename='__FILENAME__') }}".replace('__FILENAME__', encodeURIComponent(filename));
+      if (!confirm('Proceed with restore? This may overwrite current data.')) {
+        e.preventDefault();
+      }
+    });
+  })();
+</script>
+{% endblock %}

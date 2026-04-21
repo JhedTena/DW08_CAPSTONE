@@ -1,0 +1,131 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}My Complaints{% endblock %}
+
+{% block citizen_content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-exclamation-triangle text-warning"></i> My Complaints</h2>
+            </div>
+
+            {% if complaints %}
+                <div class="row">
+                    {% for complaint in complaints %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span class="badge bg-{{ 'danger' if complaint.severity == 'critical' else 'warning' if complaint.severity == 'high' else 'info' if complaint.severity == 'medium' else 'secondary' }}">
+                                    {{ complaint.severity.title() }}
+                                </span>
+                                <span class="badge bg-{{ 'success' if complaint.status == 'resolved' else 'warning' if complaint.status == 'in_progress' else 'info' if complaint.status == 'under_review' else 'secondary' }}">
+                                    {{ complaint.status.replace('_', ' ').title() }}
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="card-title text-primary">{{ complaint.title }}</h6>
+                                <p class="card-text text-muted small mb-2">
+                                    <i class="bi bi-tag"></i> {{ complaint.complaint_type.replace('_', ' ').title() }}
+                                </p>
+                                <p class="card-text">{{ complaint.description[:100] }}{% if complaint.description|length > 100 %}...{% endif %}</p>
+                                
+                                <!-- Display photo if available -->
+                                {% if complaint.photo_filename %}
+                                <div class="mb-2">
+                                    <img src="{{ url_for('static', filename='uploads/complaint_photos/' + complaint.photo_filename) }}" 
+                                         alt="Complaint Photo" 
+                                         class="img-fluid rounded" 
+                                         style="max-height: 120px; max-width: 100%; cursor: pointer;"
+                                         data-bs-toggle="modal" 
+                                         data-bs-target="#photoModal{{ complaint.id }}">
+                                </div>
+                                {% endif %}
+                                
+                                <p class="card-text text-muted small">
+                                    <i class="bi bi-geo-alt"></i> {{ complaint.location }}
+                                </p>
+                                <p class="card-text text-muted small">
+                                    <i class="bi bi-calendar"></i> Submitted: {{ complaint.submitted_date.strftime('%B %d, %Y') }}
+                                </p>
+                                {% if complaint.resolved_date %}
+                                <p class="card-text text-success small">
+                                    <i class="bi bi-check-circle"></i> Resolved: {{ complaint.resolved_date.strftime('%B %d, %Y') }}
+                                </p>
+                                {% endif %}
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">ID: {{ complaint.id }}</small>
+                                    {% if complaint.status != 'resolved' %}
+                                    <span class="text-muted small">
+                                        <i class="bi bi-clock"></i> {{ complaint.status.replace('_', ' ').title() }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-triangle text-muted" style="font-size: 4rem;"></i>
+                    </div>
+                    <h4 class="text-muted">No Complaints Submitted</h4>
+                    <p class="text-muted">You haven't submitted any complaints yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Photo Modals -->
+{% for complaint in complaints %}
+    {% if complaint.photo_filename %}
+    <div class="modal fade" id="photoModal{{ complaint.id }}" tabindex="-1" aria-labelledby="photoModalLabel{{ complaint.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="photoModalLabel{{ complaint.id }}">
+                        <i class="bi bi-image"></i> Complaint Photo - {{ complaint.title }}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img src="{{ url_for('static', filename='uploads/complaint_photos/' + complaint.photo_filename) }}" 
+                         alt="Complaint Photo" 
+                         class="img-fluid rounded">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endfor %}
+
+<style>
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %}

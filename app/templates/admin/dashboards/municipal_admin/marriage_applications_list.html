@@ -1,0 +1,370 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+{% block title %}Marriage Applications{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid px-3 px-md-4 py-4" style="background: var(--ma-bg);" id="ma-list-root"
+     data-url-marriage-detail="{{ url_for('municipal_admin.marriage_application_detail_json', application_id=999001) }}"
+     data-url-marriage-solemnize="{{ url_for('municipal_admin.solemnize_marriage', application_id=999001) }}">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2 class="mb-1" style="color: var(--ma-primary);">
+                <i class="bi bi-heart-fill me-2"></i>Marriage Applications
+            </h2>
+            <p class="text-muted mb-0">Manage civil wedding requests and scheduling</p>
+        </div>
+    </div>
+
+    <div class="table-card mb-4">
+        <form method="GET" class="row g-3 align-items-end" id="marriageApplicationsFiltersForm">
+            <div class="col-md-4">
+                <label class="form-label">Search Application</label>
+                <input type="text"
+                       name="search"
+                       class="form-control"
+                       placeholder="Search by Application ID, Groom, or Bride"
+                       value="{{ current_search or '' }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Filter by Status</label>
+                <select class="form-select" id="ma-status" name="status">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>All statuses</option>
+                    <option value="for_verification" {% if current_status == 'for_verification' %}selected{% endif %}>For Verification</option>
+                    <option value="payment_pending" {% if current_status == 'payment_pending' %}selected{% endif %}>Payment Pending</option>
+                    <option value="scheduled" {% if current_status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                    <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="released" {% if current_status == 'released' %}selected{% endif %}>Released</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Filter by Date</label>
+                <div class="d-flex gap-2">
+                    <input type="date" name="date_from" class="form-control" value="{{ date_from or '' }}">
+                    <input type="date" name="date_to" class="form-control" value="{{ date_to or '' }}">
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-card">
+        {% if applications %}
+        <div class="table-responsive">
+            <table class="ma-table">
+                <thead>
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Groom</th>
+                        <th>Bride</th>
+                        <th>Preferred Date</th>
+                        <th>Submitted Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in applications %}
+                    {% set app = item.application %}
+                    {% set st = app.status|lower %}
+                    {% if st == 'rejected' %}{% set status_class = 'status-rejected' %}
+                    {% elif st == 'solemnized' %}{% set status_class = 'status-solemnized' %}
+                    {% elif st in ['released', 'completed'] %}{% set status_class = 'status-completed' %}
+                    {% elif st == 'paid' %}{% set status_class = 'status-paid' %}
+                    {% elif st == 'payment_pending' %}{% set status_class = 'status-payment-pending' %}
+                    {% elif st == 'scheduled' %}{% set status_class = 'status-scheduled' %}
+                    {% elif st == 'under_review' %}{% set status_class = 'status-under-review' %}
+                    {% elif st == 'for_verification' %}{% set status_class = 'status-under-review' %}
+                    {% elif st == 'submitted' %}{% set status_class = 'status-submitted' %}
+                    {% else %}{% set status_class = 'status-pending' %}{% endif %}
+                    <tr>
+                        <td>{{ app.request_id }}</td>
+                        <td>{{ app.groom_name }}</td>
+                        <td>{{ app.bride_name }}</td>
+                        <td>{{ app.preferred_wedding_date.strftime('%b %d, %Y') if app.preferred_wedding_date else '—' }}</td>
+                        <td>{{ app.submitted_date.strftime('%b %d, %Y') if app.submitted_date else '—' }}</td>
+                        <td><span class="status-badge {{ status_class }}">{{ app.status.replace('_', ' ')|title }}</span></td>
+                        <td><button type="button" class="ma-btn-view btn btn-sm ma-open-view" data-id="{{ app.id }}">View</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagination and pagination.pages > 1 %}
+        <nav class="ma-pagination" aria-label="Marriage applications pagination">
+            <a href="{{ url_for('municipal_admin.marriage_applications_list', page=pagination.prev_num, status=current_status, search=current_search, date_from=date_from, date_to=date_to) }}"
+               class="{% if not pagination.has_prev %}disabled{% endif %}">← Previous</a>
+            <span class="ma-pagination-page">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+            <a href="{{ url_for('municipal_admin.marriage_applications_list', page=pagination.next_num, status=current_status, search=current_search, date_from=date_from, date_to=date_to) }}"
+               class="{% if not pagination.has_next %}disabled{% endif %}">Next →</a>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-heart-fill text-muted" style="font-size: 2.5rem;"></i>
+            <p class="mt-2 mb-0 text-muted">No marriage applications found for the selected filters.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="maDetailModal" tabindex="-1" aria-labelledby="maDetailModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="h5 mb-0" id="maDetailModalTitle">Marriage Application</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="maDetailModalBody">
+                <div class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border-sm" role="status"></div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <div id="maDetailModalFooterActions" class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.ma-detail-section { border: 1px solid #E5E7EB; border-radius: 10px; background: #fff; padding: 0.9rem; margin-bottom: 0.8rem; }
+.ma-detail-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .05em; color: #64748B; font-weight: 700; margin-bottom: 0.55rem; }
+.ma-detail-item { font-size: .88rem; color: #111827; margin-bottom: .35rem; }
+.ma-detail-item:last-child { margin-bottom: 0; }
+.ma-doc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+.ma-doc-main { flex: 1; min-width: 0; }
+.ma-doc-filename {
+    display: block;
+    font-size: 0.8125rem;
+    color: #475569;
+    word-break: break-all;
+    line-height: 1.4;
+    margin-top: 0.15rem;
+}
+.ma-doc-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+.ma-workflow { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ma-workflow-badge { padding: .25rem .55rem; border-radius: 999px; background: #F3F4F6; color: #4B5563; font-size: .74rem; font-weight: 600; }
+.ma-workflow-badge--active { background: #D1FAE5; color: #065F46; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var root = document.getElementById('ma-list-root');
+    var detailTpl = root ? (root.getAttribute('data-url-marriage-detail') || '') : '';
+    var solemnizeTpl = root ? (root.getAttribute('data-url-marriage-solemnize') || '') : '';
+    var form = document.getElementById('marriageApplicationsFiltersForm');
+    if (!form || !root) return;
+
+    var status = form.querySelector('select[name="status"]');
+    var search = form.querySelector('input[name="search"]');
+    var dateFrom = form.querySelector('input[name="date_from"]');
+    var dateTo = form.querySelector('input[name="date_to"]');
+    var modalEl = document.getElementById('maDetailModal');
+    var modalBodyEl = document.getElementById('maDetailModalBody');
+    var modalTitleEl = document.getElementById('maDetailModalTitle');
+    var modalFooterActionsEl = document.getElementById('maDetailModalFooterActions');
+
+    function submitForm() {
+        if (form.requestSubmit) form.requestSubmit();
+        else form.submit();
+    }
+
+    function esc(s) {
+        if (s == null || s === '') return '';
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+    function detailUrl(id) { return detailTpl.replace('999001', String(id)); }
+    function solemnizeUrl(id) { return solemnizeTpl.replace('999001', String(id)); }
+    function workflowBadge(label, key, current) {
+        var cls = 'ma-workflow-badge' + (key === current ? ' ma-workflow-badge--active' : '');
+        return '<span class="' + cls + '">' + esc(label) + '</span>';
+    }
+    function workflowCurrent(status) {
+        var s = (status || '').toLowerCase();
+        if (s === 'under_review' || s === 'submitted') return 'for_verification';
+        if (s === 'scheduled') return 'payment_pending';
+        if (s === 'paid') return 'scheduled';
+        if (s === 'solemnized' || s === 'completed') return 'completed';
+        if (s === 'released') return 'released';
+        return 'for_verification';
+    }
+    function statusBadgeClass(status) {
+        var s = (status || '').toLowerCase();
+        if (s === 'rejected') return 'status-rejected';
+        if (s === 'solemnized') return 'status-solemnized';
+        if (s === 'released' || s === 'completed') return 'status-completed';
+        if (s === 'paid') return 'status-paid';
+        if (s === 'scheduled') return 'status-scheduled';
+        if (s === 'under_review') return 'status-under-review';
+        if (s === 'submitted') return 'status-submitted';
+        return 'status-pending';
+    }
+    function docRow(label, filename, url, fallbackText) {
+        if (filename && url) {
+            return '<div class="ma-detail-item ma-doc-row">' +
+                '<div class="ma-doc-main">' +
+                '<strong>' + esc(label) + '</strong>' +
+                '<span class="ma-doc-filename" title="' + esc(filename) + '">' + esc(filename) + '</span>' +
+                '</div>' +
+                '<div class="ma-doc-actions">' +
+                '<a href="' + esc(url) + '" target="_blank" rel="noopener" class="btn btn-sm btn-primary">View</a>' +
+                '<a href="' + esc(url) + '" download class="btn btn-sm btn-outline-secondary">Download</a>' +
+                '</div></div>';
+        }
+        var file = filename ? esc(filename) : esc(fallbackText || '—');
+        return '<div class="ma-detail-item"><strong>' + esc(label) + '</strong><br><span class="text-muted">' + file + '</span></div>';
+    }
+    function renderDetail(d) {
+        var wf = workflowCurrent(d.status);
+        var ver = d.verification_complete ? '<span class="badge bg-success ms-1">COMPLETE</span>' : '<span class="badge bg-warning text-dark ms-1">INCOMPLETE</span>';
+        var payClass = d.payment_status === 'Paid' ? 'text-success' : 'text-danger';
+        var html = '';
+        html += '<div class="ma-detail-section"><div class="ma-detail-title">Status Workflow</div><div class="ma-workflow">' +
+            workflowBadge('Submitted', 'submitted', wf) +
+            workflowBadge('For Verification', 'for_verification', wf) +
+            workflowBadge('Payment Pending', 'payment_pending', wf) +
+            workflowBadge('Payment Verified', 'payment_verified', wf) +
+            workflowBadge('Scheduled', 'scheduled', wf) +
+            workflowBadge('Solemnized', 'solemnized', wf) +
+            workflowBadge('Completed', 'completed', wf) +
+            workflowBadge('Released', 'released', wf) +
+            '</div></div>';
+
+        html += '<div class="ma-detail-section"><div class="ma-detail-title">Couple Information</div>' +
+            '<div class="row"><div class="col-md-6">' +
+            '<div class="ma-detail-item"><strong>Groom:</strong> ' + esc(d.groom_name) + '</div>' +
+            '<div class="ma-detail-item"><strong>Groom\'s Address:</strong> ' + esc(d.groom_address) + '</div></div>' +
+            '<div class="col-md-6"><div class="ma-detail-item"><strong>Bride:</strong> ' + esc(d.bride_name) + '</div>' +
+            '<div class="ma-detail-item"><strong>Bride\'s Address:</strong> ' + esc(d.bride_address) + '</div></div></div>' +
+            '<div class="ma-detail-item mt-1"><strong>Contact Number:</strong> ' + esc(d.contact_number) + '</div></div>';
+
+        html += '<div class="ma-detail-section"><div class="ma-detail-title">Wedding Schedule</div>' +
+            '<div class="ma-detail-item"><strong>Scheduled Date:</strong> ' + esc(d.scheduled_datetime) + '</div>' +
+            '<div class="ma-detail-item"><strong>Venue:</strong> ' + esc(d.wedding_venue || '—') + '</div></div>';
+
+        html += '<div class="ma-detail-section"><div class="ma-detail-title">Required Documents</div>' +
+            docRow('Marriage License', d.marriage_license_filename, d.marriage_license_url, 'Missing') +
+            docRow('List of Sponsors', d.sponsors_list_filename, d.sponsors_list_url, 'Missing') +
+            docRow('Official Receipt (₱1,600)', d.official_receipt_filename, d.official_receipt_url, d.or_note || '—') +
+            '</div>';
+
+        html += '<div class="ma-detail-section"><div class="ma-detail-title">Verification Status</div>' +
+            '<div class="ma-detail-item"><strong>Verification Status:</strong> ' + ver + '</div>' +
+            '<div class="ma-detail-item"><strong>Marriage License:</strong> ' + (d.has_license ? '<span class="text-success">✔ Verified</span>' : '<span class="text-danger">✖ Missing</span>') + '</div>' +
+            '<div class="ma-detail-item"><strong>Sponsors List:</strong> ' + (d.has_sponsors ? '<span class="text-success">✔ Verified</span>' : '<span class="text-danger">✖ Missing</span>') + '</div>' +
+            '</div>';
+
+        html += '<div class="ma-detail-section mb-0"><div class="ma-detail-title">Payment</div>' +
+            '<div class="ma-detail-item"><strong>Filing Fee:</strong> ₱600</div>' +
+            '<div class="ma-detail-item"><strong>Solemnization Fee:</strong> ₱1,000</div>' +
+            '<div class="ma-detail-item"><strong>Total:</strong> ₱1,600</div>' +
+            '<div class="ma-detail-item"><strong>Payment Status:</strong> <span class="' + payClass + '">' + esc(d.payment_status) + '</span></div>' +
+            '<div class="ma-detail-item"><strong>OR Document:</strong> ' + (d.has_or ? '<span class="text-success">✔ Uploaded</span>' : '<span class="text-muted">—</span>') + '</div></div>';
+        return html;
+    }
+    function renderFooterActions(d) {
+        var html = '<button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>';
+        if ((d.status || '').toLowerCase() === 'paid') {
+            html += '<button type="button" class="btn btn-primary ma-open-solemnize" data-id="' + esc(String(d.id)) + '">Solemnize Marriage</button>';
+        } else if ((d.status || '').toLowerCase() === 'solemnized') {
+            html += '<span class="btn btn-success disabled">Already solemnized</span>';
+        }
+        return html;
+    }
+    function wireFooterActions() {
+        if (!modalFooterActionsEl) return;
+        var sbtn = modalFooterActionsEl.querySelector('.ma-open-solemnize');
+        if (sbtn && solemnizeTpl) {
+            sbtn.addEventListener('click', function () {
+                var id = sbtn.getAttribute('data-id');
+                if (!id) return;
+                if (!confirm('Confirm marriage solemnization?\n\nThis will mark the application as solemnized.')) return;
+                sbtn.disabled = true;
+                sbtn.textContent = 'Processing...';
+                var today = new Date();
+                var yyyy = String(today.getFullYear());
+                var mm = String(today.getMonth() + 1).padStart(2, '0');
+                var dd = String(today.getDate()).padStart(2, '0');
+                var isoDate = yyyy + '-' + mm + '-' + dd;
+                fetch(solemnizeUrl(id), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        actual_solemnization_date: isoDate,
+                        marriage_contract_signed: true,
+                        admin_notes: ''
+                    })
+                })
+                    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                    .then(function (res) {
+                        if (!res.ok || !res.j.success) throw new Error((res.j && res.j.message) || 'Could not solemnize marriage.');
+                        alert('Marriage solemnized successfully');
+                        location.reload();
+                    })
+                    .catch(function (err) {
+                        alert('Error: ' + (err && err.message ? err.message : 'Unknown error'));
+                        sbtn.disabled = false;
+                        sbtn.textContent = 'Solemnize Marriage';
+                    });
+            });
+        }
+    }
+
+    if (status) status.addEventListener('change', submitForm);
+    if (dateFrom) dateFrom.addEventListener('change', submitForm);
+    if (dateTo) dateTo.addEventListener('change', submitForm);
+
+    if (search) {
+        var t = null;
+        search.addEventListener('input', function () {
+            window.clearTimeout(t);
+            t = window.setTimeout(submitForm, 450);
+        });
+    }
+
+    root.querySelectorAll('.ma-open-view').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            if (!id || !modalEl || !modalBodyEl || !modalTitleEl) return;
+            modalTitleEl.textContent = 'Marriage Application';
+            modalBodyEl.innerHTML = '<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm" role="status"></div></div>';
+            if (modalFooterActionsEl) modalFooterActionsEl.innerHTML = '<button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>';
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+
+            fetch(detailUrl(id), { credentials: 'same-origin' })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                .then(function (res) {
+                    if (!res.ok || !res.j.success) throw new Error((res.j && res.j.message) || 'Could not load details.');
+                    var d = res.j;
+                    modalTitleEl.textContent = 'Request ID: ' + (d.request_id || '');
+                    modalBodyEl.innerHTML = '<p class="mb-3"><span class="status-badge ' + statusBadgeClass(d.status) + '">' + esc(d.status_display) + '</span></p>' + renderDetail(d);
+                    if (modalFooterActionsEl) {
+                        modalFooterActionsEl.innerHTML = renderFooterActions(d);
+                        wireFooterActions();
+                    }
+                })
+                .catch(function (err) {
+                    modalBodyEl.innerHTML = '<p class="text-danger mb-0">' + esc(err && err.message ? err.message : 'Could not load details.') + '</p>';
+                });
+        });
+    });
+
+});
+</script>
+{% endblock %}

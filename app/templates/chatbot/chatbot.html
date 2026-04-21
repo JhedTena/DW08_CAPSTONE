@@ -1,0 +1,1360 @@
+{% extends "layout.html" %}
+
+{% block title %}Nagcarlan Assistant - Chatbot{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Full-Screen Chatbot Interface - ChatGPT Style */
+    :root {
+        --chatbot-primary: #475466;
+        --chatbot-primary-dark: #3a4552;
+        --chatbot-primary-light: #5a6470;
+        --chatbot-success: #10b981;
+        --chatbot-gray-50: #f8fafc;
+        --chatbot-gray-100: #f1f5f9;
+        --chatbot-gray-200: #e2e8f0;
+        --chatbot-gray-300: #cbd5e1;
+        --chatbot-gray-400: #94a3b8;
+        --chatbot-gray-500: #64748b;
+        --chatbot-gray-600: #475569;
+        --chatbot-gray-700: #334155;
+        --chatbot-gray-800: #1e293b;
+        --chatbot-gray-900: #0f172a;
+        --chatbot-white: #ffffff;
+        --chatbot-dark-bg: #343541;
+        --chatbot-dark-surface: #2d2d2d;
+        --chatbot-dark-text: #ffffff;
+        --chatbot-dark-text-secondary: #b3b3b3;
+        --chatbot-border-radius: 1rem;
+        --chatbot-border-radius-lg: 1.25rem;
+        --chatbot-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Full-screen layout - Same background as login (municipal image + dark overlay) */
+    .chatbot-page {
+        min-height: 100vh;
+        height: 100vh;
+        background: 
+            linear-gradient(135deg, rgba(37, 43, 54, 0.4) 0%, rgba(37, 43, 54, 0.6) 100%),
+            url("{{ url_for('static', filename='images/Nagcarlan_backgorund.png') }}") center/cover no-repeat fixed;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #e2e8f0;
+        overflow: hidden;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw;
+        z-index: 1000;
+    }
+    
+    /* Same overlay as login - radial gradients + float animation */
+    .chatbot-page::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+            radial-gradient(circle at 25% 75%, rgba(37, 43, 54, 0.08) 0%, transparent 60%),
+            radial-gradient(circle at 75% 25%, rgba(37, 43, 54, 0.12) 0%, transparent 60%);
+        animation: backgroundFloat 20s ease-in-out infinite;
+        pointer-events: none;
+        z-index: 0;
+    }
+    
+    @keyframes backgroundFloat {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        33% { transform: translateY(-20px) rotate(1deg); }
+        66% { transform: translateY(10px) rotate(-1deg); }
+    }
+    
+    .chatbot-container {
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .chatbot-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        max-width: 100%;
+        margin: 0;
+        background: transparent;
+        border-radius: 0;
+        box-shadow: none;
+        border: none;
+        overflow: hidden;
+        position: relative;
+        height: 100vh;
+    }
+    
+    /* Remove header completely */
+    .chatbot-header {
+        display: none;
+    }
+    
+    /* Main content area - Full height */
+    .chatbot-main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem 2rem;
+        text-align: center;
+        position: relative;
+        height: 100vh;
+        min-height: 100vh;
+        width: 100vw;
+        box-sizing: border-box;
+        z-index: 1;
+    }
+    
+    .welcome-message {
+        margin-bottom: 3rem;
+        max-width: 600px;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Welcome message - light text on dark background (like login) */
+    .welcome-message h1 {
+        color: #f8fafc;
+        margin-bottom: 0.75rem;
+        font-size: 2.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+    
+    .welcome-message p {
+        color: #e2e8f0;
+        font-size: 1rem;
+        line-height: 1.5;
+        margin: 0;
+        font-weight: 500;
+    }
+    
+    .welcome-message .welcome-hint {
+        font-size: 0.9rem;
+        color: #cbd5e1;
+        margin-top: 1rem;
+    }
+    
+    @media (max-width: 768px) {
+        .welcome-message h1 {
+            font-size: 2rem;
+        }
+        
+        .welcome-message p {
+            font-size: 0.9rem;
+        }
+    }
+    
+    /* Input area - ChatGPT style */
+    .chatbot-input-area {
+        width: 100%;
+        max-width: 768px;
+        margin: 0 auto;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    /* ChatGPT-style white input container - elevated like login card */
+    .main-input-container {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.2s ease;
+        position: relative;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        width: 100%;
+        max-width: 768px;
+        backdrop-filter: blur(20px);
+    }
+    
+    .main-input-container:focus-within {
+        border-color: rgba(0, 0, 0, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-1px);
+    }
+    
+    /* ChatGPT-style input field - black text on white background */
+    .main-input,
+    .main-input:focus,
+    .main-input:active,
+    .main-input:hover,
+    input.main-input,
+    input.main-input:focus,
+    input.main-input:active,
+    input.main-input:hover,
+    textarea.main-input,
+    textarea.main-input:focus,
+    textarea.main-input:active,
+    textarea.main-input:hover,
+    #mainInput,
+    #mainInput:focus,
+    #mainInput:active,
+    #mainInput:hover,
+    #chatInput,
+    #chatInput:focus,
+    #chatInput:active,
+    #chatInput:hover {
+        flex: 1;
+        background: transparent !important;
+        border: none !important;
+        outline: none !important;
+        color: #1e293b !important;
+        -webkit-text-fill-color: #1e293b !important;
+        font-size: 15px;
+        padding: 8px 12px;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        resize: none;
+        min-height: 24px;
+        max-height: 200px;
+        line-height: 24px;
+        text-align: left;
+        font-weight: 400;
+        opacity: 1 !important;
+        width: 100%;
+    }
+    
+    /* Placeholder text - ChatGPT style gray */
+    .main-input::placeholder,
+    input.main-input::placeholder,
+    textarea.main-input::placeholder,
+    #mainInput::placeholder,
+    #chatInput::placeholder {
+        color: #9ca3af !important;
+        opacity: 1 !important;
+    }
+    
+    .main-input::-webkit-input-placeholder,
+    input.main-input::-webkit-input-placeholder,
+    textarea.main-input::-webkit-input-placeholder {
+        color: #9ca3af !important;
+        opacity: 1 !important;
+    }
+    
+    .main-input::-moz-placeholder,
+    input.main-input::-moz-placeholder,
+    textarea.main-input::-moz-placeholder {
+        color: #9ca3af !important;
+        opacity: 1 !important;
+    }
+    
+    .main-input:-ms-input-placeholder,
+    input.main-input:-ms-input-placeholder,
+    textarea.main-input:-ms-input-placeholder {
+        color: #9ca3af !important;
+        opacity: 1 !important;
+    }
+    
+    /* Action buttons */
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+    
+    .action-btn {
+        background: var(--chatbot-gray-200);
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0.5rem;
+        color: var(--chatbot-gray-700);
+        cursor: pointer;
+        transition: var(--chatbot-transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        min-width: 2rem;
+        height: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .action-btn::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 1px;
+        background: var(--chatbot-primary);
+        transition: width 0.3s ease;
+    }
+    
+    .action-btn:hover {
+        background: var(--chatbot-gray-300);
+        color: var(--chatbot-gray-800);
+    }
+    
+    .action-btn:hover::after {
+        width: 40%;
+    }
+    
+    .action-btn.primary {
+        background: var(--chatbot-primary);
+        color: var(--chatbot-white);
+    }
+    
+    .action-btn.primary:hover {
+        background: var(--chatbot-primary-dark);
+    }
+    
+    /* ChatGPT-style send button - circular dark gray */
+    .voice-btn {
+        background: #374151;
+        border: none;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        color: #ffffff;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: visible;
+    }
+    
+    .voice-btn::after {
+        content: '';
+        position: absolute;
+        bottom: -4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 1px;
+        background: var(--chatbot-primary-light);
+        transition: width 0.3s ease;
+        border-radius: 1px;
+    }
+    
+    .voice-btn:hover {
+        background: #4b5563;
+        transform: scale(1.05);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+    
+    .voice-btn:hover::after {
+        width: 30%;
+    }
+    
+    .voice-btn:active {
+        transform: scale(0.95);
+    }
+    
+    .voice-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    /* Messages area - Same as login (municipal + dark overlay) */
+    .chatbot-messages {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0;
+        background: 
+            linear-gradient(135deg, rgba(37, 43, 54, 0.4) 0%, rgba(37, 43, 54, 0.6) 100%),
+            url("{{ url_for('static', filename='images/Nagcarlan_backgorund.png') }}") center/cover fixed;
+        display: none;
+        flex-direction: column;
+        gap: 0;
+        height: 100vh;
+        max-height: 100vh;
+        position: relative;
+        width: 100vw;
+        box-sizing: border-box;
+        justify-content: flex-start;
+        align-items: stretch;
+        -webkit-overflow-scrolling: touch;
+        z-index: 1;
+    }
+    
+    .chatbot-messages.active {
+        display: flex !important;
+        padding-top: 4.5rem; /* Space for back button */
+        padding-left: 2rem;
+        padding-right: 2rem;
+        padding-bottom: 140px; /* More space for fixed input */
+        margin-bottom: 0;
+        margin-top: 0;
+        justify-content: flex-start;
+        align-items: stretch;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+    }
+    
+    .chatbot-messages::-webkit-scrollbar {
+        width: 0.375rem;
+    }
+    
+    .chatbot-messages::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    
+    .chatbot-messages::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.6);
+        border-radius: 0.1875rem;
+    }
+    
+    .message {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        max-width: 768px;
+        margin: 0 auto;
+        padding: 0;
+        margin-bottom: 1.5rem;
+        margin-top: 0;
+        flex-shrink: 0;
+    }
+    
+    .message:first-child {
+        margin-top: 0;
+        padding-top: 0;
+    }
+    
+    .message:last-child {
+        margin-bottom: 0;
+    }
+    
+    .message.user {
+        justify-content: flex-end;
+        margin-left: auto;
+        margin-right: 0;
+    }
+    
+    .message.bot {
+        justify-content: flex-start;
+    }
+    
+    .message-avatar {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        flex-shrink: 0;
+        margin-top: 0.25rem;
+    }
+    
+    .message.bot .message-avatar {
+        background: var(--chatbot-primary);
+        color: var(--chatbot-white);
+    }
+    
+    .message.user .message-avatar {
+        background: var(--chatbot-gray-600);
+        color: var(--chatbot-dark-text);
+    }
+    
+    .message-content {
+        background: rgba(255, 255, 255, 0.92);
+        padding: 1rem 1.25rem;
+        border-radius: var(--chatbot-border-radius);
+        max-width: 70%;
+        word-wrap: break-word;
+        color: #1e293b;
+        line-height: 1.6;
+        box-shadow: 0 2px 8px rgba(30, 41, 59, 0.08);
+        backdrop-filter: blur(6px);
+    }
+    
+    .message.user .message-content {
+        background: #475466;
+        color: #ffffff !important;
+        font-weight: 600;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        font-size: 1rem;
+        line-height: 1.4;
+    }
+    
+    /* Citizen Charter card in bot messages - readable on gradient */
+    .message-content.charter-card {
+        background: rgba(240, 249, 255, 0.95);
+        border: 1px solid rgba(6, 182, 212, 0.35);
+        border-radius: var(--chatbot-border-radius);
+        backdrop-filter: blur(6px);
+    }
+    .charter-card-title {
+        font-weight: 600;
+        color: #0369a1;
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
+    }
+    .charter-card-desc {
+        color: #64748b;
+        font-size: 0.85rem;
+        margin: 0 0 0.5rem 0;
+    }
+    .charter-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    .charter-link {
+        display: inline-block;
+        padding: 0.35rem 0.65rem;
+        background: #e0f2fe;
+        color: #0369a1;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    .charter-link:hover {
+        background: #bae6fd;
+        color: #0c4a6e;
+    }
+    .charter-main-link {
+        display: inline-block;
+        margin-top: 0.25rem;
+        font-size: 0.85rem;
+        color: var(--chatbot-primary);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .charter-main-link:hover {
+        text-decoration: underline;
+    }
+    
+    /* Footer - Same feel as login (light text on dark) */
+    .chatbot-footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem 2rem;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.75rem;
+        background: rgba(30, 41, 59, 0.5);
+        backdrop-filter: blur(10px);
+        z-index: 100;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .chatbot-footer a {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .chatbot-footer a:hover {
+        color: #f1f5f9;
+        text-decoration: underline;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .welcome-message h1 {
+            font-size: 2rem;
+        }
+        
+        .welcome-message p {
+            font-size: 1rem;
+        }
+        
+        .main-input-container {
+            padding: 0.75rem;
+        }
+        
+        .action-buttons {
+            gap: 0.25rem;
+        }
+        
+        .action-btn {
+            padding: 0.375rem;
+            font-size: 0.75rem;
+            min-width: 1.75rem;
+            height: 1.75rem;
+        }
+        
+        .voice-btn {
+            width: 2rem;
+            height: 2rem;
+            font-size: 0.875rem;
+        }
+        
+        .chatbot-messages {
+            padding: 1rem;
+        }
+        
+        .message-content {
+            max-width: 85%;
+        }
+    }
+    
+    /* Animation for messages */
+    .message {
+        animation: fadeInUp 0.3s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(1rem);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Hide main content when messages are active */
+    .chatbot-main-content.hidden {
+        display: none;
+    }
+    
+    /* Back button - Same style as login back button */
+    .back-btn {
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        width: 2.5rem;
+        height: 2.5rem;
+        color: #1e293b;
+        cursor: pointer;
+        transition: var(--chatbot-transition);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .back-btn::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 1px;
+        background: var(--chatbot-primary-light);
+        transition: width 0.3s ease;
+    }
+    
+    .back-btn:hover {
+        background: white;
+        transform: scale(1.1);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+    
+    .back-btn:hover::before {
+        width: 40%;
+    }
+    
+    .back-btn.active {
+        display: flex;
+    }
+    
+    /* Persistent input in chat view - glass card like login */
+    .chat-input-persistent {
+        position: fixed;
+        bottom: 8%;
+        left: 0;
+        right: 0;
+        padding: 0;
+        background: transparent;
+        backdrop-filter: none;
+        z-index: 1000;
+    }
+    
+    /* ChatGPT-style input in chat view - round pill, centered */
+    .chat-input-persistent .main-input-container {
+        margin: 0 auto;
+        max-width: 800px;
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(30, 41, 59, 0.15);
+        border-radius: 9999px;
+        padding: 12px 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(20px);
+    }
+    
+    .chat-input-persistent .main-input-container:focus-within {
+        border-color: rgba(0, 0, 0, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-1px);
+    }
+    
+    /* Black text in white container for chat view */
+    .chat-input-persistent .main-input,
+    .chat-input-persistent .main-input:focus,
+    .chat-input-persistent .main-input:active,
+    .chat-input-persistent .main-input:hover,
+    .chat-input-persistent input.main-input,
+    .chat-input-persistent input.main-input:focus,
+    .chat-input-persistent input.main-input:active,
+    .chat-input-persistent input.main-input:hover,
+    .chat-input-persistent #mainInput,
+    .chat-input-persistent #chatInput,
+    .chatbot-messages.active ~ .chatbot-input-area .main-input,
+    .chatbot-messages.active ~ .chatbot-input-area .main-input:focus,
+    .chatbot-messages.active ~ .chatbot-input-area input.main-input,
+    .chatbot-messages.active ~ .chatbot-input-area #mainInput,
+    .chatbot-messages.active ~ .chatbot-input-area #chatInput,
+    #chatInputArea .main-input,
+    #chatInputArea .main-input:focus,
+    #chatInputArea input.main-input,
+    #chatInputArea input.main-input:focus {
+        color: #1e293b !important;
+        -webkit-text-fill-color: #1e293b !important;
+        opacity: 1 !important;
+        background: transparent !important;
+    }
+    
+    .chat-input-persistent .main-input::placeholder,
+    #chatInputArea .main-input::placeholder,
+    .chatbot-messages.active ~ .chatbot-input-area .main-input::placeholder {
+        color: #9ca3af !important;
+        opacity: 1 !important;
+    }
+    
+    .chat-input-persistent .main-input::-webkit-input-placeholder,
+    #chatInputArea .main-input::-webkit-input-placeholder {
+        color: #9ca3af !important;
+        opacity: 1 !important;
+    }
+    
+    .chat-input-persistent .main-input::-moz-placeholder,
+    #chatInputArea .main-input::-moz-placeholder {
+        color: #9ca3af !important;
+        opacity: 1 !important;
+    }
+    
+    .chat-input-persistent .main-input:-ms-input-placeholder,
+    #chatInputArea .main-input:-ms-input-placeholder,
+    .chatbot-messages.active ~ .chatbot-input-area .main-input:-ms-input-placeholder {
+        color: #9ca3af !important;
+        opacity: 1 !important;
+    }
+    
+    /* Adjust messages area to account for fixed input */
+    .chatbot-messages.active {
+        padding-top: 4.5rem; /* Space for back button */
+        padding-bottom: 140px; /* More space for fixed input */
+        margin-bottom: 0;
+    }
+    
+    
+    .message.user {
+        flex-direction: row-reverse;
+        margin-left: auto;
+        margin-right: 25%;
+    }
+    
+    .message.bot {
+        flex-direction: row;
+    }
+    
+    .message-content {
+        padding: 0.75rem 1rem;
+        border-radius: 1rem;
+        max-width: calc(100% - 3rem);
+        word-wrap: break-word;
+        font-size: 1rem;
+        line-height: 1.4;
+        font-family: inherit;
+    }
+    
+    .message.user .message-content {
+        background: #475466;
+        color: #ffffff !important;
+        font-weight: 600;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        font-size: 1rem;
+        line-height: 1.4;
+    }
+    
+    .message.bot .message-content {
+        background: rgba(255, 255, 255, 0.92);
+        color: #1e293b;
+        box-shadow: 0 2px 8px rgba(30, 41, 59, 0.08);
+        backdrop-filter: blur(6px);
+    }
+    
+    .message-avatar {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    
+    .message.user .message-avatar {
+        background: var(--chatbot-primary-light);
+        color: var(--chatbot-white);
+    }
+    
+    .message.bot .message-avatar {
+        background: var(--chatbot-gray-300);
+        color: var(--chatbot-gray-600);
+    }
+    
+    /* Universal text color fix - black text in white input containers */
+    .main-input-container input[type="text"],
+    .main-input-container textarea,
+    .chat-input-persistent .main-input-container input[type="text"],
+    .chat-input-persistent .main-input-container textarea {
+        color: #1e293b !important;
+        -webkit-text-fill-color: #1e293b !important;
+        opacity: 1 !important;
+    }
+    
+    .main-input-container input[type="text"]:focus,
+    .main-input-container textarea:focus,
+    .chat-input-persistent .main-input-container input[type="text"]:focus,
+    .chat-input-persistent .main-input-container textarea:focus {
+        color: #1e293b !important;
+        -webkit-text-fill-color: #1e293b !important;
+        opacity: 1 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chatbot-page">
+    <div class="chatbot-container">
+        <!-- Back Button -->
+        <button class="back-btn" id="backBtn" onclick="goBack()">
+            <i class="bi bi-arrow-left"></i>
+        </button>
+
+        <!-- Main Content Area -->
+        <div class="chatbot-main-content" id="mainContent">
+            <div class="welcome-message">
+                <h1>What can I help you with?</h1>
+                <p>I'm your Nagcarlan municipal assistant. Ask me anything about municipal services, permits, or general inquiries.</p>
+            </div>
+            
+            <!-- Main Input Area -->
+            <div class="chatbot-input-area">
+                <form id="mainChatForm" onsubmit="handleMainSubmit(event)">
+                    <div class="main-input-container">
+                        <input 
+                            type="text"
+                            class="main-input" 
+                            id="mainInput" 
+                            placeholder="Message Nagcarlan Assistant..."
+                        />
+                        
+                        <button type="submit" class="voice-btn" id="mainSubmitBtn" title="Send message">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+                </form>
+                        </div>
+                    </div>
+                    
+        <!-- Messages Area -->
+        <div class="chatbot-messages" id="messagesArea">
+            <!-- Messages will be dynamically inserted here -->
+            
+            <!-- Persistent Input in Chat View -->
+            <div class="chatbot-input-area chat-input-persistent" id="chatInputArea" style="display: none;">
+                <form id="chatForm" onsubmit="handleChatSubmit(event)">
+                    <div class="main-input-container">
+                        <input 
+                            type="text"
+                            class="main-input" 
+                            id="chatInput" 
+                            placeholder="Message Nagcarlan Assistant..."
+                        />
+                        
+                        <button type="submit" class="voice-btn" id="chatSubmitBtn" title="Send message">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+            </form>
+            </div>
+            </div>
+            
+        <!-- Footer -->
+        <div class="chatbot-footer">
+            By messaging Nagcarlan Assistant, you agree to our <a href="#">Terms</a> and have read our <a href="#">Privacy Policy</a>.
+        </div>
+    </div>
+</div>
+
+<script>
+// Full-screen chatbot functionality
+const robotAvatarUrl = "{{ url_for('static', filename='images/robot.png') }}";
+document.addEventListener('DOMContentLoaded', function() {
+    const mainInput = document.getElementById('mainInput');
+    const mainContent = document.getElementById('mainContent');
+    const messagesArea = document.getElementById('messagesArea');
+    const backBtn = document.getElementById('backBtn');
+    
+    // Ensure inputs are enabled on page load
+    if (mainInput) {
+        mainInput.disabled = false;
+    mainInput.focus();
+    }
+    const chatInput = document.getElementById('chatInput');
+    if (chatInput) {
+        chatInput.disabled = false;
+    }
+    
+    // Ensure messages area can scroll properly
+    if (messagesArea) {
+        // Force scroll to work by ensuring overflow is set
+        messagesArea.style.overflowY = 'auto';
+        messagesArea.style.overflowX = 'hidden';
+        
+        // Add event listener to ensure scrolling works
+        messagesArea.addEventListener('scroll', function() {
+            // Allow scrolling to top (scrollTop can be 0)
+            if (messagesArea.scrollTop < 0) {
+                messagesArea.scrollTop = 0;
+            }
+        });
+    }
+    
+    // Add periodic check to ensure inputs and buttons stay enabled (safety net)
+    setInterval(() => {
+        const main = document.getElementById('mainInput');
+        const chat = document.getElementById('chatInput');
+        const mainBtn = document.getElementById('mainSubmitBtn');
+        const chatBtn = document.getElementById('chatSubmitBtn');
+        const typingIndicator = document.getElementById('typing-indicator');
+        
+        if (!typingIndicator) {
+            // No active request, ensure everything is enabled
+            if (main && main.disabled) {
+                console.warn('Main input was disabled, re-enabling...');
+                main.disabled = false;
+            }
+            if (chat && chat.disabled) {
+                console.warn('Chat input was disabled, re-enabling...');
+                chat.disabled = false;
+            }
+            if (mainBtn && mainBtn.disabled) {
+                console.warn('Main submit button was disabled, re-enabling...');
+                mainBtn.disabled = false;
+            }
+            if (chatBtn && chatBtn.disabled) {
+                console.warn('Chat submit button was disabled, re-enabling...');
+                chatBtn.disabled = false;
+            }
+        }
+    }, 2000); // Check every 2 seconds
+});
+
+function handleMainSubmit(event) {
+    event.preventDefault();
+    console.log('handleMainSubmit called');
+    const input = document.getElementById('mainInput');
+    const submitBtn = document.getElementById('mainSubmitBtn');
+    const message = input.value.trim();
+    
+    if (!message) {
+        console.log('Empty message, returning');
+        return;
+    }
+    
+    console.log('Submitting message:', message);
+    
+    // Disable input and button temporarily to prevent double submission
+    input.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+    console.log('Main input and button disabled');
+    
+    // Show messages area and hide main content
+    const mainContent = document.getElementById('mainContent');
+    const messagesArea = document.getElementById('messagesArea');
+    const backBtn = document.getElementById('backBtn');
+    const chatInputArea = document.getElementById('chatInputArea');
+    
+    mainContent.classList.add('hidden');
+    messagesArea.classList.add('active');
+    backBtn.classList.add('active');
+    chatInputArea.style.display = 'block';
+    
+    // Ensure messages area can scroll properly
+    setTimeout(() => {
+        messagesArea.scrollTop = 0;
+        // Force a reflow to ensure scrolling works
+        messagesArea.style.overflowY = 'auto';
+    }, 50);
+    
+    // Add user message
+    addMessage(message, true);
+    
+    // Clear input
+    input.value = '';
+    
+    // Show typing indicator
+    showTypingIndicator();
+    
+    // Call API to generate bot response
+    generateBotResponse(message)
+    .then(() => {
+        console.log('generateBotResponse completed successfully');
+    })
+    .catch((error) => {
+        console.error('generateBotResponse failed:', error);
+    })
+    .finally(() => {
+        // Re-enable input and button after response (success or error)
+        console.log('Re-enabling main input and button');
+        input.disabled = false;
+        if (submitBtn) submitBtn.disabled = false;
+        // Focus on chat input now since we're in chat view
+        const chatInput = document.getElementById('chatInput');
+        if (chatInput) {
+            chatInput.focus();
+        } else {
+            input.focus();
+        }
+        console.log('Main input and button re-enabled');
+    });
+}
+
+function addMessage(text, isUser = false) {
+    const messagesArea = document.getElementById('messagesArea');
+    console.log('Adding message to:', messagesArea);
+    console.log('Messages area visible:', window.getComputedStyle(messagesArea).display);
+    
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+    
+    const avatarContent = isUser 
+        ? '<i class="bi bi-person"></i>'
+        : '<img src="' + robotAvatarUrl + '" alt="Chatbot" style="width: 16px; height: 16px; object-fit: contain;">';
+    
+    // Remove markdown asterisks for cleaner display
+    let cleanText = text.replace(/\*\*/g, '').replace(/\*/g, '');
+    cleanText = cleanText.replace(/\n/g, '<br>');
+    
+    messageDiv.innerHTML = `
+        <div class="message-avatar">
+            ${avatarContent}
+        </div>
+        <div class="message-content">
+            ${cleanText}
+        </div>
+    `;
+    
+    messagesArea.appendChild(messageDiv);
+    
+    // Debug: Log message addition
+    console.log('Added message:', text, 'isUser:', isUser);
+    console.log('Message element:', messageDiv);
+    console.log('Total messages in area:', messagesArea.children.length);
+    
+    // Scroll to bottom with smooth animation (only if user is near bottom)
+    setTimeout(() => {
+        const isNearBottom = messagesArea.scrollHeight - messagesArea.scrollTop - messagesArea.clientHeight < 100;
+        if (isNearBottom) {
+            messagesArea.scrollTo({
+                top: messagesArea.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+    }, 100);
+}
+
+function addCharterCard(charterLinks, charterMainUrl) {
+    if (!charterLinks || !charterLinks.length) return;
+    const messagesArea = document.getElementById('messagesArea');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message bot charter-card-wrapper';
+    
+    const mainUrl = charterMainUrl || '/citizen-charter';
+    let linksHtml = charterLinks.slice(0, 8).map(item => {
+        const url = item.charter_url || item.url || mainUrl;
+        const name = item.office_name || item.name || 'Citizen Charter';
+        return `<a href="${url}" target="_blank" rel="noopener" class="charter-link">${name}</a>`;
+    }).join('');
+    if (charterLinks.length > 8) {
+        linksHtml += `<a href="${mainUrl}" target="_blank" rel="noopener" class="charter-link charter-link-more">View all offices...</a>`;
+    }
+    
+    messageDiv.innerHTML = `
+        <div class="message-avatar">
+            <img src="${robotAvatarUrl}" alt="Chatbot" style="width: 16px; height: 16px; object-fit: contain;">
+        </div>
+        <div class="message-content charter-card">
+            <div class="charter-card-title"><i class="bi bi-file-earmark-text"></i> Relevant Citizen Charter(s)</div>
+            <p class="charter-card-desc">Requirements, fees, and processing times:</p>
+            <div class="charter-links">${linksHtml}</div>
+            <a href="${mainUrl}" target="_blank" rel="noopener" class="charter-main-link">View full Citizen Charter</a>
+        </div>
+    `;
+    messagesArea.appendChild(messageDiv);
+    setTimeout(() => {
+        const isNearBottom = messagesArea.scrollHeight - messagesArea.scrollTop - messagesArea.clientHeight < 100;
+        if (isNearBottom) {
+            messagesArea.scrollTo({ top: messagesArea.scrollHeight, behavior: 'smooth' });
+        }
+    }, 100);
+}
+let conversationHistory = [];
+
+function generateBotResponse(userMessage) {
+    console.log('generateBotResponse called with:', userMessage);
+    console.log('Current conversation history length:', conversationHistory.length);
+    
+    // Build conversation history for API
+    const historyForAPI = conversationHistory.map(turn => ({
+        user: turn.user,
+        bot: turn.bot
+    }));
+    
+    console.log('Sending request to API with history:', historyForAPI.length, 'turns');
+    
+    // Call the API endpoint and return promise for proper error handling
+    return fetch('/chatbot/api/chat/nlu', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message: userMessage,
+            conversation_history: historyForAPI
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            // Try to get error message from response
+            return response.json().then(data => {
+                throw new Error(data.error || `HTTP error! status: ${response.status}`);
+            }).catch(() => {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('API response received:', data);
+        hideTypingIndicator();
+        
+        // Check if we have a response (either success or error with response field)
+        if (data.response) {
+            const botResponse = data.response;
+            addMessage(botResponse, false);
+            
+            if (data.charter_links && data.charter_links.length > 0) {
+                addCharterCard(data.charter_links, data.charter_main_url);
+            }
+            
+            // Only update conversation history if status is success
+            if (data.status === 'success') {
+                conversationHistory.push({
+                    user: userMessage,
+                    bot: botResponse
+                });
+                
+                console.log('Conversation history updated. Length:', conversationHistory.length);
+                
+                // Keep only last 10 turns to avoid token limits
+                if (conversationHistory.length > 10) {
+                    conversationHistory = conversationHistory.slice(-10);
+                    console.log('Conversation history trimmed to 10 turns');
+                }
+            } else {
+                // Don't add to conversation history if there was an error
+                console.warn('Chatbot API returned error:', data);
+            }
+        } else {
+            // Handle error response without response field
+            const errorMessage = data.error || 'I apologize, but I encountered an error. Please try again.';
+            addMessage(errorMessage, false);
+            
+            // Don't add to conversation history if there was an error
+            console.warn('Chatbot API returned error:', data);
+        }
+        
+        // Re-focus input after response
+        setTimeout(() => {
+            const chatInput = document.getElementById('chatInput');
+            const mainInput = document.getElementById('mainInput');
+            if (chatInput && chatInput.offsetParent !== null && !chatInput.disabled) {
+                chatInput.focus();
+            } else if (mainInput && !mainInput.disabled) {
+                mainInput.focus();
+            }
+        }, 100);
+    })
+    .catch(error => {
+        console.error('Error calling chatbot API:', error);
+        console.error('Error details:', {
+            message: error.message,
+            stack: error.stack,
+            name: error.name
+        });
+        hideTypingIndicator();
+        
+        // Show error message to user
+        const errorMessage = 'I apologize, but I\'m having trouble connecting right now. Please try again later or contact the municipal office at (049) 123-4567.';
+        addMessage(errorMessage, false);
+        
+        // Re-focus input
+        setTimeout(() => {
+            const chatInput = document.getElementById('chatInput');
+            const mainInput = document.getElementById('mainInput');
+            if (chatInput && chatInput.offsetParent !== null && !chatInput.disabled) {
+                chatInput.focus();
+            } else if (mainInput && !mainInput.disabled) {
+                mainInput.focus();
+            }
+        }, 100);
+        
+        // Re-throw to allow .finally() to execute
+        throw error;
+    });
+}
+
+function showTypingIndicator() {
+    const messagesArea = document.getElementById('messagesArea');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'message bot';
+    typingDiv.id = 'typing-indicator';
+    
+    typingDiv.innerHTML = `
+        <div class="message-avatar">
+            <img src="${robotAvatarUrl}" alt="Chatbot" style="width: 16px; height: 16px; object-fit: contain;">
+        </div>
+        <div class="message-content">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="display: flex; gap: 0.25rem;">
+                    <span style="width: 0.375rem; height: 0.375rem; border-radius: 50%; background: #b3b3b3; animation: typing 1.4s infinite ease-in-out;"></span>
+                    <span style="width: 0.375rem; height: 0.375rem; border-radius: 50%; background: #b3b3b3; animation: typing 1.4s infinite ease-in-out; animation-delay: -0.16s;"></span>
+                    <span style="width: 0.375rem; height: 0.375rem; border-radius: 50%; background: #b3b3b3; animation: typing 1.4s infinite ease-in-out; animation-delay: -0.32s;"></span>
+                </div>
+                <span style="color: #b3b3b3;">AI is thinking...</span>
+            </div>
+        </div>
+    `;
+    
+    messagesArea.appendChild(typingDiv);
+    // Only auto-scroll if user is near bottom
+    const isNearBottom = messagesArea.scrollHeight - messagesArea.scrollTop - messagesArea.clientHeight < 100;
+    if (isNearBottom) {
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+}
+
+function hideTypingIndicator() {
+    const typing = document.getElementById('typing-indicator');
+    if (typing) {
+        typing.remove();
+    }
+}
+
+function handleChatSubmit(event) {
+    event.preventDefault();
+    console.log('handleChatSubmit called');
+    const input = document.getElementById('chatInput');
+    const submitBtn = document.getElementById('chatSubmitBtn');
+    const message = input.value.trim();
+    
+  
+    // Disable input and button temporarily to prevent double submission
+    input.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+    console.log('Input and button disabled');
+    
+    // Add user message
+    addMessage(message, true);
+    
+    // Clear input
+    input.value = '';
+    
+    // Show typing indicator
+    showTypingIndicator();
+    
+    // Call API to generate bot response
+    generateBotResponse(message)
+    .then(() => {
+        console.log('generateBotResponse completed successfully');
+    })
+    .catch((error) => {
+        console.error('generateBotResponse failed:', error);
+    })
+    .finally(() => {
+        // Re-enable input and button after response (success or error)
+        console.log('Re-enabling input and button');
+        input.disabled = false;
+        if (submitBtn) submitBtn.disabled = false;
+            input.focus();
+        console.log('Input and button re-enabled and focused');
+    });
+}
+
+function goBack() {
+    document.getElementById('mainContent').classList.remove('hidden');
+    document.getElementById('messagesArea').classList.remove('active');
+    document.getElementById('backBtn').classList.remove('active');
+    document.getElementById('chatInputArea').style.display = 'none';
+    
+    // Ensure inputs and buttons are enabled when going back
+    const mainInput = document.getElementById('mainInput');
+    const chatInput = document.getElementById('chatInput');
+    const mainBtn = document.getElementById('mainSubmitBtn');
+    const chatBtn = document.getElementById('chatSubmitBtn');
+    
+    if (mainInput) {
+        mainInput.disabled = false;
+        mainInput.focus();
+    }
+    if (chatInput) {
+        chatInput.disabled = false;
+    }
+    if (mainBtn) {
+        mainBtn.disabled = false;
+    }
+    if (chatBtn) {
+        chatBtn.disabled = false;
+    }
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        goBack();
+    }
+});
+</script>
+{% endblock %}

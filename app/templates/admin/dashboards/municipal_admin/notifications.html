@@ -1,0 +1,52 @@
+{% extends "admin/dashboards/municipal_admin/layout.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block municipal_admin_content %}
+<div class="container-fluid px-3 px-md-4 py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-1" style="color: var(--ma-primary);"><i class="bi bi-bell me-2"></i>Notifications</h2>
+            <p class="text-muted mb-0">System alerts for new activity</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius: 12px; background: var(--ma-card);">
+        <div class="card-body p-0">
+            {% for n in notifications %}
+            <div class="d-flex align-items-start border-bottom p-3 {% if not n.is_read %}bg-light{% endif %}">
+                <div class="flex-shrink-0 me-3">
+                    <span class="rounded-circle d-inline-flex align-items-center justify-content-center bg-primary text-white" style="width: 40px; height: 40px;">
+                        <i class="bi bi-{% if n.notification_type == 'marriage_application' %}heart{% elif n.notification_type == 'facility' or n.notification_type == 'facility_request' %}building{% elif n.notification_type == 'vehicle' or n.notification_type == 'vehicle_request' %}truck{% else %}bell{% endif %}"></i>
+                    </span>
+                </div>
+                <div class="flex-grow-1">
+                    <h6 class="mb-1 {% if not n.is_read %}fw-bold{% endif %}">{{ n.title }}</h6>
+                    <p class="text-muted small mb-1">{{ n.message }}</p>
+                    <small class="text-muted">{{ n.created_at.strftime('%b %d, %Y %I:%M %p') }}</small>
+                </div>
+                {% if not n.is_read %}
+                <form method="post" action="{{ url_for('municipal_admin.mark_notification_read', notification_id=n.id) }}" class="mb-0">
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Mark read</button>
+                </form>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-bell-slash display-4"></i>
+                <p class="mb-0 mt-2">No notifications yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if pagination and pagination.pages > 1 %}
+    <nav class="ma-pagination mt-3" aria-label="Notifications pagination">
+        <a href="{{ url_for('municipal_admin.notifications', page=pagination.prev_num) }}"
+           class="{% if not pagination.has_prev %}disabled{% endif %}">← Previous</a>
+        <span class="ma-pagination-page">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        <a href="{{ url_for('municipal_admin.notifications', page=pagination.next_num) }}"
+           class="{% if not pagination.has_next %}disabled{% endif %}">Next →</a>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

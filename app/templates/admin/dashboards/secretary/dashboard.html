@@ -1,0 +1,255 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid" style="background:#F5F7FA; min-height: calc(100vh - 60px);">
+    <!-- 1️⃣ Dashboard Overview Header -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+                <div>
+                    <h2 class="mb-1" style="color:#2563EB; font-weight:700;">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </h2>
+                    <div class="text-muted">View real-time summary of all municipal service requests and daily operations.</div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <div class="badge bg-white border text-dark" style="padding:0.55rem 0.75rem;">
+                        <i class="bi bi-calendar-date me-1"></i> Date Today: <strong>{{ today_str }}</strong>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="window.location.reload();">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Refresh Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2️⃣ Summary KPI Cards -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Pending Requests</div>
+                            <div class="fs-3 fw-bold text-dark">{{ pending_requests }}</div>
+                        </div>
+                        <i class="bi bi-hourglass-split" style="font-size:1.6rem; color:#6F42C1;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">For Verification</div>
+                            <div class="fs-3 fw-bold text-dark">{{ for_verification_requests }}</div>
+                        </div>
+                        <i class="bi bi-file-earmark-check" style="font-size:1.6rem; color:#7C3AED;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Scheduled Today</div>
+                            <div class="fs-3 fw-bold text-dark">{{ scheduled_today_events }}</div>
+                        </div>
+                        <i class="bi bi-calendar-event" style="font-size:1.6rem; color:#EF4444;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Completed Today</div>
+                            <div class="fs-3 fw-bold text-dark">{{ completed_today_events }}</div>
+                        </div>
+                        <i class="bi bi-check-circle" style="font-size:1.6rem; color:#059669;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Removed "Total Requests Today" card per user request #}
+    </div>
+
+    <!-- 3️⃣ Quick Actions -->
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Quick Actions</div>
+                            <div class="fw-bold">Verify requests faster, check payments, and schedule what’s next.</div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-primary btn-sm" href="{{ url_for('secretary.manage_requests', status='pending', type='facility') }}">
+                                <i class="bi bi-check2-square me-1"></i> Verify Requests
+                            </a>
+                            <a class="btn btn-warning btn-sm" href="{{ url_for('secretary.marriage_applications_list', status='under_review') }}">
+                                <i class="bi bi-calendar-check me-1"></i> Schedule Requests
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4️⃣ Status Summary + 5️⃣ Alerts -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+            <div class="card shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase fw-semibold mb-2">Status Summary (Mini Overview)</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-primary p-2">Pending – {{ status_pending }}</span>
+                        <span class="badge bg-purple p-2" style="background:#7C3AED;">Verified – {{ status_verified }}</span>
+                        <span class="badge p-2" style="background:#F59E0B; color:#111827;">Scheduled – {{ status_scheduled }}</span>
+                        <span class="badge bg-success p-2">Completed – {{ status_completed }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase fw-semibold mb-2">Alerts / Notifications</div>
+                    <div class="d-flex flex-column gap-2">
+                        <div><i class="bi bi-bell me-2" style="color:#2563EB;"></i><strong>• {{ alerts_new_requests }} New Requests</strong></div>
+                        <div><i class="bi bi-file-earmark-excel me-2" style="color:#D97706;"></i><strong>• {{ alerts_incomplete_documents }} Incomplete Documents</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6️⃣ Mini Charts -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="text-muted small text-uppercase fw-semibold">Service Distribution (Mini Chart)</div>
+                        <div class="badge bg-white border text-dark">Donut</div>
+                    </div>
+                    <div style="position:relative; height:240px;">
+                        <canvas id="secretaryServiceDonut"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm" style="border:1px solid #E5E7EB; background:#fff;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="text-muted small text-uppercase fw-semibold">Request Activity (Mini Chart)</div>
+                        <div class="badge bg-white border text-dark">Line</div>
+                    </div>
+                    <div style="position:relative; height:240px;">
+                        <canvas id="secretaryActivityLine"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="secretaryChartData"
+     style="display:none;"
+     data-service-counts='{{ service_workload_counts | tojson | safe }}'
+     data-activity-labels='{{ activity_labels | tojson | safe }}'
+     data-activity-values='{{ activity_values | tojson | safe }}'>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const dataRoot = document.getElementById('secretaryChartData');
+    let serviceCounts = { clearance: 0, marriage: 0, facility: 0, vehicle: 0 };
+    let activityLabels = [];
+    let activityValues = [];
+
+    if (dataRoot) {
+        try {
+            serviceCounts = JSON.parse(dataRoot.dataset.serviceCounts || '{}');
+        } catch (e) {
+            serviceCounts = { clearance: 0, marriage: 0, facility: 0, vehicle: 0 };
+        }
+        try {
+            activityLabels = JSON.parse(dataRoot.dataset.activityLabels || '[]');
+            activityValues = JSON.parse(dataRoot.dataset.activityValues || '[]');
+        } catch (e) {
+            activityLabels = [];
+            activityValues = [];
+        }
+    }
+
+    const donutEl = document.getElementById('secretaryServiceDonut');
+    if (donutEl) {
+        new Chart(donutEl, {
+            type: 'doughnut',
+            data: {
+                labels: ["Mayor's Clearance", "Marriage Applications", "Facility Requests", "Vehicle Requests"],
+                datasets: [{
+                    data: [serviceCounts.clearance || 0, serviceCounts.marriage || 0, serviceCounts.facility || 0, serviceCounts.vehicle || 0],
+                    backgroundColor: ['#2563EB', '#10B981', '#F59E0B', '#7C3AED'],
+                    borderColor: '#ffffff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+
+    const lineEl = document.getElementById('secretaryActivityLine');
+    if (lineEl) {
+        new Chart(lineEl, {
+            type: 'line',
+            data: {
+                labels: activityLabels,
+                datasets: [{
+                    label: 'Requests',
+                    data: activityValues,
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                    tension: 0.3,
+                    fill: true,
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, precision: 0 } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+

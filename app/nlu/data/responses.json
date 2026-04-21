@@ -1,0 +1,99 @@
+{
+  "greet": {
+    "templates": [
+      "Hello! Welcome to the Municipality of Nagcarlan. I'm here to help you with any questions about our municipal services. How can I assist you today?",
+      "Good day! I'm your virtual assistant for Nagcarlan municipal services. I can help you with information about permits, tax payments, office hours, and more. What would you like to know?",
+      "Hi there! Thank you for visiting the Municipality of Nagcarlan's virtual assistant. I'm ready to help you with any municipal service inquiries. How may I assist you?",
+      "Welcome to Nagcarlan Municipality! I'm your AI assistant, and I'm here to provide information and guidance on our various municipal services. What can I help you with today?",
+      "Kumusta po! Maligayang pagdating sa Municipality ng Nagcarlan. Ako po ang inyong virtual assistant na handang tumulong sa mga tanong ninyo tungkol sa aming mga serbisyong panlungsod. Paano ko kayo matutulungan ngayong araw?",
+      "Magandang araw po! Ako po ang inyong AI assistant para sa Nagcarlan municipal services. Maaari ko kayong tulungan sa mga impormasyon tungkol sa permits, pagbabayad ng buwis, office hours, at marami pang iba. Ano po ang nais ninyong malaman?",
+      "Kumusta po! Salamat sa pagbisita sa virtual assistant ng Municipality ng Nagcarlan. Handa po akong tumulong sa mga katanungan ninyo tungkol sa aming mga serbisyong panlungsod. Paano ko kayo matutugunan?",
+      "Maligayang pagdating po sa Nagcarlan Municipality! Ako po ang inyong AI assistant na nandito upang magbigay ng impormasyon at gabay sa aming iba't ibang municipal services. Ano po ang maaari kong gawin para sa inyo ngayon?"
+    ]
+  },
+  "goodbye": {
+    "templates": [
+      "Thank you for using the Municipality of Nagcarlan's virtual assistant service. We hope we were able to help you today. Have a wonderful day!",
+      "Goodbye! Thank you for your visit. Please don't hesitate to return whenever you need assistance with our municipal services. Take care!",
+      "Thank you for contacting the Municipality of Nagcarlan. We appreciate your time and hope you found the information helpful. Have a great day ahead!",
+      "It was my pleasure assisting you today. If you have any more questions about our municipal services in the future, feel free to ask. Goodbye!",
+      "Salamat po sa paggamit ng virtual assistant service ng Municipality ng Nagcarlan. Umaasa kami na nakatulong kami sa inyo ngayong araw. Magkaroon po kayo ng magandang araw!",
+      "Paalam po! Salamat sa inyong pagbisita. Huwag po kayong mag-atubiling bumalik anumang oras na kailangan ninyo ng tulong sa aming mga serbisyong panlungsod. Mag-ingat po kayo!",
+      "Salamat po sa pagkontak sa Municipality ng Nagcarlan. Pinahahalagahan namin ang inyong oras at umaasa kaming nakahanap kayo ng kapaki-pakinabang na impormasyon. Magkaroon po kayo ng magandang araw!",
+      "Natuwa po akong makatulong sa inyo ngayong araw. Kung mayroon pa kayong mga katanungan tungkol sa aming mga serbisyong panlungsod sa hinaharap, huwag po kayong mag-atubiling magtanong. Paalam po!"
+    ]
+  },
+  "business_permit": {
+    "templates": [
+      "**🏢 Business Permit Application Process - Municipality of Nagcarlan**\\n\\n**📋 Required Documents:**\\n• DTI/SSS/CDA registration certificate (original + photocopy)\\n• Valid government-issued ID (original + photocopy)\\n• Proof of business address (lease contract/deed of sale)\\n• Tax clearance certificate from previous year\\n• Two (2) pieces of 2x2 recent colored ID photos\\n• Barangay clearance from business location\\n• Fire safety inspection certificate (if applicable)\\n\\n**📝 Step-by-Step Process:**\\n1. Visit the Business Permit and Licensing Office at Municipal Hall\\n2. Fill out the business permit application form\\n3. Submit all required documents for verification\\n4. Pay the necessary fees at the Treasurer's Office\\n5. Wait for document processing and approval (3-5 business days)\\n6. Claim your business permit once approved\\n\\n**💰 Processing Fee:** ₱500 - ₱5,000 (varies by business type and location)\\n**⏱️ Processing Time:** 3-5 business days\\n**📍 Location:** Ground Floor, Municipal Hall, Nagcarlan, Laguna\\n**📞 Contact:** (049) XXX-XXXX\\n**🕒 Office Hours:** Monday-Friday, 8:00 AM - 5:00 PM",
+      "**🏢 Proseso ng Pag-apply sa Business Permit - Municipality ng Nagcarlan**\\n\\n**📋 Mga Kailangang Dokumento:**\\n• DTI/SSS/CDA registration certificate (original + photocopy)\\n• Valid government-issued ID (original + photocopy)\\n• Patunay ng business address (lease contract/deed of sale)\\n• Tax clearance certificate mula sa nakaraang taon\\n• Dalawang (2) piraso ng 2x2 recent colored ID photos\\n• Barangay clearance mula sa lokasyon ng negosyo\\n• Fire safety inspection certificate (kung kinakailangan)\\n\\n**📝 Hakbang-hakbang na Proseso:**\\n1. Pumunta sa Business Permit and Licensing Office sa Municipal Hall\\n2. Punan ang business permit application form\\n3. Ipasa ang lahat ng kailangang dokumento para sa verification\\n4. Magbayad ng mga bayarin sa Treasurer's Office\\n5. Hintayin ang pagproseso ng dokumento at approval (3-5 business days)\\n6. Kunin ang inyong business permit kapag na-approve na\\n\\n**💰 Processing Fee:** ₱500 - ₱5,000 (depende sa uri at lokasyon ng negosyo)\\n**⏱️ Processing Time:** 3-5 business days\\n**📍 Lokasyon:** Ground Floor, Municipal Hall, Nagcarlan, Laguna\\n**📞 Contact:** (049) XXX-XXXX\\n**🕒 Office Hours:** Lunes-Biyernes, 8:00 AM - 5:00 PM"
+    ]
+  },
+  "tax_payment": {
+    "templates": [
+      "**💰 Tax Payment Options - Municipality of Nagcarlan**\\n\\n**🏦 Payment Methods Available:**\\n\\n**1. Municipal Treasurer's Office**\\n• Cash payments accepted\\n• Check payments (payable to 'Municipality of Nagcarlan')\\n• Official receipts provided immediately\\n• Location: Ground Floor, Municipal Hall\\n• Office Hours: Monday-Friday, 8:00 AM - 5:00 PM\\n\\n**2. Authorized Payment Centers**\\n• Selected banks and payment centers\\n• Bayad Centers and partner establishments\\n• Service fee may apply\\n\\n**3. Online Payment Portal (Coming Soon)**\\n• GCash and PayMaya integration\\n• Credit/Debit card payments\\n• Online banking transfers\\n• 24/7 availability\\n\\n**📅 Important Tax Deadlines 2024:**\\n• **Real Property Tax:** January 1 - March 31 (10% discount for early payment)\\n• **Business Tax:** January 1 - January 20\\n• **Community Tax (Cedula):** January 1 - March 31\\n\\n**💡 Pro Tips:**\\n• Pay before the deadline to avoid penalties\\n• Keep your official receipts for records\\n• Bring exact change for faster processing\\n\\n**📞 Contact:** (049) XXX-XXXX | treasurer@nagcarlan.gov.ph\\n**📍 Address:** Municipal Hall, Nagcarlan, Laguna",
+      "**💰 Mga Opsyon sa Pagbabayad ng Buwis - Municipality ng Nagcarlan**\\n\\n**🏦 Mga Paraan ng Pagbabayad:**\\n\\n**1. Municipal Treasurer's Office**\\n• Tumatanggap ng cash payments\\n• Check payments (payable sa 'Municipality of Nagcarlan')\\n• Bibigyan kayo ng official receipt kaagad\\n• Lokasyon: Ground Floor, Municipal Hall\\n• Office Hours: Lunes-Biyernes, 8:00 AM - 5:00 PM\\n\\n**2. Mga Authorized Payment Centers**\\n• Mga piling bangko at payment centers\\n• Bayad Centers at partner establishments\\n• May kasamang service fee\\n\\n**3. Online Payment Portal (Malapit na)**\\n• GCash at PayMaya integration\\n• Credit/Debit card payments\\n• Online banking transfers\\n• Available 24/7\\n\\n**📅 Mahahalagang Deadline ng Buwis 2024:**\\n• **Real Property Tax:** Enero 1 - Marso 31 (10% discount para sa maagang bayad)\\n• **Business Tax:** Enero 1 - Enero 20\\n• **Community Tax (Cedula):** Enero 1 - Marso 31\\n\\n**💡 Mga Payo:**\\n• Magbayad bago ang deadline para maiwasan ang penalty\\n• Itago ang inyong official receipts para sa records\\n• Magdala ng exact change para sa mas mabilis na proseso\\n\\n**📞 Contact:** (049) XXX-XXXX | treasurer@nagcarlan.gov.ph\\n**📍 Address:** Municipal Hall, Nagcarlan, Laguna"
+    ]
+  },
+  "office_hours": {
+    "templates": [
+      "**🕒 Municipal Office Hours - Municipality of Nagcarlan**\\n\\n**📅 Regular Operating Schedule:**\\n• **Monday to Friday:** 8:00 AM - 5:00 PM\\n• **Saturday:** 8:00 AM - 12:00 PM (Limited services only)\\n• **Sunday & Holidays:** Closed\\n\\n**🍽️ Lunch Break:** 12:00 PM - 1:00 PM\\n(Some offices may have staggered lunch schedules)\\n\\n**🏢 Department-Specific Hours:**\\n• Mayor's Office: 8:00 AM - 5:00 PM\\n• Treasurer's Office: 8:00 AM - 5:00 PM\\n• Business Permit Office: 8:00 AM - 5:00 PM\\n• Civil Registry: 8:00 AM - 5:00 PM\\n• Engineering Office: 8:00 AM - 5:00 PM\\n\\n**🚨 Emergency Services:** Available 24/7\\n\\n**📍 Location:** Municipal Hall, Nagcarlan, Laguna\\n**📞 Main Line:** (049) XXX-XXXX\\n**📧 Email:** info@nagcarlan.gov.ph\\n\\n**💡 Before visiting:** We recommend calling ahead to confirm specific department availability and avoid any inconvenience.",
+      "**🕒 Oras ng Municipal Office - Municipality ng Nagcarlan**\\n\\n**📅 Regular na Operating Schedule:**\\n• **Lunes hanggang Biyernes:** 8:00 AM - 5:00 PM\\n• **Sabado:** 8:00 AM - 12:00 PM (Limited services lang)\\n• **Linggo at mga Holiday:** Sarado\\n\\n**🍽️ Lunch Break:** 12:00 PM - 1:00 PM\\n(May mga opisina na may iba't ibang lunch schedule)\\n\\n**🏢 Oras ng mga Departamento:**\\n• Mayor's Office: 8:00 AM - 5:00 PM\\n• Treasurer's Office: 8:00 AM - 5:00 PM\\n• Business Permit Office: 8:00 AM - 5:00 PM\\n• Civil Registry: 8:00 AM - 5:00 PM\\n• Engineering Office: 8:00 AM - 5:00 PM\\n\\n**🚨 Emergency Services:** Available 24/7\\n\\n**📍 Lokasyon:** Municipal Hall, Nagcarlan, Laguna\\n**📞 Main Line:** (049) XXX-XXXX\\n**📧 Email:** info@nagcarlan.gov.ph\\n\\n**💡 Bago bumisita:** Inirerekomenda namin na tumawag muna para makumpirma ang availability ng specific na departamento at maiwasan ang abala."
+    ]
+  },
+  "document_requirements": {
+    "templates": [
+      "**Common Document Requirements**\\n\\n**For Business Permits:**\\n• DTI/SSS registration certificate\\n• Valid government ID\\n• Proof of business address\\n• Tax clearance certificate\\n• 2x2 ID photos\\n• Barangay clearance\\n\\n**For Tax Payments:**\\n• Tax assessment notice\\n• Previous year's tax receipt\\n• Valid ID\\n• Property documents (for real property tax)\\n\\n**General Requirements:**\\n• Always bring original and photocopies\\n• Valid government ID required\\n• Recent 2x2 ID photos"
+    ]
+  },
+  "barangay_clearance": {
+    "templates": [
+      "**Barangay Clearance Application**\\n\\n**Requirements:**\\n• Valid government ID\\n• Proof of residency\\n• 2x2 ID photos\\n• Application form\\n\\n**Process:**\\n1. Visit your barangay office\\n2. Fill out application form\\n3. Submit required documents\\n4. Pay processing fee (₱50-₱100)\\n5. Wait for verification\\n\\n**Processing Time:** Same day to 2-3 days\\n**Validity:** 6 months to 1 year\\n\\n**Note:** Apply in your barangay of residence"
+    ]
+  },
+  "community_programs": {
+    "templates": [
+      "**Community Programs in Nagcarlan**\\n\\n**Educational Programs:**\\n• Scholarship programs\\n• Adult literacy classes\\n• Skills training workshops\\n\\n**Health & Wellness:**\\n• Free medical check-ups\\n• Vaccination programs\\n• Senior citizen wellness\\n\\n**Livelihood Programs:**\\n• Skills training (sewing, cooking, crafts)\\n• Small business development\\n• Agricultural training\\n\\n**How to Join:**\\nVisit the Social Welfare Office at Municipal Hall\\n**Contact:** community@nagcarlan.gov.ph"
+    ]
+  },
+  "nlu_fallback": {
+    "templates": [
+      "I'm sorry, I didn't quite understand that. Could you please rephrase your question?",
+      "I'm not sure I understand. Could you ask about business permits, tax payments, office hours, or other municipal services?",
+      "I didn't catch that. Feel free to ask about:\\n• Business permits\\n• Tax payments\\n• Office hours\\n• Document requirements\\n• Community programs",
+      "Paumanhin, hindi ko masyadong naintindihan yan. Maaari ba ninyong ulitin ang inyong tanong?",
+      "Hindi ko sigurado kung naintindihan ko. Maaari ba kayong magtanong tungkol sa business permits, tax payments, office hours, o iba pang municipal services?",
+      "Hindi ko narinig yan. Huwag mag-atubiling magtanong tungkol sa:\\n• Business permits\\n• Tax payments\\n• Office hours\\n• Document requirements\\n• Community programs"
+    ]
+  },
+  "affirm": {
+    "templates": [
+      "Great! Is there anything else I can help you with?",
+      "Glad I could help! Do you have any other questions?",
+      "Perfect! Let me know if you need assistance with anything else.",
+      "Magaling! May iba pa ba akong matutulungan sa inyo?",
+      "Natuwa ako na nakatulong ako! May iba pa ba kayong mga tanong?",
+      "Perpekto! Sabihin ninyo sa akin kung kailangan ninyo ng tulong sa iba pang bagay."
+    ]
+  },
+  "deny": {
+    "templates": [
+      "No problem! Is there something else I can help you with?",
+      "That's okay. Feel free to ask about other municipal services.",
+      "Understood. Let me know if you have other questions.",
+      "Walang problema! May iba pa ba akong matutulungan sa inyo?",
+      "Ayos lang yan. Huwag mag-atubiling magtanong tungkol sa iba pang municipal services.",
+      "Naintindihan ko. Sabihin ninyo sa akin kung may iba pa kayong mga tanong."
+    ]
+  },
+  "thank": {
+    "templates": [
+      "You're welcome! Happy to help with municipal services.",
+      "My pleasure! Feel free to ask if you need more information.",
+      "Glad I could assist you. Have a great day!",
+      "Walang anuman! Natutuwa akong tumulong sa mga municipal services.",
+      "Kasiyahan ko yan! Huwag mag-atubiling magtanong kung kailangan ninyo ng mas maraming impormasyon.",
+      "Natuwa ako na nakatulong sa inyo. Magkaroon kayo ng magandang araw!"
+    ]
+  }
+}

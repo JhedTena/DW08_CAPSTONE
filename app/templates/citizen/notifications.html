@@ -1,0 +1,631 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}Notifications - Citizen Portal{% endblock %}
+
+{% block page_title %}Notifications{% endblock %}
+
+{% block citizen_content %}
+<div class="citizen-content">
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="notifications-header">
+                <div class="header-content">
+                    <h1 class="page-title">Notifications</h1>
+                    <p class="page-subtitle">Stay updated with your service requests, appointments, complaints, and other important updates</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Stats Grid -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Total Notifications</span>
+                    <span class="stat-value">{{ total_notifications }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Unread</span>
+                    <span class="stat-value">{{ unread_count }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Read</span>
+                    <span class="stat-value">{{ total_notifications - unread_count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="notifications-section">
+                <div class="section-header">
+                    <h2 class="section-title">All Notifications</h2>
+                    {% if notifications %}
+                    <form method="POST" action="{{ url_for('citizen.mark_all_notifications_read') }}" class="mark-all-form">
+                        <button type="submit" class="btn-mark-all">
+                            Mark All Read
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                
+                {% if notifications %}
+                    <div class="notifications-list">
+                        {% for notification in notifications %}
+                            <div class="notification-item {% if not notification.is_read %}unread{% endif %} {% if notification.get_redirect_url() %}clickable{% endif %}"
+                                 {% if notification.get_redirect_url() %}onclick="window.location.href='{{ url_for('citizen.notification_click', notification_id=notification.id) }}'"{% endif %}>
+                                <div class="notification-number">{{ (page - 1) * per_page + loop.index }}</div>
+                                <div class="notification-content">
+                                    <div class="notification-header">
+                                        <div class="notification-title-row">
+                                            <h3 class="notification-title {% if not notification.is_read %}unread-title{% endif %}">
+                                                {{ notification.title }}
+                                            </h3>
+                                            {% if not notification.is_read %}
+                                                <span class="unread-indicator"></span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="notification-badges">
+                                            {% if not notification.is_read %}
+                                                <span class="badge-new">New</span>
+                                            {% endif %}
+                                            <span class="badge-priority priority-{{ notification.priority }}">
+                                                {{ notification.priority.title() }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="notification-message">
+                                        {{ notification.message }}
+                                    </p>
+                                    
+                                    <div class="notification-footer">
+                                        <div class="notification-meta">
+                                            <span class="meta-item">
+                                                <i class="bi bi-clock"></i>
+                                                {{ notification.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                            </span>
+                                            <span class="meta-divider">•</span>
+                                            <span class="meta-item">
+                                                <i class="bi bi-tag"></i>
+                                                {{ notification.notification_type.replace('_', ' ').title() }}
+                                            </span>
+                                            {% if notification.get_redirect_url() %}
+                                            <span class="meta-divider">•</span>
+                                            <span class="meta-item click-hint">
+                                                <i class="bi bi-arrow-right-circle"></i>
+                                                Click to view details
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        {% if not notification.is_read %}
+                                            <form method="POST" action="{{ url_for('citizen.mark_notification_read', notification_id=notification.id) }}" class="mark-read-form" onclick="event.stopPropagation();">
+                                                <button type="submit" class="btn-mark-read">
+                                                    Mark Read
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% if total_pages > 1 %}
+                <div class="pagination-wrapper">
+                    <div class="pagination-info">
+                        {% if total_notifications > 0 %}
+                            {% set start_index = (page - 1) * per_page + 1 %}
+                            {% set end_index = (page - 1) * per_page + notifications|length %}
+                            Showing {{ start_index }}–{{ end_index }} of {{ total_notifications }} notifications
+                        {% else %}
+                            Showing 0 of 0 notifications
+                        {% endif %}
+                    </div>
+                    <nav aria-label="Notifications pagination">
+                        <ul class="pagination justify-content-center mb-0">
+                            <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('citizen.notifications', page=page-1) }}" tabindex="-1">‹</a>
+                            </li>
+                            {% for p in range(1, total_pages + 1) %}
+                            <li class="page-item {% if p == page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('citizen.notifications', page=p) }}">{{ p }}</a>
+                            </li>
+                            {% endfor %}
+                            <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('citizen.notifications', page=page+1) }}">›</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="bi bi-inbox"></i>
+                        </div>
+                        <h3>No Notifications</h3>
+                        <p>You don't have any notifications yet. They will appear here when you have updates on your appointments, services, complaints, permits, or other requests.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<style>
+/* Modern Minimalist Notifications Styles */
+:root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-tertiary: #f1f3f5;
+    --text-primary: #212529;
+    --text-secondary: #6c757d;
+    --text-tertiary: #adb5bd;
+    --border-color: #e9ecef;
+    --border-radius: 12px;
+    --border-radius-sm: 8px;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08);
+    --transition: all 0.2s ease;
+}
+
+/* Page Header */
+.notifications-header {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    margin-bottom: 1.5rem;
+}
+
+.header-content {
+    margin-bottom: 0;
+}
+
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin: 0;
+    font-weight: 400;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--border-color);
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    background: var(--bg-tertiary);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+/* Notifications Section */
+.notifications-section {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.section-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+.mark-all-form {
+    margin: 0;
+}
+
+.btn-mark-all {
+    padding: 0.5rem 1rem;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-mark-all:hover {
+    background: var(--bg-secondary);
+    border-color: var(--text-primary);
+}
+
+/* Notifications List */
+.notifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.notification-item {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    padding: 1.25rem;
+    transition: var(--transition);
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.notification-item:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--text-primary);
+}
+
+.notification-item.clickable {
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.notification-item.clickable:hover {
+    background: var(--bg-tertiary);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+    border-color: var(--primary-color, #007bff);
+}
+
+.notification-number {
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    background: var(--bg-secondary);
+    border-radius: 50%;
+}
+
+.notification-item.unread {
+    background: var(--bg-secondary);
+    border-left: 4px solid var(--text-primary);
+}
+
+.notification-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.notification-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.notification-title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.4;
+}
+
+.notification-title.unread-title {
+    font-weight: 600;
+}
+
+.unread-indicator {
+    width: 8px;
+    height: 8px;
+    background: var(--text-primary);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.notification-badges {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.badge-new {
+    padding: 0.25rem 0.75rem;
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.badge-priority {
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--border-radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.priority-urgent {
+    background: rgba(220, 53, 69, 0.1);
+    color: #b02a37;
+}
+
+.priority-high {
+    background: rgba(255, 193, 7, 0.1);
+    color: #b8860b;
+}
+
+.priority-normal {
+    background: rgba(13, 202, 240, 0.1);
+    color: #0a58ca;
+}
+
+.priority-low {
+    background: rgba(108, 117, 125, 0.1);
+    color: var(--text-secondary);
+}
+
+.notification-message {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.notification-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.notification-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+}
+
+.meta-item i {
+    font-size: 0.875rem;
+}
+
+.meta-divider {
+    color: var(--text-tertiary);
+    font-size: 0.75rem;
+}
+
+.click-hint {
+    color: var(--primary-color, #007bff) !important;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.notification-item.clickable .click-hint {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.mark-read-form {
+    margin: 0;
+}
+
+.btn-mark-read {
+    padding: 0.5rem 1rem;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-mark-read:hover {
+    background: var(--bg-secondary);
+    border-color: var(--text-primary);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.empty-icon {
+    font-size: 3rem;
+    color: var(--text-tertiary);
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .notifications-header {
+        padding: 1.5rem;
+    }
+    
+    .notifications-section {
+        padding: 1.5rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .notification-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .notification-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 576px) {
+    .notifications-header {
+        padding: 1.25rem;
+    }
+
+    .notifications-section {
+        padding: 1.25rem;
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+    }
+
+    .notification-item {
+        padding: 1rem;
+    }
+}
+
+/* Minimal pagination */
+.pagination-wrapper {
+    padding: 0.75rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.pagination-info {
+    font-size: 0.8rem;
+    color: var(--text-tertiary);
+}
+
+.pagination .page-link {
+    border-radius: 999px !important;
+    border: 1px solid var(--border-color);
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    background-color: var(--bg-primary);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--text-primary);
+    border-color: var(--text-primary);
+    color: #fff;
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.4;
+    cursor: default;
+}
+</style>
+{% endblock %}

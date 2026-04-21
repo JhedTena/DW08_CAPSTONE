@@ -1,0 +1,761 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}Request Government Vehicle/Ambulance{% endblock %}
+
+{% block citizen_content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- Simple Header -->
+            <div class="text-center mb-5">
+                <div class="header-icon">
+                    <i class="fas fa-ambulance"></i>
+                </div>
+                <h1 class="page-title-simple">Request Government Vehicle</h1>
+                <p class="page-subtitle-simple">Complete the form below to submit your request</p>
+            </div>
+
+            <!-- Clean Form Card -->
+            <div class="form-card-modern">
+                <form method="POST" action="{{ url_for('citizen.vehicle_request') }}" enctype="multipart/form-data" id="vehicleRequestForm">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="form-section">
+                        <!-- Requester Name -->
+                        <div class="form-item">
+                            <label class="form-label-clean">Your Name</label>
+                            {{ form.requester_name(class="form-input-clean", readonly=True) }}
+                        </div>
+
+                        <!-- Contact Number -->
+                        <div class="form-item">
+                            <label class="form-label-clean">Contact Number</label>
+                            {{ form.contact_number(class="form-input-clean", placeholder="09123456789") }}
+                            {% if form.contact_number.errors %}
+                                <div class="error-message">
+                                    {% for error in form.contact_number.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="hint-text">11-digit mobile number starting with 09</small>
+                        </div>
+
+                        <!-- Vehicle Type -->
+                        <div class="form-item">
+                            <label class="form-label-clean">Vehicle Type</label>
+                            {{ form.vehicle_type(class="form-select-clean", id="vehicleType") }}
+                            {% if form.vehicle_type.errors %}
+                                <div class="error-message">
+                                    {% for error in form.vehicle_type.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Ambulance-Specific Fields -->
+                        <div id="ambulanceFields">
+                            <div class="info-alert">
+                                <i class="fas fa-info-circle"></i>
+                                <span>For ambulance requests, please provide patient information and Certificate of Indigency</span>
+                            </div>
+
+                            <div class="row-clean">
+                                <div class="form-item form-item-half">
+                                    <label class="form-label-clean">Patient Name</label>
+                                    {{ form.patient_name(class="form-input-clean", placeholder="Patient's full name") }}
+                                    {% if form.patient_name.errors %}
+                                        <div class="error-message">
+                                            {% for error in form.patient_name.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="form-item">
+                                <label class="form-label-clean">Illness Description</label>
+                                {{ form.illness_description(class="form-textarea-clean", rows="3", placeholder="Describe the patient's condition...") }}
+                                {% if form.illness_description.errors %}
+                                    <div class="error-message">
+                                        {% for error in form.illness_description.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Certificate of Indigency and Request Letter -->
+                            <div class="row-clean">
+                                <div class="form-item form-item-half">
+                                    <label class="form-label-clean">Certificate of Indigency</label>
+                                    <div class="file-upload-wrapper">
+                                        {{ form.indigency_cert(class="form-file-clean") }}
+                                        <label for="{{ form.indigency_cert.id }}" class="file-upload-label">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            <span>Choose file</span>
+                                        </label>
+                                    </div>
+                                    {% if form.indigency_cert.errors %}
+                                        <div class="error-message">
+                                            {% for error in form.indigency_cert.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <small class="hint-text">From your Barangay (PDF or image format)</small>
+                                </div>
+
+                                <div class="form-item form-item-half">
+                                    <label class="form-label-clean">Request Letter (Optional)</label>
+                                    <div class="file-upload-wrapper">
+                                        {{ form.request_letter(class="form-file-clean") }}
+                                        <label for="{{ form.request_letter.id }}" class="file-upload-label">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            <span>Choose file</span>
+                                        </label>
+                                    </div>
+                                    {% if form.request_letter.errors %}
+                                        <div class="error-message">
+                                            {% for error in form.request_letter.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <small class="hint-text">PDF, DOC, DOCX, or image format</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Non-Ambulance Fields -->
+                        <div id="serviceVehicleFields" style="display: none;">
+                            <div class="form-item">
+                                <label class="form-label-clean">Purpose</label>
+                                {{ form.purpose(class="form-textarea-clean", rows="3", placeholder="Describe the purpose of your vehicle request...") }}
+                                {% if form.purpose.errors %}
+                                    <div class="error-message">
+                                        {% for error in form.purpose.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Destination -->
+                        <div class="form-item">
+                            <label class="form-label-clean">Destination</label>
+                            <div style="position: relative;">
+                                {{ form.destination(class="form-input-clean", id="destination", placeholder="Start typing a location in the Philippines...", autocomplete="off") }}
+                                <div id="destinationSuggestions" class="location-suggestions" style="display: none;"></div>
+                            </div>
+                            {% if form.destination.errors %}
+                                <div class="error-message">
+                                    {% for error in form.destination.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="hint-text">Type to search for locations in the Philippines (free service)</small>
+                        </div>
+
+                        <div class="row-clean">
+                            <!-- Requested Date -->
+                            <div class="form-item form-item-half">
+                                <label class="form-label-clean">Date</label>
+                                {{ form.requested_date(class="form-input-clean", type="date", id="requestedDate", min="") }}
+                                {% if form.requested_date.errors %}
+                                    <div class="error-message">
+                                        {% for error in form.requested_date.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Requested Time -->
+                            <div class="form-item form-item-half">
+                                <label class="form-label-clean">Time</label>
+                                {{ form.requested_time(class="form-input-clean", type="time", id="requestedTime") }}
+                                {% if form.requested_time.errors %}
+                                    <div class="error-message">
+                                        {% for error in form.requested_time.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="form-actions">
+                            <a href="{{ url_for('citizen.dashboard') }}" class="btn-cancel">
+                                <i class="fas fa-arrow-left"></i>
+                                Back
+                            </a>
+                            {{ form.submit(class="btn-submit") }}
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Quick Info -->
+            <div class="info-blocks">
+                <div class="info-block">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <strong>Processing</strong>
+                        <span>30 minutes</span>
+                    </div>
+                </div>
+                <div class="info-block">
+                    <i class="fas fa-calendar-check"></i>
+                    <div>
+                        <strong>Advance Notice</strong>
+                        <span>24 hours minimum</span>
+                    </div>
+                </div>
+                <div class="info-block">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        <strong>Emergency</strong>
+                        <span>Call 911</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.location-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.location-suggestion-item {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--gray-100);
+    transition: background-color 0.2s;
+}
+
+.location-suggestion-item:hover {
+    background-color: var(--gray-50);
+}
+
+.location-suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.location-suggestion-name {
+    font-weight: 600;
+    color: var(--gray-900);
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.location-suggestion-address {
+    font-size: 0.8rem;
+    color: var(--gray-600);
+}
+
+.location-suggestions-loading {
+    padding: 1rem;
+    text-align: center;
+    color: var(--gray-600);
+    font-size: 0.85rem;
+}
+
+.location-suggestions-empty {
+    padding: 1rem;
+    text-align: center;
+    color: var(--gray-500);
+    font-size: 0.85rem;
+}
+</style>
+
+<script>
+// Free Nominatim API for Philippine location autocomplete
+function initLocationAutocomplete() {
+    const destinationInput = document.getElementById('destination');
+    const suggestionsContainer = document.getElementById('destinationSuggestions');
+    
+    if (!destinationInput || !suggestionsContainer) return;
+    
+    let searchTimeout;
+    let currentRequest = null;
+    
+    destinationInput.addEventListener('input', function() {
+        const query = this.value.trim();
+        
+        // Clear previous timeout
+        clearTimeout(searchTimeout);
+        
+        // Hide suggestions if input is empty
+        if (query.length < 2) {
+            suggestionsContainer.style.display = 'none';
+            return;
+        }
+        
+        // Debounce search requests (wait 300ms after user stops typing)
+        searchTimeout = setTimeout(() => {
+            searchLocations(query);
+        }, 300);
+    });
+    
+    // Hide suggestions when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!destinationInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+            suggestionsContainer.style.display = 'none';
+        }
+    });
+    
+    function searchLocations(query) {
+        // Cancel previous request if still pending
+        if (currentRequest) {
+            currentRequest.abort();
+        }
+        
+        // Show loading state
+        suggestionsContainer.innerHTML = '<div class="location-suggestions-loading">Searching locations...</div>';
+        suggestionsContainer.style.display = 'block';
+        
+        // Build Nominatim API URL - restricted to Philippines
+        const url = `https://nominatim.openstreetmap.org/search?` +
+            `format=json&` +
+            `q=${encodeURIComponent(query + ', Philippines')}&` +
+            `countrycodes=ph&` +
+            `limit=8&` +
+            `addressdetails=1&` +
+            `extratags=1`;
+        
+        // Create new request
+        currentRequest = new AbortController();
+        
+        fetch(url, {
+            signal: currentRequest.signal,
+            headers: {
+                'User-Agent': 'iNagcarlan-E-Services/1.0' // Required by Nominatim
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.length > 0) {
+                displaySuggestions(data);
+            } else {
+                suggestionsContainer.innerHTML = '<div class="location-suggestions-empty">No locations found. Try a different search term.</div>';
+            }
+        })
+        .catch(error => {
+            if (error.name !== 'AbortError') {
+                console.error('Location search error:', error);
+                suggestionsContainer.innerHTML = '<div class="location-suggestions-empty">Error searching locations. Please try again.</div>';
+            }
+        });
+    }
+    
+    function displaySuggestions(results) {
+        suggestionsContainer.innerHTML = '';
+        
+        results.forEach(result => {
+            const item = document.createElement('div');
+            item.className = 'location-suggestion-item';
+            
+            const name = result.display_name.split(',')[0] || result.name || 'Location';
+            const address = result.display_name || '';
+            
+            item.innerHTML = `
+                <div class="location-suggestion-name">${name}</div>
+                <div class="location-suggestion-address">${address}</div>
+            `;
+            
+            item.addEventListener('click', function() {
+                destinationInput.value = result.display_name;
+                suggestionsContainer.style.display = 'none';
+                destinationInput.focus();
+            });
+            
+            suggestionsContainer.appendChild(item);
+        });
+    }
+}
+
+// Set minimum date to tomorrow
+document.addEventListener('DOMContentLoaded', function() {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const minDate = tomorrow.toISOString().split('T')[0];
+    document.getElementById('requestedDate').min = minDate;
+    
+    // Initialize location autocomplete
+    initLocationAutocomplete();
+    
+    // Initialize field visibility
+    toggleVehicleFields();
+    
+    // File upload label
+    const fileInputs = document.querySelectorAll('.form-file-clean');
+    fileInputs.forEach(fileInput => {
+        fileInput.addEventListener('change', function() {
+            const label = this.parentNode.querySelector('.file-upload-label span');
+            if (this.files.length > 0) {
+                label.textContent = this.files[0].name;
+            }
+        });
+    });
+    
+    // Form validation
+    setupFormValidation();
+});
+
+// Toggle fields based on vehicle type selection
+function toggleVehicleFields() {
+    const vehicleType = document.getElementById('vehicleType');
+    const ambulanceFields = document.getElementById('ambulanceFields');
+    const serviceVehicleFields = document.getElementById('serviceVehicleFields');
+    
+    if (vehicleType.value === 'ambulance') {
+        ambulanceFields.style.display = 'block';
+        serviceVehicleFields.style.display = 'none';
+    } else {
+        ambulanceFields.style.display = 'none';
+        serviceVehicleFields.style.display = 'block';
+    }
+}
+
+document.getElementById('vehicleType').addEventListener('change', toggleVehicleFields);
+
+function setupFormValidation() {
+    const form = document.getElementById('vehicleRequestForm');
+    const contactNumber = document.getElementById('contact_number');
+    
+    contactNumber.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').slice(0, 11);
+    });
+    
+    form.addEventListener('submit', function(e) {
+        const submitBtn = form.querySelector('input[type="submit"]');
+        submitBtn.value = 'Submitting...';
+        submitBtn.disabled = true;
+    });
+}
+</script>
+
+<style>
+:root {
+    --primary: #3B82F6;
+    --primary-dark: #2563EB;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --success: #10B981;
+    --error: #EF4444;
+    --warning: #F59E0B;
+}
+
+/* Header */
+.header-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+}
+
+.header-icon i {
+    font-size: 2.5rem;
+    color: white;
+}
+
+.page-title-simple {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle-simple {
+    font-size: 1rem;
+    color: var(--gray-600);
+}
+
+/* Form Card */
+.form-card-modern {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--gray-200);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.form-section {
+    padding: 2rem;
+}
+
+/* Form Items */
+.form-item {
+    margin-bottom: 1.5rem;
+}
+
+.form-item-half {
+    flex: 1;
+    margin-right: 1rem;
+}
+
+.form-item-half:last-child {
+    margin-right: 0;
+}
+
+.row-clean {
+    display: flex;
+    gap: 1rem;
+}
+
+@media (max-width: 576px) {
+    .row-clean {
+        flex-direction: column;
+    }
+    .form-item-half {
+        margin-right: 0;
+    }
+}
+
+.form-label-clean {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 0.5rem;
+}
+
+.form-input-clean,
+.form-select-clean {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.2s;
+}
+
+.form-input-clean:focus,
+.form-select-clean:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-textarea-clean {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    transition: all 0.2s;
+}
+
+.form-textarea-clean:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.hint-text {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+    margin-top: 0.375rem;
+}
+
+.error-message {
+    color: var(--error);
+    font-size: 0.8125rem;
+    margin-top: 0.375rem;
+}
+
+/* Info Alert */
+.info-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.info-alert i {
+    color: #3B82F6;
+    font-size: 1.25rem;
+}
+
+.info-alert span {
+    color: #1E40AF;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* File Upload */
+.file-upload-wrapper {
+    position: relative;
+}
+
+.form-file-clean {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.file-upload-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--gray-50);
+    border: 2px dashed var(--gray-300);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.file-upload-label:hover {
+    background: var(--gray-100);
+    border-color: var(--primary);
+}
+
+.file-upload-label i {
+    color: var(--primary);
+}
+
+.file-upload-label span {
+    color: var(--gray-700);
+    font-weight: 500;
+}
+
+/* Buttons */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    background: white;
+    border: 2px solid var(--gray-300);
+    border-radius: 8px;
+    color: var(--gray-700);
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-cancel:hover {
+    border-color: var(--gray-400);
+    color: var(--gray-900);
+    text-decoration: none;
+}
+
+.btn-submit {
+    flex: 1;
+    padding: 0.875rem 1.5rem;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.btn-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+}
+
+.btn-submit:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+@media (max-width: 576px) {
+    .form-actions {
+        flex-direction: column;
+    }
+    .btn-cancel,
+    .btn-submit {
+        width: 100%;
+    }
+}
+
+/* Info Blocks */
+.info-blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.info-block {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+}
+
+.info-block i {
+    font-size: 1.5rem;
+    color: var(--primary);
+}
+
+.info-block div {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-block strong {
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+    margin-bottom: 0.125rem;
+}
+
+.info-block span {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-title-simple {
+        font-size: 1.5rem;
+    }
+    
+    .form-section {
+        padding: 1.5rem;
+    }
+    
+    .info-blocks {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+

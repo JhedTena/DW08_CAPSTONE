@@ -1,0 +1,286 @@
+{% extends "admin/layout.html" %}
+{% block title %}Facility Requests{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid fr-page" id="fr-list-container"
+     data-url-facility-docs="{{ url_for('secretary.facility_request_documents_detail_json', request_id=999001) }}"
+     data-url-facility-check="{{ url_for('secretary.facility_request_check_availability', request_id=999001) }}"
+     data-url-facility-verify="{{ url_for('secretary.verify_facility_request', request_id=999001) }}"
+     data-url-facility-reject="{{ url_for('secretary.reject_facility_request', request_id=999001) }}"
+     data-url-facility-release="{{ url_for('secretary.release_request', request_type='facility', request_id=999001) }}">
+    <header class="fr-header">
+        <h1 class="fr-title">Facility Requests</h1>
+        <p class="fr-subtitle">Verify and process requests for the use of government facilities.</p>
+    </header>
+
+    <form class="fr-toolbar" method="get" action="{{ url_for('secretary.manage_requests') }}">
+        <input type="hidden" name="type" value="facility">
+        <div class="fr-field fr-field--search">
+            <label class="fr-label" for="fr-q">Search</label>
+            <input id="fr-q" name="q" type="search" class="form-control fr-input" value="{{ search_q }}" placeholder="Requester / ID / purpose">
+        </div>
+        <div class="fr-field">
+            <label class="fr-label" for="fr-status">Status</label>
+            <select id="fr-status" name="status" class="form-select fr-input">
+                <option value="all" {% if current_status == 'all' %}selected{% endif %}>All statuses</option>
+                <option value="for_verification" {% if current_status == 'for_verification' %}selected{% endif %}>For Verification</option>
+                <option value="under_review" {% if current_status == 'under_review' %}selected{% endif %}>Under Review</option>
+                <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+                <option value="released" {% if current_status == 'released' %}selected{% endif %}>Released</option>
+            </select>
+        </div>
+        <div class="fr-field">
+            <label class="fr-label" for="fr-type">Facility Type</label>
+            <input id="fr-type" name="facility_type" type="text" class="form-control fr-input" value="{{ '' if current_facility_type == 'all' else current_facility_type }}" placeholder="covered_court, hall, etc.">
+        </div>
+        <div class="fr-field">
+            <label class="fr-label" for="fr-from">From</label>
+            <input id="fr-from" name="date_from" type="date" class="form-control fr-input" value="{{ date_from }}">
+        </div>
+        <div class="fr-field">
+            <label class="fr-label" for="fr-to">To</label>
+            <input id="fr-to" name="date_to" type="date" class="form-control fr-input" value="{{ date_to }}">
+        </div>
+        <div class="fr-actions">
+            <button type="submit" class="btn fr-btn-primary">Apply</button>
+            <a href="{{ url_for('secretary.manage_requests', type='facility', status='all') }}" class="btn btn-light fr-btn-reset">Reset</a>
+        </div>
+    </form>
+
+    <section class="fr-cards">
+        <article class="fr-card"><p class="fr-card-label">Total Requests</p><p class="fr-card-value">{{ total_requests }}</p><p class="fr-card-sub">Requests</p></article>
+        <article class="fr-card"><p class="fr-card-label">For Verification</p><p class="fr-card-value">{{ for_verification_count }}</p><p class="fr-card-sub">Pending</p></article>
+        <article class="fr-card"><p class="fr-card-label">Under Review</p><p class="fr-card-value">{{ under_review_count }}</p><p class="fr-card-sub">Checking</p></article>
+        <article class="fr-card"><p class="fr-card-label">Approved</p><p class="fr-card-value">{{ approved_count }}</p><p class="fr-card-sub">Approved</p></article>
+        <article class="fr-card"><p class="fr-card-label">Released</p><p class="fr-card-value">{{ released_count }}</p><p class="fr-card-sub">Released</p></article>
+    </section>
+
+    <section class="fr-table-shell">
+        <h2 class="fr-section-title">Requests</h2>
+        {% if facility_requests %}
+        <div class="table-responsive fr-table-wrap">
+            <table class="table fr-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Requester</th>
+                        <th>Facility Type</th>
+                        <th>Purpose</th>
+                        <th>Requested Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in facility_requests %}
+                    <tr>
+                        <td class="fr-mono">FR-{{ req.submitted_date.strftime('%Y') if req.submitted_date else '----' }}-{{ '%04d'|format(req.id) }}</td>
+                        <td>{{ req.requester_name or (req.citizen.get_full_name() if req.citizen else 'Unknown') }}</td>
+                        <td>{{ (req.facility_type or 'General').replace('_', ' ').title() }}</td>
+                        <td>{{ req.purpose or '—' }}</td>
+                        <td>{{ req.requested_date.strftime('%b %d, %Y') if req.requested_date else '—' }}</td>
+                        <td><span class="fr-status fr-status-{{ req.status }}">{{ (req.status or '—').replace('_', ' ').title() }}</span></td>
+                        <td class="text-end"><button type="button" class="btn btn-sm fr-btn-view fr-open-view" data-request-id="{{ req.id }}">View</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="fr-empty">No facility requests found for current filters.</p>
+        {% endif %}
+
+        {% if facility_pagination %}
+        <nav class="fr-pagination" aria-label="Facility requests pagination">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item {% if not facility_pagination.has_prev %}disabled{% endif %}">
+                    {% if facility_pagination.has_prev %}
+                    <a class="page-link" href="{{ url_for('secretary.manage_requests', type='facility', page=facility_pagination.prev_num, status=current_status, q=search_q, facility_type=current_facility_type, date_from=date_from, date_to=date_to) }}">Previous</a>
+                    {% else %}<span class="page-link">Previous</span>{% endif %}
+                </li>
+                <li class="page-item disabled"><span class="page-link">Page {{ facility_pagination.page }} of {{ facility_pagination.pages }}</span></li>
+                <li class="page-item {% if not facility_pagination.has_next %}disabled{% endif %}">
+                    {% if facility_pagination.has_next %}
+                    <a class="page-link" href="{{ url_for('secretary.manage_requests', type='facility', page=facility_pagination.next_num, status=current_status, q=search_q, facility_type=current_facility_type, date_from=date_from, date_to=date_to) }}">Next</a>
+                    {% else %}<span class="page-link">Next</span>{% endif %}
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </section>
+</div>
+
+<div class="modal fade" id="frViewModal" tabindex="-1" aria-labelledby="frViewModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content fr-modal-shell border-0 shadow">
+      <div class="modal-header fr-modal-head border-0">
+        <div class="w-100">
+          <p class="fr-modal-back mb-1">← Facility Requests</p>
+          <h2 class="fr-modal-title mb-1" id="frViewModalLabel">Facility Request</h2>
+          <p class="fr-modal-subtitle mb-0">Details and secretary verification workflow.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body fr-modal-body" id="frModalBody"></div>
+      <div class="modal-footer border-0 pt-0" id="frModalFooter"><button type="button" class="btn btn-light fr-btn-reset" data-bs-dismiss="modal">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="frReleaseConfirmModal" tabindex="-1" aria-labelledby="frReleaseConfirmTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h2 class="h5 mb-0" id="frReleaseConfirmTitle">Release approved request?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancel"></button>
+      </div>
+      <div class="modal-body pt-0">
+        <p class="mb-0 text-muted">This marks the facility booking as released to the requester (completed). You can still see it under Released in the list. Continue?</p>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn fr-btn-primary" id="frReleaseConfirmBtn">Yes, release</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.fr-page{--b:#E5E7EB;--bg:#F5F7FA;--mc-gray-bg:#F5F7FA;--t:#111827;--m:#6B7280;background:var(--bg);padding:1.5rem 0 2rem;min-height:70vh}
+.fr-title{margin:0 0 .25rem;font-size:1.35rem;font-weight:700;color:var(--t)} .fr-subtitle{margin:0;color:var(--m);font-size:.9rem}
+.fr-toolbar,.fr-table-shell,.fr-card,.fr-modal-section{background:#fff;border:1px solid var(--b);border-radius:10px}
+.fr-toolbar{padding:1rem;display:flex;gap:.7rem;flex-wrap:wrap;align-items:flex-end;margin:1rem 0}
+.fr-field{display:flex;flex-direction:column;gap:.35rem;min-width:10rem}.fr-field--search{flex:1 1 15rem}
+.fr-label{font-size:.7rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.06em}
+.fr-input{border:1px solid var(--b);border-radius:8px;min-height:2.35rem;font-size:.875rem}
+.fr-actions{display:flex;gap:.5rem;margin-left:auto}.fr-btn-primary{background:#2563EB;border-color:#2563EB;color:#fff;border-radius:8px}.fr-btn-reset{border:1px solid var(--b);border-radius:8px}
+.fr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1rem}
+.fr-card{padding:.9rem;text-align:center}.fr-card-label{margin:0;font-size:.72rem;color:var(--m);text-transform:uppercase;font-weight:700}.fr-card-value{margin:.2rem 0 0;font-size:1.35rem;font-weight:700}.fr-card-sub{margin:0;font-size:.78rem;color:var(--m)}
+.fr-table-shell{padding:1rem}.fr-section-title{margin:0 0 .8rem;font-size:.95rem;font-weight:600}.fr-table-wrap{border:1px solid var(--b);border-radius:8px;overflow:hidden}
+/* Beat global style.css `.table thead th` (this list uses Bootstrap `.table` + `.fr-table`) */
+.fr-page .table.fr-table > thead > tr > th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--m);background:var(--mc-gray-bg);background-color:var(--mc-gray-bg);border:none;border-bottom:1px solid var(--b);padding:.65rem .85rem;white-space:nowrap}
+.fr-table td{padding:.75rem .85rem;font-size:.875rem;color:var(--t);vertical-align:middle}.fr-mono{font-family:ui-monospace,monospace;font-size:.8rem}
+.fr-status{font-size:.75rem;font-weight:600;padding:.24rem .56rem;border-radius:999px;display:inline-block}
+.fr-status-pending{background:#FEF3C7;color:#92400E}.fr-status-under_review{background:#DBEAFE;color:#1E40AF}.fr-status-approved{background:#D1FAE5;color:#065F46}.fr-status-completed,.fr-status-released{background:#E5E7EB;color:#374151}
+.fr-btn-view{background:#2563EB;border-color:#2563EB;color:#fff;border-radius:6px}
+.fr-pagination{margin-top:.9rem;display:flex;justify-content:center}.fr-pagination .pagination{background:#F8FAFC;border:1px solid var(--b);border-radius:999px;padding:.2rem;gap:.2rem}
+.fr-pagination .page-link{border:none;border-radius:999px!important;font-size:.82rem;font-weight:600;color:#2563EB;background:transparent;padding:.3rem .75rem}.fr-pagination .page-item.disabled .page-link{color:#94A3B8}.fr-pagination .page-item:nth-child(2) .page-link{color:#475569;background:#fff;border:1px solid #E2E8F0}
+.fr-modal-shell{border-radius:12px;overflow:hidden}.fr-modal-head{padding:1.1rem 1.25rem .7rem;background:#fff;align-items:flex-start}.fr-modal-back{font-size:.8125rem;color:#2563EB;font-weight:600}.fr-modal-title{font-size:1.12rem;font-weight:700}.fr-modal-subtitle{font-size:.875rem;color:var(--m)}.fr-modal-body{background:#F8FAFC;padding:.4rem 1.25rem .8rem}
+.fr-modal-section{padding:.9rem 1rem;margin-bottom:.75rem}.fr-modal-sec-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m);margin:0 0 .55rem}
+.fr-kv>div{display:grid;grid-template-columns:8rem 1fr;gap:.7rem;padding:.4rem 0;border-bottom:1px solid #F3F4F6}.fr-kv>div:last-child{border-bottom:none}.fr-kv dt{margin:0;color:var(--m);font-weight:600;font-size:.84rem}.fr-kv dd{margin:0;font-size:.875rem}
+#frAvailNotice{font-size:.875rem;border-radius:8px}
+</style>
+
+<script>
+(function(){
+ const root=document.getElementById('fr-list-container'); if(!root) return;
+ const docsTpl=root.dataset.urlFacilityDocs, checkTpl=root.dataset.urlFacilityCheck, verifyTpl=root.dataset.urlFacilityVerify, rejectTpl=root.dataset.urlFacilityReject, releaseTpl=root.dataset.urlFacilityRelease;
+ const docsUrl=(id)=>docsTpl.replace('999001',String(id));
+ const checkUrl=(id)=>{
+  if(checkTpl) return checkTpl.replace('999001',String(id));
+  return '/admin/secretary/facility-requests/check-availability/'+encodeURIComponent(String(id));
+ };
+ const endpoint=(tpl,id)=>tpl.replace('999001',String(id));
+ const modalEl=document.getElementById('frViewModal'), bodyEl=document.getElementById('frModalBody'), titleEl=document.getElementById('frViewModalLabel'), footerEl=document.getElementById('frModalFooter');
+ const releaseConfirmEl=document.getElementById('frReleaseConfirmModal'), releaseConfirmBtn=document.getElementById('frReleaseConfirmBtn');
+ let pendingReleaseId=null;
+ if(releaseConfirmEl&&releaseConfirmBtn){
+  releaseConfirmBtn.addEventListener('click',function(){
+   if(pendingReleaseId==null) return;
+   const rid=pendingReleaseId;
+   releaseConfirmBtn.disabled=true;
+   fetch(endpoint(releaseTpl,rid),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+    .then(function(res){
+     releaseConfirmBtn.disabled=false;
+     bootstrap.Modal.getOrCreateInstance(releaseConfirmEl).hide();
+     if(res.ok&&res.j.success){ bootstrap.Modal.getOrCreateInstance(modalEl).hide(); location.reload(); }
+     else alert((res.j&&res.j.message)||'Could not release request.');
+    })
+    .catch(function(){ releaseConfirmBtn.disabled=false; alert('Could not release request.'); });
+  });
+  releaseConfirmEl.addEventListener('hidden.bs.modal',function(){ pendingReleaseId=null; });
+ }
+ const esc=(s)=>{const d=document.createElement('div');d.textContent=s??'';return d.innerHTML;};
+ const statusLabel=(s)=>{s=(s||'').toLowerCase(); if(s==='pending') return 'For Verification'; if(s==='under_review') return 'Under Review'; if(s==='approved') return 'Approved'; if(s==='completed'||s==='released') return 'Released'; return s||'—';};
+ function render(d){
+  return '<div class="mb-3"><span class="fr-status fr-status-'+esc((d.status||'').toLowerCase())+'">'+esc(statusLabel(d.status))+'</span></div>'
+   +'<section class="fr-modal-section"><h3 class="fr-modal-sec-title">Workflow</h3><p class="mb-0">Submitted → For Verification (Secretary) → Under Review (Check Availability) → Approved (Municipal Admin) → Released</p></section>'
+   +'<section class="fr-modal-section"><h3 class="fr-modal-sec-title">Requester Information</h3><dl class="fr-kv"><div><dt>Full Name / Organization</dt><dd>'+esc(d.citizen_name||'—')+'</dd></div><div><dt>Contact Number</dt><dd>'+esc(d.citizen_phone||'—')+'</dd></div></dl></section>'
+   +'<section class="fr-modal-section"><h3 class="fr-modal-sec-title">Request Details</h3><dl class="fr-kv"><div><dt>Facility Type</dt><dd>'+esc(d.facility_type||'—')+'</dd></div><div><dt>Purpose</dt><dd>'+esc(d.purpose||'—')+'</dd></div><div><dt>Requested Date & Time</dt><dd>'+esc(d.requested_date_display||'—')+'</dd></div><div><dt>Request Letter</dt><dd>'+(d.request_letter_url?'<a target="_blank" rel="noopener" href="'+esc(d.request_letter_url)+'">Open request letter</a>':'Not uploaded')+'</dd></div></dl></section>'
+   +'<section class="fr-modal-section"><h3 class="fr-modal-sec-title">Verification Section (Secretary)</h3><ul class="mb-2"><li>Check request letter completeness</li><li>Ensure requester, purpose, date/time, and contact are complete</li></ul><p class="mb-2"><strong>Current status:</strong> '+esc(statusLabel(d.status))+'</p><div id="frAvailNotice" class="alert d-none py-2 mb-0" role="status" aria-live="polite"></div></section>';
+ }
+ function renderFooter(d){
+  const st=(d.status||'').toLowerCase();
+  let h='<button type="button" class="btn btn-light fr-btn-reset" data-bs-dismiss="modal">Close</button>';
+  if(st==='pending'){ h+='<button class="btn btn-outline-primary" id="frVerifyBtn">Verify Request</button><button class="btn fr-btn-primary" id="frMarkReviewBtn">Mark as Under Review</button><button class="btn btn-outline-danger" id="frRejectBtn">Reject</button>'; }
+  else if(st==='under_review'){ h+='<button class="btn btn-outline-primary" id="frCheckAvailBtn">Check Availability</button><button class="btn fr-btn-primary" id="frConfirmAvailBtn">Confirm Availability</button>'; }
+  else if(st==='approved'){ h+='<button type="button" class="btn fr-btn-primary" id="frReleaseBtn">Release Approved Request</button>'; }
+  return h;
+ }
+ function wire(d){
+  const id=d.id;
+  const v=document.getElementById('frVerifyBtn'); if(v) v.onclick=()=>alert('Please review request details and uploaded letter before proceeding.');
+  const m=document.getElementById('frMarkReviewBtn'); if(m) m.onclick=()=>{ if(!confirm('Mark this request as Under Review and forward to Municipal Admin?')) return; fetch(endpoint(verifyTpl,id),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(x=>x.success?location.reload():alert(x.message||'Error')); };
+  const r=document.getElementById('frRejectBtn'); if(r) r.onclick=()=>{ const reason=prompt('Rejection reason:'); if(!reason) return; const body=new URLSearchParams(); body.set('rejection_reason',reason); fetch('/admin/secretary/reject-facility/'+id,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()}).then(()=>location.reload()); };
+  const c=document.getElementById('frCheckAvailBtn');
+  const availNotice=document.getElementById('frAvailNotice');
+  if(c){
+   c.onclick=function(){
+    if(!availNotice){ alert('Could not show result.'); return; }
+    availNotice.classList.add('d-none');
+    availNotice.classList.remove('alert-success','alert-danger','alert-warning','alert-info');
+    availNotice.textContent='';
+    c.disabled=true;
+    const orig=c.innerHTML;
+    c.innerHTML='<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Checking…';
+    fetch(checkUrl(id),{credentials:'same-origin',headers:{'Accept':'application/json'}})
+     .then(function(r){
+      return r.text().then(function(txt){
+       var j=null;
+       try{ j=JSON.parse(txt); }catch(e){}
+       return {ok:r.ok,status:r.status,j:j};
+      });
+     })
+     .then(function(res){
+      c.disabled=false;
+      c.innerHTML=orig;
+      availNotice.classList.remove('d-none');
+      availNotice.classList.remove('alert-success','alert-danger','alert-warning','alert-info');
+      var j=res.j;
+      if(j&&j.success===true){
+       if(j.available){ availNotice.classList.add('alert-success'); availNotice.textContent=j.message||'Available.'; }
+       else { availNotice.classList.add('alert-danger'); availNotice.textContent=j.message||'Not available.'; }
+       return;
+      }
+      availNotice.classList.add('alert-warning');
+      availNotice.textContent=(j&&j.message)||('Could not check availability'+(res.status?' (HTTP '+res.status+')':'')+'.');
+     })
+     .catch(function(){
+      c.disabled=false;
+      c.innerHTML=orig;
+      availNotice.classList.remove('d-none');
+      availNotice.classList.remove('alert-success','alert-danger','alert-info');
+      availNotice.classList.add('alert-warning');
+      availNotice.textContent='Network error. Check your connection and try again.';
+     });
+   };
+  }
+  const f=document.getElementById('frConfirmAvailBtn'); if(f) f.onclick=()=>{ if(!confirm('Confirm availability and keep request under review for admin approval?')) return; alert('Availability confirmed. Forwarded status remains under review for Municipal Admin action.'); };
+  const rel=document.getElementById('frReleaseBtn'); if(rel) rel.onclick=()=>{ if(!releaseConfirmEl){ if(!confirm('Release this approved request? This marks it as released to the requester.')) return; fetch(endpoint(releaseTpl,id),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(x=>x.success?location.reload():alert(x.message||'Error')); return; } pendingReleaseId=id; bootstrap.Modal.getOrCreateInstance(releaseConfirmEl).show(); };
+ }
+ document.querySelectorAll('.fr-open-view').forEach(btn=>btn.addEventListener('click',()=>{
+  const id=btn.dataset.requestId; if(!id) return;
+  titleEl.textContent='Facility Request';
+  bodyEl.innerHTML='<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm" role="status"></div></div>';
+  footerEl.innerHTML='<button type="button" class="btn btn-light fr-btn-reset" data-bs-dismiss="modal">Close</button>';
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  fetch(docsUrl(id),{credentials:'same-origin'}).then(r=>r.json()).then(d=>{ titleEl.textContent='Request #'+(d.id||''); bodyEl.innerHTML=render(d); footerEl.innerHTML=renderFooter(d); wire(d); }).catch(()=>{ bodyEl.innerHTML='<p class="text-danger mb-0">Could not load request details.</p>';});
+ }));
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,568 @@
+{% extends "layout.html" %}
+
+{% block title %}About - iNagcarlan E-mayor and Citizen Services{% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+        --bg-light: #FAFAFA;
+        --bg-white: #FFFFFF;
+        --primary: #2563EB;
+        --text-primary: #1F2937;
+        --text-secondary: #6B7280;
+        --border: #E5E7EB;
+        --spacing-xs: 0.5rem;
+        --spacing-sm: 1rem;
+        --spacing-md: 2rem;
+        --spacing-lg: 3rem;
+        --spacing-xl: 4rem;
+    }
+    
+    body {
+        background-color: var(--bg-light);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--text-primary);
+    }
+    
+    .about-page {
+        min-height: 100vh;
+        padding: var(--spacing-xl) 0;
+    }
+    
+    .about-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 0 var(--spacing-md);
+    }
+    
+    /* Hero Section */
+    .hero-section {
+        text-align: center;
+        padding: var(--spacing-xl) 0 var(--spacing-lg);
+        margin-bottom: var(--spacing-xl);
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-sm);
+        letter-spacing: -0.02em;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.125rem;
+        font-weight: 400;
+        color: var(--text-secondary);
+        line-height: 1.7;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    /* Section Styling */
+    .section {
+        margin-bottom: var(--spacing-xl);
+    }
+    
+    .section-title {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-md);
+        text-align: center;
+    }
+    
+    /* Content Cards */
+    .content-card {
+        background: var(--bg-white);
+        padding: var(--spacing-md);
+        margin-bottom: var(--spacing-md);
+        border-radius: 8px;
+    }
+    
+    .content-card h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-sm);
+    }
+    
+    .content-card p {
+        font-size: 1rem;
+        line-height: 1.7;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+    
+    /* Mission & Vision Grid */
+    .mission-vision-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--spacing-md);
+        margin-bottom: var(--spacing-md);
+    }
+    
+    /* System Description */
+    .system-description {
+        background: var(--bg-white);
+        padding: var(--spacing-md);
+        border-radius: 8px;
+        margin-bottom: var(--spacing-md);
+    }
+    
+    .system-description p {
+        font-size: 1rem;
+        line-height: 1.8;
+        color: var(--text-secondary);
+        text-align: left;
+        margin: 0;
+    }
+    
+    /* Features Grid */
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--spacing-md);
+        margin-bottom: var(--spacing-md);
+    }
+    
+    .feature-card {
+        background: var(--bg-white);
+        padding: var(--spacing-md);
+        border-radius: 8px;
+    }
+    
+    .feature-icon {
+        font-size: 1.5rem;
+        margin-bottom: var(--spacing-sm);
+    }
+    
+    .feature-card h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-xs);
+    }
+    
+    .feature-card p {
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+    
+    /* Services Section */
+    .services-section {
+        background: var(--bg-white);
+        padding: var(--spacing-md);
+        border-radius: 8px;
+        margin-bottom: var(--spacing-md);
+    }
+    
+    .services-section h2 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-sm);
+        text-align: center;
+    }
+    
+    .services-section > p {
+        font-size: 1rem;
+        line-height: 1.7;
+        color: var(--text-secondary);
+        text-align: center;
+        margin-bottom: var(--spacing-md);
+    }
+    
+    .services-divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: var(--spacing-md) 0;
+    }
+    
+    .services-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--spacing-md);
+    }
+    
+    .service-item {
+        padding: var(--spacing-sm);
+    }
+    
+    .service-item h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-xs);
+    }
+    
+    .service-item p {
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+    
+    /* Location & Contact */
+    .location-contact-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: var(--spacing-md);
+        margin-bottom: var(--spacing-md);
+    }
+    
+    .map-container {
+        background: var(--bg-white);
+        border-radius: 8px;
+        overflow: hidden;
+        height: 400px;
+    }
+    
+    .map-iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+    }
+    
+    .contact-info {
+        background: var(--bg-white);
+        padding: var(--spacing-md);
+        border-radius: 8px;
+    }
+    
+    .contact-info h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-md);
+    }
+    
+    .contact-item {
+        margin-bottom: var(--spacing-md);
+    }
+    
+    .contact-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .contact-item strong {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: var(--spacing-xs);
+    }
+    
+    .contact-item p {
+        font-size: 1rem;
+        color: var(--text-primary);
+        margin: 0;
+        line-height: 1.6;
+    }
+    
+    .contact-item a {
+        color: var(--primary);
+        text-decoration: none;
+    }
+    
+    .contact-item a:hover {
+        text-decoration: underline;
+    }
+    
+    /* Back Link */
+    .back-link-container {
+        text-align: center;
+        margin-top: var(--spacing-xl);
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border);
+    }
+    
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 1rem;
+    }
+    
+    .back-link:hover {
+        text-decoration: underline;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 968px) {
+        .features-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .services-list {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .about-container {
+            padding: 0 var(--spacing-sm);
+        }
+        
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1rem;
+        }
+        
+        .mission-vision-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .features-grid,
+        .services-list {
+            grid-template-columns: 1fr;
+        }
+        
+        .location-contact-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .map-container {
+            height: 300px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .hero-title {
+            font-size: 1.75rem;
+        }
+        
+        .about-page {
+            padding: var(--spacing-md) 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="about-page">
+    <div class="about-container">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h1 class="hero-title">iNagcarlan</h1>
+            <p class="hero-subtitle">AI-Powered E-Government System for the Municipality of Nagcarlan, Laguna</p>
+        </div>
+        
+        <!-- Location & Contact -->
+        <div class="section">
+            <h2 class="section-title">Location & Contact</h2>
+            <div class="location-contact-grid">
+                <div class="map-container">
+                    <iframe 
+                        class="map-iframe"
+                        src="https://www.google.com/maps?q=Nagcarlan,+Laguna&output=embed&hl=en"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        title="Nagcarlan, Laguna Location Map">
+                    </iframe>
+                </div>
+                <div class="contact-info">
+                    <h3>Municipal Hall</h3>
+                    <div class="contact-item">
+                        <strong>Address</strong>
+                        <p>Municipal Hall, Nagcarlan, Laguna, Philippines</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Phone</strong>
+                        <p><a href="tel:+6349XXXXXXX">(049) XXX-XXXX</a></p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Email</strong>
+                        <p><a href="mailto:info@nagcarlan.gov.ph">info@nagcarlan.gov.ph</a></p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Office Hours</strong>
+                        <p>Monday - Friday<br>8:00 AM - 5:00 PM</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mission & Vision -->
+        <div class="section">
+            <div class="mission-vision-grid">
+                <div class="content-card">
+                    <h3>Our Mission</h3>
+                    <p>To revolutionize municipal governance through innovative digital solutions, providing transparent, efficient, and accessible services that empower every citizen of Nagcarlan. We are committed to leveraging cutting-edge AI technology and modern e-government platforms to eliminate barriers, reduce processing times, and ensure equitable access to municipal services and information for all residents.</p>
+                </div>
+                <div class="content-card">
+                    <h3>Our Vision</h3>
+                    <p>To establish Nagcarlan as a leading model municipality in digital governance and smart city innovation. We envision a future where technology seamlessly connects citizens with their local government, fostering transparency, accountability, and trust. Through continuous innovation and citizen-centric service delivery, we aim to create a responsive, efficient, and inclusive municipal government that serves as a benchmark for excellence in public service.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Description -->
+        <div class="section">
+            <div class="system-description">
+                <p>The iNagcarlan E-Government System is a comprehensive, AI-powered digital transformation platform designed to modernize municipal governance and citizen services. Built with advanced Flask architecture and featuring an intelligent chatbot assistant, this integrated system revolutionizes how citizens interact with their local government. The platform enables seamless online service requests, real-time status tracking, complaint management, facility bookings, vehicle service requests, and appointment scheduling across all municipal offices. By leveraging artificial intelligence, secure authentication systems, and modern web technologies, we have created a responsive, transparent, and efficient digital ecosystem that eliminates unnecessary office visits, reduces processing times, and ensures accountability in every public service transaction.</p>
+            </div>
+        </div>
+        
+        <!-- Key Features -->
+        <div class="section">
+            <h2 class="section-title">Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>AI-Powered Chatbot</h3>
+                    <p>Interact with our intelligent AI assistant powered by advanced natural language processing. Get instant, accurate answers about municipal services, procedures, requirements, and FAQs 24/7.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <h3>Digital Service Requests</h3>
+                    <p>Submit and manage all municipal service requests entirely online - from document requests to facility bookings, vehicle services, and office appointments - with comprehensive request management.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📍</div>
+                    <h3>Real-time Tracking</h3>
+                    <p>Monitor the status of your requests, applications, complaints, and service bookings from submission to completion with transparent, real-time progress tracking and notifications.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📅</div>
+                    <h3>Online Appointments</h3>
+                    <p>Schedule appointments with any municipal office through our integrated booking system. View available time slots, book appointments, and receive confirmation notifications.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📢</div>
+                    <h3>Complaint Management</h3>
+                    <p>Submit complaints regarding municipal services, infrastructure issues, or community concerns. Track complaint resolution progress and receive updates on actions taken.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏢</div>
+                    <h3>Facility & Vehicle Booking</h3>
+                    <p>Request municipal facilities for events and activities, or schedule vehicle and ambulance services. Manage bookings, view availability, and track approval status online.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Transparency Portal</h3>
+                    <p>Access public records, service procedures, processing times, fee schedules, announcements, and municipal information with full transparency and accountability.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Enterprise Security</h3>
+                    <p>Your data is protected with enterprise-grade security measures, encrypted communications, secure password hashing, CSRF protection, and role-based access control.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <h3>Verified Accounts</h3>
+                    <p>Secure account registration and verification system ensures only authorized users can access services, protecting both citizens and municipal operations.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- E-Mayor Services Overview -->
+        <div class="section">
+            <div class="services-section">
+                <h2>E-Mayor Services & Municipal Offices</h2>
+                <p>Comprehensive digital services across all municipal offices, enabling citizens to access government services, submit requests, schedule appointments, and track transactions online.</p>
+                
+                <hr class="services-divider">
+                
+                <div class="services-list">
+                    <div class="service-item">
+                        <h4>Office of the Municipal Mayor</h4>
+                        <p>Mayor's Clearance, Marriage Solemnization, Certificate of Good Moral Character, Certificate of Indigency, Barangay Clearance Endorsement, and other mayor's office services.</p>
+                    </div>
+                    <div class="service-item">
+                        <h4>Business Permits & Licensing</h4>
+                        <p>New Business Permit, Business Permit Renewal, Business Permit Amendment, Business Closure, and related licensing services.</p>
+                    </div>
+                    <div class="service-item">
+                        <h4>Municipal Assessor</h4>
+                        <p>Certificate of No Improvement, Tax Declaration, Property Assessment, Transfer of Ownership, and property-related services.</p>
+                    </div>
+                    <div class="service-item">
+                        <h4>Municipal Treasurer</h4>
+                        <p>Real Property Tax Payment, Business Tax Payment, Community Tax Certificate, Tax Clearance, and payment services.</p>
+                    </div>
+                    <div class="service-item">
+                        <h4>Civil Registry</h4>
+                        <p>Birth Certificate, Marriage Certificate, Death Certificate, Certificate of No Marriage (CENOMAR), and civil registry documents.</p>
+                    </div>
+                    <div class="service-item">
+                        <h4>Municipal Health Office</h4>
+                        <p>Health Certificate, Medical Clearance, Vaccination Services, Health Consultation, Ambulance Services, and medical services.</p>
+                    </div>
+                    <div class="service-item">
+                        <h4>Engineering Office</h4>
+                        <p>Building permits, construction clearances, infrastructure requests, and engineering-related services.</p>
+                    </div>
+                    <div class="service-item">
+                        <h4>Building Official</h4>
+                        <p>Building permits, occupancy permits, inspection services, and building code compliance.</p>
+                    </div>
+                    <div class="service-item">
+                        <h4>Other Municipal Offices</h4>
+                        <p>Sangguniang Bayan, Social Welfare, Agriculture, Environment, Disaster Risk Reduction, Tourism, Waterworks, Budget, Accounting, HRMO, and Planning & Development services.</p>
+                    </div>
+                </div>
+                
+                <hr class="services-divider">
+                
+                <div class="services-list">
+                    <div class="service-item">
+                        <h4>Facility Requests</h4>
+                        <p>Request the use of municipal facilities such as multipurpose halls, sports facilities, and public spaces for events and activities with online booking and approval tracking.</p>
+                    </div>
+                    <div class="service-item">
+                        <h4>Vehicle & Ambulance Services</h4>
+                        <p>Schedule and request municipal vehicles and ambulance services for official events, emergencies, and community activities with real-time availability and status updates.</p>
+                    </div>
+                    <div class="service-item">
+                        <h4>Complaints Management</h4>
+                        <p>Submit and track complaints regarding municipal services, infrastructure issues, and community concerns with systematic resolution tracking and response notifications.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Citizen Charter Compliance -->
+        <div class="section">
+            <div class="content-card">
+                <h3>Citizen Charter Compliance</h3>
+                <p>All procedures, processing times, and service standards within this portal strictly adhere to the official Citizen Charter of iNagcarlan E-mayor and Citizen Services. The Citizen Charter outlines our commitment to service excellence, including maximum processing times, required documents, service fees, and complaint mechanisms. Every service request, application, appointment, complaint, and transaction follows the established standards and procedures documented in our Citizen Charter, ensuring consistency, fairness, transparency, and accountability in public service delivery. Our digital platform enhances compliance by providing clear service guidelines, automated tracking, and transparent communication throughout the service delivery process.</p>
+            </div>
+        </div>
+        
+        <!-- Transparency Statement -->
+        <div class="section">
+            <div class="content-card">
+                <h3>Our Commitment to Transparency</h3>
+                <p>iNagcarlan E-mayor and Citizen Services is committed to transparent, accountable, and responsive governance. This AI-powered platform serves as a testament to our dedication to open government principles, providing citizens with direct access to services, real-time information, clear communication channels, and comprehensive tracking of all municipal transactions. We believe that transparency builds trust, and trust strengthens our community. Every transaction, decision, service delivery, complaint resolution, and administrative action is conducted with integrity, accountability, and the highest standards of public service. Our digital infrastructure ensures that citizens can access information, track progress, and hold government accountable at every step of the service delivery process.</p>
+            </div>
+        </div>
+        
+        <!-- Back Link -->
+        <div class="back-link-container">
+            <a href="{{ url_for('chatbot.chat_page') }}" class="back-link">
+                <span>←</span>
+                <span>Back to Home</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

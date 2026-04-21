@@ -1,0 +1,277 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Notifications - Admin Dashboard{% endblock %}
+
+{% block page_title %}Notifications{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="page-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title">
+                        <i class="bi bi-bell me-3 text-primary"></i>
+                        Notifications
+                    </h1>
+                    <p class="page-subtitle text-muted">Manage and view system notifications</p>
+                </div>
+                <div class="page-actions">
+                    <a href="{{ url_for('admin.create_notification') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Create Notification
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <div class="stat-icon text-primary">
+                    <i class="bi bi-bell"></i>
+                </div>
+                <h3 class="mb-2">{{ notifications|length }}</h3>
+                <p class="text-muted mb-0">Total Notifications</p>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <div class="stat-icon text-warning">
+                    <i class="bi bi-exclamation-circle"></i>
+                </div>
+                <h3 class="mb-2">{{ unread_count }}</h3>
+                <p class="text-muted mb-0">Unread</p>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <div class="stat-icon text-success">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <h3 class="mb-2">{{ notifications|length - unread_count }}</h3>
+                <p class="text-muted mb-0">Read</p>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <div class="stat-icon text-info">
+                    <i class="bi bi-gear"></i>
+                </div>
+                <h3 class="mb-2">{{ notifications|selectattr('notification_type', 'equalto', 'system')|list|length }}</h3>
+                <p class="text-muted mb-0">System</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul me-2"></i>
+                        All Notifications
+                    </h5>
+                    <div class="header-actions">
+                        <form method="POST" action="{{ url_for('admin.mark_all_notifications_read') }}" class="d-inline">
+                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-check-all me-2"></i>Mark All Read
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if notifications %}
+                        <div class="notifications-container">
+                            {% for notification in notifications %}
+                                <div class="notification-item {% if not notification.is_read %}unread{% endif %} mb-3 p-3 border rounded">
+                                    <div class="d-flex align-items-start">
+                                        <div class="notification-icon me-3">
+                                            <i class="bi {{ 'bi-exclamation-triangle' if notification.notification_type == 'complaint' else 'bi-file-earmark-check' if notification.notification_type == 'permit' else 'bi-credit-card' if notification.notification_type == 'payment' else 'bi-calendar-check' if notification.notification_type == 'appointment' else 'bi-file-text' if notification.notification_type == 'document_request' else 'bi-gear' }} fs-4 {{ 'text-danger' if notification.priority == 'urgent' else 'text-warning' if notification.priority == 'high' else 'text-primary' if notification.priority == 'normal' else 'text-muted' }}"></i>
+                                        </div>
+                                        
+                                        <div class="notification-content flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <h6 class="notification-title mb-1 {% if not notification.is_read %}fw-bold{% endif %}">
+                                                    {{ notification.title }}
+                                                </h6>
+                                                <div class="notification-meta">
+                                                    {% if not notification.is_read %}
+                                                        <span class="badge bg-primary me-2">New</span>
+                                                    {% endif %}
+                                                    <span class="badge bg-{{ 'danger' if notification.priority == 'urgent' else 'warning' if notification.priority == 'high' else 'primary' if notification.priority == 'normal' else 'secondary' }}">
+                                                        {{ notification.priority.title() }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            
+                                            <p class="notification-message text-muted mb-2">
+                                                {{ notification.message }}
+                                            </p>
+                                            
+                                            <div class="notification-footer d-flex justify-content-between align-items-center">
+                                                <div class="notification-info">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-clock me-1"></i>
+                                                        {{ notification.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                                    </small>
+                                                    <span class="mx-2">•</span>
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-tag me-1"></i>
+                                                        {{ notification.notification_type.replace('_', ' ').title() }}
+                                                    </small>
+                                                </div>
+                                                
+                                                {% if not notification.is_read %}
+                                                    <form method="POST" action="{{ url_for('admin.mark_notification_read', notification_id=notification.id) }}" class="d-inline">
+                                                        <button type="submit" class="btn btn-outline-success btn-sm">
+                                                            <i class="bi bi-check me-1"></i>Mark Read
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-inbox display-1"></i>
+                            <h4 class="mt-3">No Notifications</h4>
+                            <p class="mb-4">You don't have any notifications yet.</p>
+                            <a href="{{ url_for('admin.create_notification') }}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-2"></i>Create Your First Notification
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-200);
+}
+
+.page-title {
+    font-weight: 800;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.stat-card {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-200);
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    background: var(--gray-100);
+}
+
+.notification-item {
+    transition: var(--transition);
+    background: white;
+}
+
+.notification-item:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.notification-item.unread {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(59, 130, 246, 0.02));
+    border-left: 4px solid var(--primary-color);
+}
+
+.notification-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gray-100);
+    flex-shrink: 0;
+}
+
+.notification-title {
+    color: var(--gray-900);
+    line-height: 1.3;
+}
+
+.notification-message {
+    line-height: 1.5;
+}
+
+.notification-meta {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.notification-footer {
+    border-top: 1px solid var(--gray-200);
+    padding-top: 1rem;
+    margin-top: 1rem;
+}
+
+.notification-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        padding: 1.5rem;
+    }
+    
+    .page-actions {
+        margin-top: 1rem;
+    }
+    
+    .notification-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .notification-meta {
+        flex-wrap: wrap;
+    }
+}
+</style>
+{% endblock admin_content %}

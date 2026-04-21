@@ -1,0 +1,148 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}Facility Request Details{% endblock %}
+
+{% block citizen_content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-building me-2"></i>Request ID: #{{ request.id }}</h4>
+                    <span class="badge bg-{% if request.status == 'completed' %}success{% elif request.status == 'approved' %}info{% elif request.status == 'pending' %}warning{% else %}danger{% endif %}">
+                        {{ request.status.replace('_', ' ').title() }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">Requester Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Requester Name:</strong> {{ request.requester_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Contact Number:</strong> {{ request.contact_number }}</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h5 class="mb-3">Facility Details</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Facility Type:</strong> {{ request.facility_type.replace('_', ' ').title() }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Requested Date:</strong> {{ request.requested_date.strftime('%B %d, %Y') }}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Requested Time:</strong> {{ request.requested_time.strftime('%I:%M %p') }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Duration:</strong> {{ request.duration_hours }} hour(s)</p>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <p><strong>Purpose:</strong></p>
+                        <p class="text-muted mb-0">{{ request.purpose }}</p>
+                    </div>
+
+                    {% if request.request_letter_filename %}
+                    <hr>
+                    <h5 class="mb-3">Request Letter</h5>
+                    <div class="document-item">
+                        <i class="fas fa-file-pdf fa-2x text-danger mb-2"></i>
+                        <p><strong>Request Letter</strong></p>
+                        <a href="{{ url_for('static', filename='uploads/facility_requests/' + request.request_letter_filename) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-download me-1"></i>View
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <hr>
+
+                    <h5 class="mb-3">Status Timeline</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Submitted:</strong> {{ request.submitted_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                        {% if request.approved_date %}
+                        <div class="col-md-6">
+                            <p><strong>Approved:</strong> {{ request.approved_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if request.completed_date %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Completed:</strong> {{ request.completed_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if request.fees %}
+                    <div class="alert alert-info">
+                        <strong>Fees:</strong> {{ request.fees }}
+                    </div>
+                    {% endif %}
+
+                    {% if request.admin_notes %}
+                    <div class="alert alert-secondary">
+                        <strong>Admin Notes:</strong> {{ request.admin_notes }}
+                    </div>
+                    {% endif %}
+
+                    {% if request.rejection_reason %}
+                    <div class="alert alert-danger">
+                        <strong>Rejection Reason:</strong> {{ request.rejection_reason }}
+                    </div>
+                    {% endif %}
+
+                    {% if request.status == 'completed' %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Your facility request has been completed.
+                    </div>
+                    {% elif request.status == 'approved' %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Your facility request has been approved. Please proceed as scheduled.
+                    </div>
+                    {% elif request.status == 'pending' %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-clock me-2"></i>
+                        Your request is pending review. You will be notified once it is processed.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.document-item {
+    text-align: center;
+    padding: 1rem;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    background: #f8f9fa;
+    display: inline-block;
+}
+
+.document-item p {
+    margin: 0.5rem 0;
+}
+</style>
+{% endblock %}

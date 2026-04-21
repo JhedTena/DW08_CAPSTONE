@@ -1,0 +1,204 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Manage Vehicle Request{% endblock %}
+
+{% block page_title %}Manage Vehicle Request #{{ request.id }}{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="bi bi-pencil"></i> Manage Vehicle Request #{{ request.id }}
+            </h1>
+            <p class="text-muted">Update request status and add administrative notes</p>
+        </div>
+        <a href="{{ url_for('admin.view_vehicle_request', request_id=request.id) }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Details
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Request Summary -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> Request Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Citizen:</strong> {{ request.citizen.get_full_name() }}</p>
+                    <p><strong>Vehicle Type:</strong> 
+                        <span class="badge {% if request.vehicle_type == 'ambulance' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                            {{ request.vehicle_type.replace('_', ' ').title() }}
+                        </span>
+                    </p>
+                    <p><strong>Destination:</strong> {{ request.destination }}</p>
+                    <p><strong>Date/Time:</strong> {{ request.requested_date.strftime('%b %d, %Y') }} at {{ request.requested_time.strftime('%I:%M %p') }}</p>
+                    <p><strong>Current Status:</strong> 
+                        {% if request.status == 'pending' %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% elif request.status == 'approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif request.status == 'scheduled' %}
+                            <span class="badge bg-info">Scheduled</span>
+                        {% elif request.status == 'completed' %}
+                            <span class="badge bg-primary">Completed</span>
+                        {% elif request.status == 'rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Management Form -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear"></i> Request Management
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row g-3">
+                            <!-- Action Selection -->
+                            <div class="col-12">
+                                <label for="action" class="form-label">Action</label>
+                                {{ form.action(class="form-select", id="action") }}
+                                {% if form.action.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.action.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Driver Name (for approve/schedule) -->
+                            <div class="col-md-6" id="driverField" style="display: none;">
+                                <label for="driver_name" class="form-label">Driver Name</label>
+                                {{ form.driver_name(class="form-control", id="driver_name") }}
+                                {% if form.driver_name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.driver_name.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Nurse Name (for ambulance approve/schedule) -->
+                            <div class="col-md-6" id="nurseField" style="display: none;">
+                                <label for="nurse_name" class="form-label">Nurse Name (for Ambulance)</label>
+                                {{ form.nurse_name(class="form-control", id="nurse_name") }}
+                                {% if form.nurse_name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.nurse_name.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+
+                            <!-- Rejection Reason (for reject) -->
+                            <div class="col-12" id="rejectionField" style="display: none;">
+                                <label for="rejection_reason" class="form-label">Rejection Reason</label>
+                                {{ form.rejection_reason(class="form-control", id="rejection_reason", rows="3", placeholder="Please provide a reason for rejection...") }}
+                                {% if form.rejection_reason.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.rejection_reason.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Admin Notes -->
+                            <div class="col-12">
+                                <label for="admin_notes" class="form-label">Admin Notes</label>
+                                {{ form.admin_notes(class="form-control", id="admin_notes", rows="4", placeholder="Add any administrative notes...") }}
+                                {% if form.admin_notes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.admin_notes.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ url_for('admin.view_vehicle_request', request_id=request.id) }}" 
+                                       class="btn btn-outline-secondary">
+                                        <i class="bi bi-arrow-left"></i> Cancel
+                                    </a>
+                                    {{ form.submit(class="btn btn-primary") }}
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const actionSelect = document.getElementById('action');
+    const driverField = document.getElementById('driverField');
+    const nurseField = document.getElementById('nurseField');
+    const rejectionField = document.getElementById('rejectionField');
+    const vehicleType = '{{ request.vehicle_type }}';
+
+    function toggleFields() {
+        const action = actionSelect.value;
+        
+        // Hide all conditional fields
+        driverField.style.display = 'none';
+        nurseField.style.display = 'none';
+        rejectionField.style.display = 'none';
+        
+        // Show relevant fields based on action
+        if (action === 'approve' || action === 'schedule') {
+            driverField.style.display = 'block';
+            if (vehicleType === 'ambulance') {
+                nurseField.style.display = 'block';
+            }
+        }
+        
+        if (action === 'reject') {
+            rejectionField.style.display = 'block';
+        }
+    }
+    
+    actionSelect.addEventListener('change', toggleFields);
+    
+    // Initialize on page load
+    toggleFields();
+});
+</script>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    background-color: #f8f9fa;
+}
+
+.badge {
+    font-size: 0.875em;
+}
+
+.form-control, .form-select {
+    border: 1px solid #ced4da;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+</style>
+{% endblock %}

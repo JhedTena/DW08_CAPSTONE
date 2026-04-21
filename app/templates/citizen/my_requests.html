@@ -1,0 +1,367 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}My Service Requests{% endblock %}
+
+{% block citizen_content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-tools me-3 text-primary"></i>
+                    My Service Requests
+                </h1>
+                <p class="page-subtitle">Track the status of your submitted service requests</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="action-buttons">
+                <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Requests List -->
+    <div class="row">
+        <div class="col-12">
+            {% if requests %}
+                <div class="requests-container">
+                    {% for request in requests %}
+                    <div class="request-card">
+                        <div class="request-header">
+                            <div class="request-type">
+                                <span class="type-badge bg-primary">
+                                    <i class="fas fa-tools me-2"></i>{{ request.service_type.replace('_', ' ').title() }}
+                                </span>
+                            </div>
+                            <div class="request-status">
+                                {% if request.status == 'pending' %}
+                                    <span class="status-badge bg-warning">Pending</span>
+                                {% elif request.status == 'in_progress' %}
+                                    <span class="status-badge bg-info">In Progress</span>
+                                {% elif request.status == 'completed' %}
+                                    <span class="status-badge bg-success">Completed</span>
+                                {% elif request.status == 'cancelled' %}
+                                    <span class="status-badge bg-danger">Cancelled</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="request-content">
+                            <div class="request-details">
+                                <div class="detail-item">
+                                    <label><i class="fas fa-map-marker-alt me-2 text-primary"></i>Location:</label>
+                                    <span>{{ request.location }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label><i class="fas fa-exclamation-circle me-2 text-warning"></i>Priority:</label>
+                                    <span class="priority-badge bg-{{ 'danger' if request.priority == 'urgent' else 'warning' if request.priority == 'high' else 'info' if request.priority == 'medium' else 'secondary' }}">
+                                        {{ request.priority.title() }}
+                                    </span>
+                                </div>
+                                <div class="detail-item">
+                                    <label><i class="fas fa-calendar me-2 text-info"></i>Requested:</label>
+                                    <span>{{ request.requested_date.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                                </div>
+                                {% if request.completed_date %}
+                                <div class="detail-item">
+                                    <label><i class="fas fa-check-circle me-2 text-success"></i>Completed:</label>
+                                    <span>{{ request.completed_date.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="request-description">
+                                <label><i class="fas fa-align-left me-2 text-secondary"></i>Description:</label>
+                                <p>{{ request.description }}</p>
+                            </div>
+                            
+                            {% if request.notes %}
+                            <div class="request-notes">
+                                <label><i class="fas fa-sticky-note me-2 text-info"></i>Admin Notes:</label>
+                                <p>{{ request.notes }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="request-footer">
+                            <div class="request-id">
+                                <small class="text-muted">Request ID: #{{ request.id }}</small>
+                            </div>
+                            <div class="request-actions">
+                                {% if request.status == 'pending' %}
+                                    <button class="btn btn-sm btn-outline-danger" onclick="cancelRequest({{ request.id }})">
+                                        <i class="fas fa-times me-1"></i>Cancel Request
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-clipboard-list fa-4x text-muted"></i>
+                    </div>
+                    <h3 class="empty-title">No Service Requests Yet</h3>
+                    <p class="empty-description">You haven't submitted any service requests yet. Start by requesting a municipal service.</p>
+                    <a href="{{ url_for('public.citizen_services') }}" class="btn btn-primary">
+                        <i class="fas fa-external-link-alt me-2"></i>Go to E-mayor Services
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* Page Header */
+.page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    font-weight: 800;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+}
+
+.page-subtitle {
+    font-size: 1.2rem;
+    color: var(--gray-600);
+    font-weight: 500;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+/* Request Cards */
+.requests-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.request-card {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-200);
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.request-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.request-header {
+    background: var(--gray-50);
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.type-badge, .status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.request-content {
+    padding: 1.5rem;
+}
+
+.request-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.detail-item label {
+    font-weight: 600;
+    color: var(--gray-700);
+    min-width: 100px;
+}
+
+.detail-item span {
+    color: var(--gray-800);
+}
+
+.priority-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--border-radius);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.request-description, .request-notes {
+    margin-bottom: 1.5rem;
+}
+
+.request-description label, .request-notes label {
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.request-description p, .request-notes p {
+    color: var(--gray-800);
+    line-height: 1.6;
+    margin: 0;
+    padding: 1rem;
+    background: var(--gray-50);
+    border-radius: var(--border-radius);
+    border-left: 4px solid var(--primary-color);
+}
+
+.request-footer {
+    background: var(--gray-50);
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--gray-200);
+}
+
+.request-id {
+    font-size: 0.875rem;
+}
+
+.request-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-200);
+}
+
+.empty-icon {
+    margin-bottom: 1.5rem;
+    color: var(--gray-400);
+}
+
+.empty-title {
+    color: var(--gray-700);
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.empty-description {
+    color: var(--gray-600);
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .request-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .request-details {
+        grid-template-columns: 1fr;
+    }
+    
+    .request-footer {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-title {
+        font-size: 1.75rem;
+    }
+    
+    .request-content {
+        padding: 1rem;
+    }
+    
+    .request-header {
+        padding: 1rem;
+    }
+    
+    .request-footer {
+        padding: 1rem;
+    }
+}
+</style>
+
+<script>
+function cancelRequest(requestId) {
+    if (confirm('Are you sure you want to cancel this service request? This action cannot be undone.')) {
+        // Here you would typically make an AJAX call to cancel the request
+        // For now, we'll just show an alert
+        alert('Request cancellation feature will be implemented soon.');
+    }
+}
+</script>
+{% endblock %}

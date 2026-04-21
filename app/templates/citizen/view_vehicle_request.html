@@ -1,0 +1,426 @@
+{% extends "citizen/layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_title %}Vehicle Request Details{% endblock %}
+
+{% block citizen_content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Page Header -->
+            <div class="page-header text-center mb-4">
+                <h1 class="page-title">
+                    <i class="fas fa-ambulance me-3 text-primary"></i>
+                    Vehicle Request Details
+                </h1>
+                <p class="page-subtitle">Request ID: #{{ request.id }}</p>
+            </div>
+
+            <!-- Request Status Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Request Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Current Status</h6>
+                            {% if request.status == 'pending' %}
+                                <span class="badge bg-warning fs-6">Pending Review</span>
+                            {% elif request.status == 'under_review' %}
+                                <span class="badge bg-info fs-6">Verified — with Municipal Admin</span>
+                            {% elif request.status == 'ma_approved' %}
+                                <span class="badge bg-success fs-6">Approved — forwarding to MHO</span>
+                            {% elif request.status == 'approved' %}
+                                <span class="badge bg-success fs-6">With MHO</span>
+                            {% elif request.status == 'scheduled' %}
+                                <span class="badge bg-info fs-6">Scheduled</span>
+                            {% elif request.status == 'in_transit' %}
+                                <span class="badge bg-primary fs-6">Dispatched</span>
+                            {% elif request.status == 'completed' %}
+                                <span class="badge bg-primary fs-6">Completed</span>
+                            {% elif request.status in ['rejected', 'cancelled', 'no_show'] %}
+                                <span class="badge bg-danger fs-6">Cancelled</span>
+                            {% else %}
+                                <span class="badge bg-secondary fs-6">{{ (request.status or '—')|replace('_', ' ')|title }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Vehicle Type</h6>
+                            <span class="badge {% if request.vehicle_type == 'ambulance' %}bg-danger{% else %}bg-primary{% endif %} fs-6">
+                                <i class="fas fa-{% if request.vehicle_type == 'ambulance' %}ambulance{% else %}car{% endif %} me-1"></i>
+                                {{ request.vehicle_type.replace('_', ' ').title() }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Request Information -->
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Basic Information -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-clipboard-list me-2"></i>
+                                Request Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Requester Name</label>
+                                    <p class="mb-0">{{ request.requester_name }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Contact Number</label>
+                                    <p class="mb-0">{{ request.contact_number }}</p>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">Destination</label>
+                                    <p class="mb-0">{{ request.destination }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Requested Date</label>
+                                    <p class="mb-0">{{ request.requested_date.strftime('%B %d, %Y') }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Requested Time</label>
+                                    <p class="mb-0">{{ request.requested_time.strftime('%I:%M %p') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Patient Information (for ambulance) -->
+                    {% if request.vehicle_type == 'ambulance' %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user-injured me-2"></i>
+                                Patient Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Patient Name</label>
+                                    <p class="mb-0">{{ request.patient_name or 'Not provided' }}</p>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">Illness/Condition</label>
+                                    <p class="mb-0">{{ request.illness_description or 'Not provided' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Purpose (for non-ambulance) -->
+                    {% if request.vehicle_type != 'ambulance' and request.purpose %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-align-left me-2"></i>
+                                Purpose
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-0">{{ request.purpose }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Administrative Information -->
+                    {% if request.admin_notes or request.rejection_reason or request.driver_name or request.nurse_name %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-cogs me-2"></i>
+                                Administrative Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if request.driver_name %}
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Assigned Driver</label>
+                                    <p class="mb-0">{{ request.driver_name }}</p>
+                                </div>
+                                {% if request.nurse_name %}
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Assigned Nurse</label>
+                                    <p class="mb-0">{{ request.nurse_name }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+
+                            {% if request.admin_notes %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Admin Notes</label>
+                                <div class="alert alert-info">
+                                    <p class="mb-0">{{ request.admin_notes }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if request.rejection_reason %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Rejection Reason</label>
+                                <div class="alert alert-danger">
+                                    <p class="mb-0">{{ request.rejection_reason }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Timeline -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-clock me-2"></i>
+                                Request Timeline
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-primary"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="timeline-title">Request Submitted</h6>
+                                        <p class="timeline-date">{{ request.submitted_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                                    </div>
+                                </div>
+
+                                {% if request.approved_date %}
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-success"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="timeline-title">Request Approved</h6>
+                                        <p class="timeline-date">{{ request.approved_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                {% if request.scheduled_date %}
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-info"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="timeline-title">Vehicle Scheduled</h6>
+                                        <p class="timeline-date">{{ request.scheduled_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                {% if request.completed_date %}
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-primary"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="timeline-title">Request Completed</h6>
+                                        <p class="timeline-date">{{ request.completed_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Documents -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-file-alt me-2"></i>
+                                Documents
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if request.request_letter_filename %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Request Letter</label>
+                                <div>
+                                    <a href="{{ url_for('static', filename='uploads/vehicle_requests/' + request.request_letter_filename) }}" 
+                                       target="_blank" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-download me-1"></i> Download
+                                    </a>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if request.indigency_cert_filename %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Certificate of Indigency</label>
+                                <div>
+                                    <a href="{{ url_for('static', filename='uploads/vehicle_requests/' + request.indigency_cert_filename) }}" 
+                                       target="_blank" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-download me-1"></i> Download
+                                    </a>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if not request.request_letter_filename and not request.indigency_cert_filename %}
+                            <p class="text-muted mb-0">No documents uploaded</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-tools me-2"></i>
+                                Actions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('citizen.my_vehicle_requests') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to My Requests
+                                </a>
+                                {% if request.status == 'pending' %}
+                                <a href="{{ url_for('citizen.vehicle_request') }}" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i>Submit New Request
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Page Header */
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    font-weight: 800;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+}
+
+.page-subtitle {
+    font-size: 1.1rem;
+    color: var(--gray-600);
+    font-weight: 500;
+}
+
+/* Cards */
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border-radius: var(--border-radius-lg);
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    background-color: #f8f9fa;
+    border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0 !important;
+}
+
+/* Timeline */
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2rem;
+    top: 0.25rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px #dee2e6;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    border: 1px solid #e9ecef;
+}
+
+.timeline-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 0.25rem;
+}
+
+.timeline-date {
+    font-size: 0.8rem;
+    color: var(--gray-600);
+    margin: 0;
+}
+
+/* Form Labels */
+.form-label {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Badges */
+.badge {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+}
+
+/* Buttons */
+.btn {
+    border-radius: var(--border-radius);
+    font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .timeline {
+        padding-left: 1.5rem;
+    }
+    
+    .timeline::before {
+        left: 0.5rem;
+    }
+    
+    .timeline-marker {
+        left: -1.5rem;
+    }
+}
+</style>
+{% endblock %}

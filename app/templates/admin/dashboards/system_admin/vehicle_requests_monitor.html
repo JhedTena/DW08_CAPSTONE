@@ -1,0 +1,94 @@
+{% extends "admin/dashboards/system_admin/layout.html" %}
+{% block title %}Vehicle Requests (Monitor){% endblock %}
+{% block page_title %}Vehicle Requests{% endblock %}
+
+{% block system_admin_content %}
+<div class="container-fluid py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h2 class="h4 mb-1"><i class="bi bi-truck-front me-2 text-primary"></i>Vehicles (Ambulance) — Request Monitor</h2>
+            <p class="text-muted mb-0">Read-only view for system oversight. Approval, scheduling, and dispatch are handled by operational roles.</p>
+        </div>
+        <a href="{{ url_for('system_admin.service_requests') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Service Requests hub</a>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Status</label>
+                    <select class="form-select form-select-sm" name="status">
+                        <option value="">All</option>
+                        <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+                        <option value="scheduled" {% if current_status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                        <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Type</label>
+                    <select class="form-select form-select-sm" name="vehicle_type">
+                        <option value="">All</option>
+                        <option value="ambulance" {% if current_vehicle_type == 'ambulance' %}selected{% endif %}>Ambulance</option>
+                        <option value="service_vehicle" {% if current_vehicle_type == 'service_vehicle' %}selected{% endif %}>Service vehicle</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Search</label>
+                    <input type="text" class="form-control form-control-sm" name="search" value="{{ current_search or '' }}" placeholder="Name, destination…">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-search me-1"></i>Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Submitted</th>
+                        <th>Requester</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Destination</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if requests %}
+                        {% for r in requests %}
+                        <tr>
+                            <td class="text-nowrap small">{{ r.submitted_date.strftime('%Y-%m-%d %H:%M') if r.submitted_date else '—' }}</td>
+                            <td>{{ r.requester_name or '—' }}</td>
+                            <td><span class="badge bg-secondary">{{ (r.vehicle_type or '').replace('_', ' ') }}</span></td>
+                            <td><span class="badge bg-info text-dark">{{ r.status or '—' }}</span></td>
+                            <td class="small">{{ r.destination or '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No vehicle requests found.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagination and pagination.pages > 1 %}
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <span class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    {% if pagination.has_prev %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('system_admin.vehicle_requests_monitor', page=pagination.prev_num, status=current_status, vehicle_type=current_vehicle_type, search=current_search) }}">Prev</a></li>
+                    {% endif %}
+                    {% if pagination.has_next %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('system_admin.vehicle_requests_monitor', page=pagination.next_num, status=current_status, vehicle_type=current_vehicle_type, search=current_search) }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

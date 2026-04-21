@@ -1,0 +1,870 @@
+{% extends "admin/layout.html" %}
+{% block title %}Marriage Application Requests{% endblock %}
+
+{% block sidebar %}
+    {% include 'admin/dashboards/secretary/sidebar.html' %}
+{% endblock %}
+
+{% macro ma_status_label(status) -%}
+    {%- set s = (status or '')|lower -%}
+    {%- if s == 'submitted' -%}Submitted
+    {%- elif s == 'under_review' -%}For Verification
+    {%- elif s == 'scheduled' -%}Payment Pending
+    {%- elif s == 'paid' -%}Scheduled
+    {%- elif s in ['solemnized', 'completed'] -%}Completed
+    {%- elif s == 'released' -%}Released
+    {%- elif s == 'rejected' -%}Rejected
+    {%- else -%}{{ (status or '')|replace('_', ' ')|title }}
+    {%- endif -%}
+{%- endmacro %}
+
+{% block admin_content %}
+<div class="container-fluid ma-page" id="mc-list-container"
+     data-url-marriage-docs="{{ url_for('secretary.marriage_application_documents_detail_json', application_id=999001) }}"
+     data-url-marriage-review="{{ url_for('secretary.review_marriage_application', application_id=999001) }}"
+     data-url-marriage-reject="{{ url_for('secretary.reject_marriage_application', application_id=999001) }}"
+     data-url-marriage-schedule="{{ url_for('secretary.schedule_marriage_application', application_id=999001) }}"
+     data-url-marriage-upload-certificate="{{ url_for('secretary.upload_marriage_certificate_copy', application_id=999001) }}"
+     data-url-marriage-verify-payment="{{ url_for('secretary.verify_payment_marriage', application_id=999001) }}"
+     data-url-marriage-release="{{ url_for('secretary.release_marriage_certificate', application_id=999001) }}"
+     data-url-municipal-marriage-view="{{ url_for('municipal_admin.view_marriage_application', application_id=999001) }}">
+    <header class="ma-header">
+        <h1 class="ma-title">Marriage Application Requests</h1>
+        <p class="ma-subtitle">Verify, process, and manage all marriage applications before approval and scheduling.</p>
+    </header>
+
+    <form class="ma-toolbar" method="get" action="{{ url_for('secretary.marriage_applications_list') }}">
+        <div class="ma-field ma-field--search">
+            <label for="ma-q" class="ma-label">Search</label>
+            <input id="ma-q" name="q" type="search" class="form-control ma-input" value="{{ search_q }}" placeholder="Search groom, bride, or ID">
+        </div>
+        <div class="ma-field">
+            <label for="ma-status" class="ma-label">Status</label>
+            <select id="ma-status" name="status" class="form-select ma-input">
+                <option value="all" {% if current_status == 'all' %}selected{% endif %}>All statuses</option>
+                <option value="for_verification" {% if current_status == 'for_verification' %}selected{% endif %}>For Verification</option>
+                <option value="payment_pending" {% if current_status == 'payment_pending' %}selected{% endif %}>Payment Pending</option>
+                <option value="scheduled" {% if current_status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="released" {% if current_status == 'released' %}selected{% endif %}>Released</option>
+            </select>
+        </div>
+        <div class="ma-field">
+            <label for="ma-date-from" class="ma-label">From</label>
+            <input id="ma-date-from" name="date_from" type="date" class="form-control ma-input" value="{{ date_from }}">
+        </div>
+        <div class="ma-field">
+            <label for="ma-date-to" class="ma-label">To</label>
+            <input id="ma-date-to" name="date_to" type="date" class="form-control ma-input" value="{{ date_to }}">
+        </div>
+        <div class="ma-actions">
+            <button type="submit" class="btn ma-btn-primary">Apply</button>
+            <a href="{{ url_for('secretary.marriage_applications_list') }}" class="btn btn-light ma-btn-reset">Reset</a>
+        </div>
+    </form>
+
+    <section class="ma-cards">
+        <article class="ma-card"><p class="ma-card-label">Total Applications</p><p class="ma-card-value">{{ total_applications }}</p><p class="ma-card-sub">Requests</p></article>
+        <article class="ma-card"><p class="ma-card-label">For Verification</p><p class="ma-card-value">{{ for_verification_marriages }}</p><p class="ma-card-sub">Pending</p></article>
+        <article class="ma-card"><p class="ma-card-label">Payment Pending</p><p class="ma-card-value">{{ payment_pending_marriages }}</p><p class="ma-card-sub">Awaiting Payment</p></article>
+        <article class="ma-card"><p class="ma-card-label">Scheduled</p><p class="ma-card-value">{{ payment_verified_marriages }}</p><p class="ma-card-sub">Scheduled</p></article>
+        <article class="ma-card"><p class="ma-card-label">Completed</p><p class="ma-card-value">{{ completed_bucket_marriages }}</p><p class="ma-card-sub">Completed</p></article>
+        <article class="ma-card"><p class="ma-card-label">Released</p><p class="ma-card-value">{{ released_marriages }}</p><p class="ma-card-sub">Released</p></article>
+    </section>
+
+    <section class="ma-table-shell">
+        <h2 class="ma-section-title">Requests</h2>
+        {% if applications %}
+        <div class="table-responsive ma-table-wrap">
+            <table class="table ma-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Groom</th>
+                        <th>Bride</th>
+                        <th>Preferred Date</th>
+                        <th>Submitted Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications %}
+                    <tr>
+                        <td class="ma-mono">{{ application.request_id }}</td>
+                        <td>{{ application.groom_name }}</td>
+                        <td>{{ application.bride_name }}</td>
+                        <td>{{ application.preferred_wedding_date.strftime('%b %d, %Y') if application.preferred_wedding_date else '—' }}</td>
+                        <td>{{ application.submitted_date.strftime('%b %d, %Y') if application.submitted_date else '—' }}</td>
+                        <td><span class="ma-status ma-status-{{ application.status|lower }}">{{ ma_status_label(application.status) }}</span></td>
+                        <td class="text-end"><button type="button" class="btn btn-sm ma-btn-view mc-open-marriage" data-application-id="{{ application.id }}">View</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="ma-empty">No marriage applications found for current filters.</p>
+        {% endif %}
+        {% if pagination %}
+        <nav class="ma-pagination">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                    {% if pagination.has_prev %}
+                    <a class="page-link" href="{{ url_for('secretary.marriage_applications_list', page=pagination.prev_num, status=current_status, q=search_q, date_from=date_from, date_to=date_to) }}">Previous</a>
+                    {% else %}<span class="page-link">Previous</span>{% endif %}
+                </li>
+                <li class="page-item disabled"><span class="page-link">Page {{ pagination.page }} of {{ pagination.pages }}</span></li>
+                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                    {% if pagination.has_next %}
+                    <a class="page-link" href="{{ url_for('secretary.marriage_applications_list', page=pagination.next_num, status=current_status, q=search_q, date_from=date_from, date_to=date_to) }}">Next</a>
+                    {% else %}<span class="page-link">Next</span>{% endif %}
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </section>
+</div>
+
+<div class="modal fade" id="mcMarriageModal" tabindex="-1" aria-labelledby="mcMarriageModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content mcl-modal-shell border-0 shadow">
+            <div class="modal-header mcl-modal-head border-0 flex-column align-items-stretch pb-0">
+                <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                    <h2 class="mcl-modal-title flex-grow-1 min-w-0" id="mcMarriageModalTitle">Marriage Application</h2>
+                    <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+            <div class="modal-body mcl-modal-body" id="mcMarriageModalBody">
+                <div class="text-center py-5 text-muted">
+                    <div class="spinner-border text-secondary spinner-border-sm" role="status"><span class="visually-hidden">Loading…</span></div>
+                </div>
+            </div>
+            <div class="modal-footer mcl-modal-foot border-0 flex-wrap gap-2" id="mcMarriageModalFooter">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mcScheduleModal" tabindex="-1" aria-labelledby="mcScheduleModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-sm">
+            <form id="mcScheduleForm" novalidate>
+                <div class="modal-header">
+                    <h3 class="modal-title h6 mb-0" id="mcScheduleModalTitle">Set wedding date</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="mcScheduleApplicationId" name="application_id" value="">
+                    <div class="mb-3">
+                        <label for="mcScheduleDate" class="form-label mb-1">Scheduled wedding date</label>
+                        <input type="date" class="form-control ma-input" id="mcScheduleDate" name="scheduled_wedding_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="mcScheduleTime" class="form-label mb-1">Scheduled time</label>
+                        <input type="time" class="form-control ma-input" id="mcScheduleTime" name="scheduled_wedding_time" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="mcScheduleVenue" class="form-label mb-1">Wedding venue</label>
+                        <input type="text" class="form-control ma-input" id="mcScheduleVenue" name="wedding_venue" placeholder="Enter venue" required>
+                    </div>
+                    <div>
+                        <label for="mcScheduleNotes" class="form-label mb-1">Notes (optional)</label>
+                        <textarea class="form-control ma-input" id="mcScheduleNotes" name="scheduling_notes" rows="3" placeholder="Add notes"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="mcScheduleSubmit">Save schedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mcCertificateUploadModal" tabindex="-1" aria-labelledby="mcCertificateUploadTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-sm">
+            <form id="mcCertificateUploadForm" novalidate>
+                <div class="modal-header">
+                    <h3 class="modal-title h6 mb-0" id="mcCertificateUploadTitle">Upload marriage certificate copy</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="mcCertificateUploadApplicationId" name="application_id" value="">
+                    <div>
+                        <label for="mcCertificateFile" class="form-label mb-1">Certificate copy file</label>
+                        <input type="file" class="form-control ma-input" id="mcCertificateFile" name="certificate_copy" required>
+                        <div class="form-text">Upload image or PDF copy before releasing certificate.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="mcCertificateUploadSubmit">Upload copy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.ma-page { --ma-bg:#F5F7FA; --ma-white:#fff; --ma-border:#E5E7EB; --ma-text:#111827; --ma-muted:#6B7280; --mc-gray-bg:#F5F7FA; background:var(--ma-bg); padding:1.5rem 0 2rem; min-height:70vh; }
+.ma-header { margin-bottom:1rem; }
+.ma-title { margin:0 0 .3rem; font-size:1.35rem; font-weight:700; color:var(--ma-text); }
+.ma-subtitle { margin:0; color:var(--ma-muted); font-size:.9rem; max-width:46rem; }
+.ma-toolbar { background:var(--ma-white); border:1px solid var(--ma-border); border-radius:10px; padding:1rem; display:flex; flex-wrap:wrap; gap:.75rem; margin-bottom:1rem; align-items:flex-end; }
+.ma-field { display:flex; flex-direction:column; gap:.35rem; min-width:10.5rem; }
+.ma-field--search { min-width:15rem; flex:1 1 16rem; }
+.ma-label { font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ma-muted); font-weight:700; }
+.ma-input { border:1px solid var(--ma-border); border-radius:8px; font-size:.875rem; min-height:2.35rem; }
+.ma-actions { display:flex; gap:.5rem; margin-left:auto; }
+.ma-btn-primary { background:#2563EB; border-color:#2563EB; color:#fff; border-radius:8px; }
+.ma-btn-reset { border:1px solid var(--ma-border); border-radius:8px; }
+.ma-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.7rem; margin-bottom:1rem; }
+.ma-card { background:var(--ma-white); border:1px solid var(--ma-border); border-radius:10px; padding:.9rem; text-align:center; }
+.ma-card-label { margin:0 0 .2rem; color:var(--ma-muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
+.ma-card-value { margin:0; font-size:1.4rem; font-weight:700; color:var(--ma-text); }
+.ma-card-sub { margin:.15rem 0 0; font-size:.78rem; color:var(--ma-muted); }
+.ma-table-shell { background:var(--ma-white); border:1px solid var(--ma-border); border-radius:10px; padding:1rem; }
+.ma-section-title { margin:0 0 .8rem; font-size:.95rem; font-weight:600; }
+.ma-table-wrap { border:1px solid var(--ma-border); border-radius:8px; overflow:hidden; }
+/* Beat global style.css `.table thead th` (primary gradient) — this table uses Bootstrap `.table` + `.ma-table` */
+.ma-page .table.ma-table > thead > tr > th {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--ma-muted);
+    background: var(--mc-gray-bg);
+    background-color: var(--mc-gray-bg);
+    border: none;
+    border-bottom: 1px solid var(--ma-border);
+    padding: .65rem .85rem;
+    white-space: nowrap;
+}
+.ma-table td { padding:.75rem .85rem; font-size:.875rem; color:var(--ma-text); vertical-align:middle; }
+.ma-mono { font-family: ui-monospace,monospace; font-size:.8rem; }
+.ma-status { font-size:.75rem; font-weight:600; padding:.26rem .58rem; border-radius:999px; display:inline-block; }
+.ma-status-submitted { background:#F3F4F6; color:#4B5563; }
+.ma-status-under_review { background:#FEF3C7; color:#92400E; } /* For Verification */
+.ma-status-scheduled { background:#FFEDD5; color:#9A3412; } /* Payment Pending */
+.ma-status-paid { background:#EDE9FE; color:#6D28D9; } /* Scheduled */
+.ma-status-solemnized, .ma-status-completed { background:#D1FAE5; color:#065F46; }
+.ma-status-released { background:#E5E7EB; color:#374151; }
+.ma-btn-view { background:#2563EB; border-color:#2563EB; color:#fff; border-radius:6px; }
+.ma-empty { margin:0; padding:2rem 1rem; text-align:center; color:var(--ma-muted); }
+.ma-pagination { margin-top:.9rem; display:flex; justify-content:center; }
+.ma-pagination .pagination { background:#F8FAFC; border:1px solid var(--ma-border); border-radius:999px; padding:.2rem; gap:.2rem; }
+.ma-pagination .page-link { border:none; border-radius:999px!important; font-size:.82rem; font-weight:600; color:#2563EB; background:transparent; padding:.3rem .75rem; }
+.ma-pagination .page-item.disabled .page-link { color:#94A3B8; }
+.ma-pagination .page-item:nth-child(2) .page-link { color:#475569; background:#fff; border:1px solid #E2E8F0; }
+
+/* Marriage detail modal (same as Verification Center) */
+.mcl-modal-shell { border-radius: 12px; overflow: hidden; }
+.mcl-modal-head { padding: 1.25rem 1.25rem 0.75rem; background: #fff; }
+.mcl-modal-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    line-height: 1.35;
+    margin: 0;
+}
+.mcl-modal-body { padding: 0.5rem 1.25rem 1.25rem; background: #fafafa; }
+.mcl-modal-foot { padding: 0.75rem 1.25rem 1rem; background: #fff; border-top: 1px solid #f1f5f9 !important; }
+.mcl-modal-status { margin: 0; font-size: 0.8125rem; font-weight: 500; color: #64748b; }
+.mcl-modal-status--pending { color: #a16207; }
+.mcl-modal-status--good { color: #047857; }
+.mcl-modal-status--bad { color: #b91c1c; }
+.mcl-workflow-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.65rem;
+}
+.mcl-workflow-head .mcl-sec-title { margin-bottom: 0; }
+.mcl-workflow-badge {
+    display: inline-block;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #d1fae5;
+    color: #065f46;
+}
+.mcl-workflow-badge--rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.mcl-workflow-select.ma-input,
+select#ma-modal-status.ma-input {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+}
+.mcl-sec { margin-bottom: 1.35rem; }
+.mcl-sec--last { margin-bottom: 0; }
+.mcl-sec-title {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+    margin: 0 0 0.65rem 0;
+}
+.mcl-kv {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.15rem 0;
+    overflow: hidden;
+}
+.mcl-kv-row {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.875rem;
+    align-items: baseline;
+}
+.mcl-kv-row:last-child { border-bottom: none; }
+.mcl-kv-k { color: #64748b; font-weight: 500; }
+.mcl-kv-v { color: #0f172a; word-break: break-word; }
+.mcl-kv-sub { font-size: 0.8125rem; color: #64748b; display: block; margin-top: 0.2rem; line-height: 1.4; }
+.mcl-kv-v--pre { white-space: pre-line; }
+.mcl-kv-row--top { align-items: start; }
+.mcl-doc-list {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.mcl-doc-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+.mcl-doc-row:last-child { border-bottom: none; }
+.mcl-doc-row--missing { background: #fafafa; }
+.mcl-doc-row-main { min-width: 0; flex: 1; }
+.mcl-doc-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.2rem;
+}
+.mcl-doc-file {
+    display: block;
+    font-size: 0.8125rem;
+    color: #475569;
+    word-break: break-all;
+    line-height: 1.4;
+}
+.mcl-doc-file--muted { color: #94a3b8; font-style: normal; }
+.mcl-doc-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    margin-left: auto;
+    align-self: center;
+}
+.mcl-verify {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+}
+.mcl-verify--ok { color: #047857; }
+.mcl-verify--ok .bi { color: #10b981; flex-shrink: 0; margin-top: 0.1rem; }
+.mcl-verify--warn { color: #9a3412; }
+.mcl-verify--warn .bi { color: #ea580c; flex-shrink: 0; margin-top: 0.1rem; }
+.mcl-reject-note {
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: #7f1d1d;
+    background: #fef2f2;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+}
+</style>
+
+<script>
+(function () {
+    var root = document.getElementById('mc-list-container');
+    if (!root) return;
+
+    var docsTpl = root.getAttribute('data-url-marriage-docs') || '';
+    var reviewTpl = root.getAttribute('data-url-marriage-review') || '';
+    var rejectTpl = root.getAttribute('data-url-marriage-reject') || '';
+    var scheduleTpl = root.getAttribute('data-url-marriage-schedule') || '';
+    var uploadCertificateTpl = root.getAttribute('data-url-marriage-upload-certificate') || '';
+    var verifyPaymentTpl = root.getAttribute('data-url-marriage-verify-payment') || '';
+    var releaseTpl = root.getAttribute('data-url-marriage-release') || '';
+    var municipalViewTpl = root.getAttribute('data-url-municipal-marriage-view') || '';
+
+    function docsUrl(tpl, id) { return tpl.replace('999001', String(id)); }
+
+    /** Server-generated paths only — do not use esc() here (breaks hrefs). */
+    function marriageHref(tpl, id) {
+        if (tpl) return docsUrl(tpl, id);
+        return '';
+    }
+
+    function postMarriageSchedule(id, payload) {
+        if (!scheduleTpl || !id || !payload) return;
+        return fetch(docsUrl(scheduleTpl, id), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+            .then(function (r) {
+                if (!r.ok) {
+                    return r.json().then(function (d) { throw new Error(d.message || 'Server error'); });
+                }
+                return r.json();
+            })
+            .then(function (data) {
+                if (data.success) {
+                    alert('Wedding scheduled successfully');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Unknown'));
+                }
+            })
+            .catch(function (err) {
+                alert('Error: ' + err.message);
+            });
+    }
+
+    function municipalMarriageHref(id) {
+        return marriageHref(municipalViewTpl, id) || ('/admin/municipal-admin/marriage-applications/view/' + encodeURIComponent(String(id)));
+    }
+
+    function marriageStatusKey(d) {
+        var s = (d.status != null ? String(d.status) : '').toLowerCase().trim().replace(/\s+/g, '_');
+        if (s === 'payment_verified') return 'paid';
+        return s;
+    }
+
+    function esc(s) {
+        if (s == null || s === '') return '';
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    function kvRow(k, v) {
+        return '<div class="mcl-kv-row"><span class="mcl-kv-k">' + esc(k) + '</span><span class="mcl-kv-v">' + esc(v) + '</span></div>';
+    }
+
+    function docRow(label, filename, url, missingText, mutedExtra) {
+        if (filename && url) {
+            return '<div class="mcl-doc-row">' +
+                '<div class="mcl-doc-row-main">' +
+                '<span class="mcl-doc-label">' + esc(label) + '</span>' +
+                '<span class="mcl-doc-file" title="' + esc(filename) + '">' + esc(filename) + '</span>' +
+                '</div>' +
+                '<div class="mcl-doc-row-actions">' +
+                '<a href="' + esc(url) + '" target="_blank" rel="noopener" class="btn btn-sm btn-primary">View</a>' +
+                '<a href="' + esc(url) + '" download class="btn btn-sm btn-outline-secondary">Download</a>' +
+                '</div></div>';
+        }
+        var sub = mutedExtra ? '<span class="mcl-doc-file mcl-doc-file--muted">' + esc(mutedExtra) + '</span>' : '';
+        return '<div class="mcl-doc-row mcl-doc-row--missing">' +
+            '<div class="mcl-doc-row-main">' +
+            '<span class="mcl-doc-label">' + esc(label) + '</span>' +
+            '<span class="mcl-doc-file mcl-doc-file--muted">' + esc(missingText || 'Not uploaded') + '</span>' +
+            sub +
+            '</div></div>';
+    }
+
+    /** Maps DB status to modal workflow <select> value (full step list). */
+    function marriageStatusToWorkflowSelectValue(status) {
+        var s = (status || '').toLowerCase();
+        if (s === 'rejected') return 'rejected';
+        if (s === 'submitted') return 'submitted';
+        if (s === 'under_review') return 'for_verification';
+        if (s === 'scheduled') return 'payment_pending';
+        if (s === 'paid') return 'scheduled';
+        if (s === 'solemnized' || s === 'completed') return 'completed';
+        if (s === 'released') return 'released';
+        return 'for_verification';
+    }
+    function marriageWorkflowSelect(selectedVal) {
+        var opts = [
+            ['submitted', 'Submitted'],
+            ['for_verification', 'For Verification'],
+            ['payment_pending', 'Payment Pending'],
+            ['scheduled', 'Scheduled'],
+            ['completed', 'Completed'],
+            ['released', 'Released'],
+            ['rejected', 'Rejected']
+        ];
+        var i, row, sel;
+        var n = opts.length;
+        var html = '<select id="ma-modal-status" name="status" class="form-select ma-input mcl-workflow-select" disabled="" aria-readonly="true" size="' + n + '">';
+        for (i = 0; i < opts.length; i++) {
+            row = opts[i];
+            sel = row[0] === selectedVal ? ' selected=""' : '';
+            html += '<option value="' + esc(row[0]) + '"' + sel + '>' + esc(row[1]) + '</option>';
+        }
+        html += '</select>';
+        return html;
+    }
+    function marriageWorkflowBadgeHtml(status) {
+        var s = (status || '').toLowerCase();
+        var label = statusDisplay(status);
+        var cls = 'mcl-workflow-badge' + (s === 'rejected' ? ' mcl-workflow-badge--rejected' : '');
+        return '<span class="' + cls + '">' + esc(label) + '</span>';
+    }
+    function statusDisplay(status) {
+        var s = (status || '').toLowerCase();
+        if (s === 'submitted') return 'Submitted';
+        if (s === 'under_review') return 'For Verification';
+        if (s === 'scheduled') return 'Payment Pending';
+        if (s === 'paid') return 'Scheduled';
+        if (s === 'solemnized' || s === 'completed') return 'Completed';
+        if (s === 'released') return 'Released';
+        if (s === 'rejected') return 'Rejected';
+        return status || '—';
+    }
+
+    function renderMarriage(d) {
+        var html = '';
+        html += '<section class="mcl-sec"><div class="mcl-workflow-head"><h3 class="mcl-sec-title">Status Workflow</h3>' +
+            marriageWorkflowBadgeHtml(d.status) + '</div>' +
+            marriageWorkflowSelect(marriageStatusToWorkflowSelectValue(d.status)) +
+            '</section>';
+
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Couple information</h3><div class="mcl-kv">';
+        html += '<div class="mcl-kv-row mcl-kv-row--top"><span class="mcl-kv-k">Groom Name</span><span class="mcl-kv-v">' + esc(d.groom_name) + '</span></div>';
+        html += '<div class="mcl-kv-row mcl-kv-row--top"><span class="mcl-kv-k">Bride Name</span><span class="mcl-kv-v">' + esc(d.bride_name) + '</span></div>';
+        html += '<div class="mcl-kv-row mcl-kv-row--top"><span class="mcl-kv-k">Address</span><span class="mcl-kv-v">' + esc(d.groom_address || '—') + '</span></div>';
+        html += kvRow('Contact Number', d.contact_number);
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Application info</h3><div class="mcl-kv">';
+        html += kvRow('Preferred Date', d.preferred_wedding_display);
+        html += kvRow('Submitted Date', d.submitted_meta ? d.submitted_meta.replace('Request submitted ', '') : '—');
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec"><h3 class="mcl-sec-title">Documents</h3><div class="mcl-doc-list">';
+        html += docRow('Marriage License', d.marriage_license_filename, d.marriage_license_url, 'Not uploaded', 'No marriage license was submitted');
+        html += docRow('List of Sponsors', d.sponsors_list_filename, d.sponsors_list_url, 'Not uploaded', 'No list of sponsors was submitted');
+        if (d.receipt_mode === 'has_file') {
+            html += docRow('Official Receipt (₱1,600)', d.official_receipt_filename, d.official_receipt_url);
+        } else if (d.receipt_mode === 'pending_upload') {
+            html += docRow('Official Receipt (₱1,600)', null, null, 'Pending upload', 'Citizen uploads after scheduling');
+        } else {
+            html += docRow('Official Receipt (₱1,600)', null, null, 'Upload after scheduling', 'Required after wedding is scheduled');
+        }
+        html += docRow(
+            'Marriage Certificate Copy',
+            d.marriage_certificate_copy_filename,
+            d.marriage_certificate_copy_url,
+            'Not uploaded',
+            'Secretary uploads this copy before release'
+        );
+        html += '</div></section>';
+
+        html += '<section class="mcl-sec mcl-sec--last"><h3 class="mcl-sec-title">Verification section (Secretary)</h3>';
+        if (d.docs_ok) {
+            html += '<p class="mcl-verify mcl-verify--ok"><i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Check completeness of documents · Validate marriage license · Confirm sponsor list</p>';
+        } else {
+            html += '<p class="mcl-verify mcl-verify--warn"><i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>' + esc(d.verification_message) + '</p>';
+        }
+        html += '<p class="mt-2 mb-0"><strong>Current status:</strong> ' + esc(statusDisplay(d.status)) + '</p>';
+        html += '</section>';
+
+        if (d.rejection_reason) {
+            html += '<div class="mcl-reject-note mt-3"><strong>Rejection</strong> · ' + esc(d.rejection_reason) + '</div>';
+        }
+        return html;
+    }
+
+    function renderFooter(d) {
+        var h = '<button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>';
+        var st = marriageStatusKey(d);
+        if (st === 'submitted') {
+            h += '<button type="button" class="btn btn-danger mc-marriage-reject" data-id="' + esc(String(d.id)) + '">Reject</button>';
+            h += '<button type="button" class="btn btn-success mc-marriage-review" data-id="' + esc(String(d.id)) + '">Mark as Verified</button>';
+        } else if (st === 'under_review') {
+            h += '<button type="button" class="btn btn-danger mc-marriage-reject" data-id="' + esc(String(d.id)) + '">Reject</button>';
+            h += '<button type="button" class="btn btn-primary mc-marriage-schedule" data-id="' + esc(String(d.id)) + '">Set wedding date</button>';
+        } else if (st === 'scheduled') {
+            var canVerify = d.receipt_mode === 'has_file';
+            h += '<button type="button" class="btn btn-primary mc-marriage-verify-payment" data-id="' + esc(String(d.id)) + '"' +
+                (canVerify ? '' : ' disabled title="Upload official receipt first"') + '>Verify payment</button>';
+        } else if (st === 'paid') {
+            h += '<button type="button" class="btn btn-outline-secondary" disabled title="Only Municipal Admin can solemnize">Wait for Solemnization of Municipal Admin</button>';
+        } else if (st === 'solemnized') {
+            var hasCopy = !!d.marriage_certificate_copy_filename;
+            if (hasCopy) {
+                h += '<button type="button" class="btn btn-primary mc-marriage-release" data-id="' + esc(String(d.id)) + '">Release certificate</button>';
+            } else {
+                h += '<button type="button" class="btn btn-primary mc-marriage-upload-certificate" data-id="' + esc(String(d.id)) + '">Upload Certificate</button>';
+            }
+        }
+        return h;
+    }
+
+    var modalEl = document.getElementById('mcMarriageModal');
+    var titleEl = document.getElementById('mcMarriageModalTitle');
+    var bodyEl = document.getElementById('mcMarriageModalBody');
+    var footerEl = document.getElementById('mcMarriageModalFooter');
+    var currentMarriageDetail = null;
+    var scheduleModalEl = document.getElementById('mcScheduleModal');
+    var scheduleFormEl = document.getElementById('mcScheduleForm');
+    var scheduleIdEl = document.getElementById('mcScheduleApplicationId');
+    var scheduleDateEl = document.getElementById('mcScheduleDate');
+    var scheduleTimeEl = document.getElementById('mcScheduleTime');
+    var scheduleVenueEl = document.getElementById('mcScheduleVenue');
+    var scheduleNotesEl = document.getElementById('mcScheduleNotes');
+    var scheduleSubmitEl = document.getElementById('mcScheduleSubmit');
+    var certUploadModalEl = document.getElementById('mcCertificateUploadModal');
+    var certUploadFormEl = document.getElementById('mcCertificateUploadForm');
+    var certUploadIdEl = document.getElementById('mcCertificateUploadApplicationId');
+    var certFileEl = document.getElementById('mcCertificateFile');
+    var certUploadSubmitEl = document.getElementById('mcCertificateUploadSubmit');
+
+    function openScheduleModal(id) {
+        if (!scheduleModalEl || !scheduleFormEl || !id) return;
+        scheduleFormEl.reset();
+        scheduleIdEl.value = String(id);
+        if (currentMarriageDetail && String(currentMarriageDetail.id) === String(id)) {
+            var preferredIso = String(currentMarriageDetail.preferred_wedding_date_iso || '');
+            var scheduledIso = String(currentMarriageDetail.scheduled_wedding_date_iso || '');
+            if (scheduleDateEl) scheduleDateEl.value = scheduledIso || preferredIso;
+            if (scheduleTimeEl) scheduleTimeEl.value = String(currentMarriageDetail.scheduled_wedding_time_hm || '');
+            if (scheduleVenueEl) scheduleVenueEl.value = String(currentMarriageDetail.wedding_venue || '');
+            if (scheduleNotesEl) scheduleNotesEl.value = String(currentMarriageDetail.scheduling_notes || '');
+        }
+        var modal = bootstrap.Modal.getOrCreateInstance(scheduleModalEl);
+        modal.show();
+        if (scheduleDateEl) scheduleDateEl.focus();
+    }
+    function openCertificateUploadModal(id) {
+        if (!certUploadModalEl || !certUploadFormEl || !id) return;
+        certUploadFormEl.reset();
+        certUploadIdEl.value = String(id);
+        var modal = bootstrap.Modal.getOrCreateInstance(certUploadModalEl);
+        modal.show();
+        if (certFileEl) certFileEl.focus();
+    }
+    function showMarriageSuccessMessage(msg) {
+        if (!bodyEl) return;
+        var text = msg || 'Certificate copy uploaded successfully and ready to release.';
+        var banner = '<div class="alert alert-success py-2 px-3 mb-3" role="alert">' + esc(text) + '</div>';
+        bodyEl.innerHTML = banner + bodyEl.innerHTML;
+    }
+
+    function wireFooter() {
+        var rbtn = footerEl.querySelector('.mc-marriage-review');
+        var jbtn = footerEl.querySelector('.mc-marriage-reject');
+        if (rbtn) {
+            rbtn.addEventListener('click', function () {
+                var aid = rbtn.getAttribute('data-id');
+                if (!confirm('Review this marriage application and mark as under review?')) return;
+                fetch(docsUrl(reviewTpl, aid), { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.success) { alert('Application is now under review'); location.reload(); }
+                        else { alert('Error: ' + (data.message || 'Unknown')); }
+                    });
+            });
+        }
+        if (jbtn) {
+            jbtn.addEventListener('click', function () {
+                var aid = jbtn.getAttribute('data-id');
+                var reason = prompt('Please provide rejection reason:');
+                if (!reason) return;
+                fetch(docsUrl(rejectTpl, aid), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rejection_reason: reason })
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.success) { alert('Application rejected'); location.reload(); }
+                        else { alert('Error: ' + (data.message || 'Unknown')); }
+                    });
+            });
+        }
+        var sbtn = footerEl.querySelector('.mc-marriage-schedule');
+        if (sbtn && scheduleTpl) {
+            sbtn.addEventListener('click', function () {
+                openScheduleModal(sbtn.getAttribute('data-id'));
+            });
+        }
+        var vbtn = footerEl.querySelector('.mc-marriage-verify-payment');
+        if (vbtn && !vbtn.disabled && verifyPaymentTpl) {
+            vbtn.addEventListener('click', function () {
+                var aid = vbtn.getAttribute('data-id');
+                if (!confirm('Verify payment for this marriage application?')) return;
+                fetch(docsUrl(verifyPaymentTpl, aid), { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.success) { alert('Payment verified successfully'); location.reload(); }
+                        else { alert('Error: ' + (data.message || 'Unknown')); }
+                    });
+            });
+        }
+        var relbtn = footerEl.querySelector('.mc-marriage-release');
+        var uploadCertBtn = footerEl.querySelector('.mc-marriage-upload-certificate');
+        if (uploadCertBtn && uploadCertificateTpl) {
+            uploadCertBtn.addEventListener('click', function () {
+                openCertificateUploadModal(uploadCertBtn.getAttribute('data-id'));
+            });
+        }
+        if (relbtn && releaseTpl) {
+            relbtn.addEventListener('click', function () {
+                var aid = relbtn.getAttribute('data-id');
+                if (!confirm('Release the marriage certificate to the couple?')) return;
+                fetch(docsUrl(releaseTpl, aid), { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.success) { alert('Marriage certificate released successfully'); location.reload(); }
+                        else { alert('Error: ' + (data.message || 'Unknown')); }
+                    });
+            });
+        }
+    }
+
+    document.querySelectorAll('.mc-open-marriage').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-application-id');
+            if (!id) return;
+            titleEl.textContent = 'Loading…';
+            bodyEl.innerHTML = '<div class="text-center py-5 text-muted"><div class="spinner-border text-secondary spinner-border-sm" role="status"></div></div>';
+            footerEl.innerHTML = '<button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>';
+            var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            fetch(docsUrl(docsTpl, id), { credentials: 'same-origin' })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                .then(function (res) {
+                    var d = res.j;
+                    if (!res.ok || d.success === false) {
+                        throw new Error(d.message || 'Could not load application.');
+                    }
+                    if (d.kind !== 'marriage') throw new Error('Invalid response.');
+                    currentMarriageDetail = d;
+                    titleEl.textContent = 'Marriage Application — ' + d.request_id;
+                    bodyEl.innerHTML = renderMarriage(d);
+                    footerEl.innerHTML = renderFooter(d);
+                    wireFooter();
+                })
+                .catch(function (err) {
+                    currentMarriageDetail = null;
+                    titleEl.textContent = 'Marriage Application';
+                    bodyEl.innerHTML = '<p class="text-danger mb-0">' + esc(err && err.message ? err.message : 'Could not load details.') + '</p>';
+                });
+        });
+    });
+
+    if (scheduleFormEl && scheduleTpl) {
+        scheduleFormEl.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var aid = scheduleIdEl ? String(scheduleIdEl.value || '').trim() : '';
+            var scheduledDate = scheduleDateEl ? String(scheduleDateEl.value || '').trim() : '';
+            var scheduledTime = scheduleTimeEl ? String(scheduleTimeEl.value || '').trim() : '';
+            var weddingVenue = scheduleVenueEl ? String(scheduleVenueEl.value || '').trim() : '';
+            var schedulingNotes = scheduleNotesEl ? String(scheduleNotesEl.value || '').trim() : '';
+
+            if (!aid) return;
+            if (!scheduledDate) { alert('Please select a scheduled wedding date'); if (scheduleDateEl) scheduleDateEl.focus(); return; }
+            if (!scheduledTime) { alert('Please select a scheduled wedding time'); if (scheduleTimeEl) scheduleTimeEl.focus(); return; }
+            if (!weddingVenue) { alert('Please enter a wedding venue'); if (scheduleVenueEl) scheduleVenueEl.focus(); return; }
+
+            var timeValue = scheduledTime;
+            if (timeValue.indexOf(':') !== -1) {
+                var parts = timeValue.split(':');
+                if (parts.length >= 2) {
+                    timeValue = parts[0].padStart(2, '0') + ':' + parts[1].padStart(2, '0');
+                }
+            }
+
+            if (scheduleSubmitEl) {
+                scheduleSubmitEl.disabled = true;
+                scheduleSubmitEl.textContent = 'Saving...';
+            }
+
+            var req = postMarriageSchedule(aid, {
+                scheduled_wedding_date: scheduledDate,
+                scheduled_wedding_time: timeValue,
+                wedding_venue: weddingVenue,
+                scheduling_notes: schedulingNotes
+            });
+            if (req && typeof req.finally === 'function') {
+                req.finally(function () {
+                    if (scheduleSubmitEl) {
+                        scheduleSubmitEl.disabled = false;
+                        scheduleSubmitEl.textContent = 'Save schedule';
+                    }
+                });
+            }
+        });
+    }
+    if (certUploadFormEl && uploadCertificateTpl) {
+        certUploadFormEl.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var aid = certUploadIdEl ? String(certUploadIdEl.value || '').trim() : '';
+            var fileObj = (certFileEl && certFileEl.files && certFileEl.files.length > 0) ? certFileEl.files[0] : null;
+            if (!aid) return;
+            if (!fileObj) {
+                alert('Please select a marriage certificate copy file.');
+                if (certFileEl) certFileEl.focus();
+                return;
+            }
+            var fd = new FormData();
+            fd.append('certificate_copy', fileObj);
+            if (certUploadSubmitEl) {
+                certUploadSubmitEl.disabled = true;
+                certUploadSubmitEl.textContent = 'Uploading...';
+            }
+            fetch(docsUrl(uploadCertificateTpl, aid), {
+                method: 'POST',
+                body: fd
+            })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                .then(function (res) {
+                    if (!res.ok || !res.j.success) {
+                        throw new Error((res.j && res.j.message) || 'Upload failed.');
+                    }
+                    var uploadModal = bootstrap.Modal.getOrCreateInstance(certUploadModalEl);
+                    uploadModal.hide();
+                    if (currentMarriageDetail && String(currentMarriageDetail.id) === String(aid)) {
+                        currentMarriageDetail.marriage_certificate_copy_filename = (res.j && res.j.filename) ? res.j.filename : 'uploaded';
+                        currentMarriageDetail.marriage_certificate_copy_url = (res.j && res.j.url) ? res.j.url : '';
+                        footerEl.innerHTML = renderFooter(currentMarriageDetail);
+                        wireFooter();
+                        showMarriageSuccessMessage('Certificate copy uploaded successfully and ready to release.');
+                    } else {
+                        showMarriageSuccessMessage('Certificate copy uploaded successfully and ready to release.');
+                    }
+                })
+                .catch(function (err) {
+                    alert('Error: ' + (err && err.message ? err.message : 'Unknown error'));
+                })
+                .finally(function () {
+                    if (certUploadSubmitEl) {
+                        certUploadSubmitEl.disabled = false;
+                        certUploadSubmitEl.textContent = 'Upload copy';
+                    }
+                });
+        });
+    }
+})();
+</script>
+{% endblock %}

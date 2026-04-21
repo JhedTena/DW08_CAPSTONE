@@ -1,0 +1,268 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Edit FAQ{% endblock %}
+
+{% block page_title %}Edit FAQ{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="bi bi-pencil-square me-2 text-warning"></i>
+                Edit FAQ
+            </h1>
+            <p class="text-muted mb-0">Update frequently asked question #{{ faq.id }}</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.faqs') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to FAQs
+            </a>
+        </div>
+    </div>
+
+    <!-- Edit FAQ Form -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-question-circle me-2"></i>
+                            FAQ Information
+                        </h5>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-{{ 'success' if faq.is_active else 'danger' }}">
+                                {{ 'Active' if faq.is_active else 'Inactive' }}
+                            </span>
+                            <small class="text-muted">
+                                Created: {{ faq.created_at.strftime('%b %d, %Y') }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="POST" novalidate>
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Question Field -->
+                        <div class="mb-4">
+                            {{ form.question.label(class="form-label fw-bold") }}
+                            {{ form.question(class="form-control" + (" is-invalid" if form.question.errors else ""), 
+                                           rows="3", placeholder="Enter the frequently asked question...") }}
+                            {% if form.question.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.question.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Be specific and clear. This will help citizens find the right information.
+                            </div>
+                        </div>
+
+                        <!-- Answer Field -->
+                        <div class="mb-4">
+                            {{ form.answer.label(class="form-label fw-bold") }}
+                            {{ form.answer(class="form-control" + (" is-invalid" if form.answer.errors else ""), 
+                                         rows="6", placeholder="Provide a detailed and helpful answer...") }}
+                            {% if form.answer.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.answer.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Include step-by-step instructions or relevant contact information when applicable.
+                            </div>
+                        </div>
+
+                        <!-- Category Field -->
+                        <div class="mb-4">
+                            {{ form.category.label(class="form-label fw-bold") }}
+                            {{ form.category(class="form-select" + (" is-invalid" if form.category.errors else "")) }}
+                            {% if form.category.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.category.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Choose the most appropriate category to help citizens find this FAQ.
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex gap-2">
+                            {{ form.submit(class="btn btn-warning") }}
+                            <a href="{{ url_for('admin.faqs') }}" class="btn btn-outline-secondary">Cancel</a>
+                            <a href="{{ url_for('admin.view_faq', id=faq.id) }}" class="btn btn-outline-info">
+                                <i class="bi bi-eye me-1"></i>Preview
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Details & Actions -->
+        <div class="col-lg-4">
+            <!-- FAQ Details -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        FAQ Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>ID:</strong><br>
+                            <span class="text-muted">#{{ faq.id }}</span>
+                        </div>
+                        <div class="col-6">
+                            <strong>Status:</strong><br>
+                            <span class="badge bg-{{ 'success' if faq.is_active else 'danger' }}">
+                                {{ 'Active' if faq.is_active else 'Inactive' }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Category:</strong><br>
+                        <span class="badge bg-secondary">
+                            {{ faq.category.replace('_', ' ').title() }}
+                        </span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Created:</strong><br>
+                        <span class="text-muted">{{ faq.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                    </div>
+                    
+                    {% if faq.updated_at and faq.updated_at != faq.created_at %}
+                    <div class="mb-3">
+                        <strong>Last Updated:</strong><br>
+                        <span class="text-muted">{{ faq.updated_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="bi bi-lightning me-2"></i>
+                        Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('admin.view_faq', id=faq.id) }}" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-eye me-1"></i>View FAQ
+                        </a>
+                        
+                        <form method="POST" action="{{ url_for('admin.toggle_faq_status', id=faq.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-outline-{{ 'danger' if faq.is_active else 'success' }} btn-sm w-100"
+                                    onclick="return confirm('Are you sure you want to {% if faq.is_active %}deactivate{% else %}activate{% endif %} this FAQ?')">
+                                <i class="bi bi-{% if faq.is_active %}pause{% else %}play{% endif %} me-1"></i>
+                                {% if faq.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                        
+                        <form method="POST" action="{{ url_for('admin.delete_faq', id=faq.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100"
+                                    onclick="return confirm('Are you sure you want to delete this FAQ? This action cannot be undone.')">
+                                <i class="bi bi-trash me-1"></i>Delete FAQ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="bi bi-lightbulb me-2"></i>
+                        Editing Tips
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled small mb-0">
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Keep questions clear and concise</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Update answers with current information</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Test the FAQ from a citizen's perspective</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Consider if the category is still appropriate</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-resize textareas
+    const textareas = document.querySelectorAll('textarea');
+    textareas.forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    });
+
+    // Form validation
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const question = document.getElementById('question');
+            const answer = document.getElementById('answer');
+            const category = document.getElementById('category');
+            
+            let isValid = true;
+            
+            // Clear previous validation
+            [question, answer, category].forEach(field => {
+                field.classList.remove('is-invalid');
+            });
+            
+            // Validate question
+            if (!question.value.trim()) {
+                question.classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            // Validate answer
+            if (!answer.value.trim()) {
+                answer.classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            // Validate category
+            if (!category.value) {
+                category.classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fill in all required fields.');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
