@@ -1,6 +1,5 @@
 from flask import render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
-from werkzeug.urls import url_parse
 from app import db
 from app.citizen import bp
 from app.forms import (

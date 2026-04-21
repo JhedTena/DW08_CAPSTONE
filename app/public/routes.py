@@ -1,6 +1,5 @@
 from flask import render_template, redirect, url_for, flash, request, current_app, jsonify
 from flask_login import login_user, logout_user, current_user, login_required
-from werkzeug.urls import url_parse
 from app.public import bp
 from app.models import User, Citizen, FacilityRequest, VehicleRequest, MayorsClearance, MarriageApplication, Facility, Ambulance, Appointment, Appointment
 from app.forms import UnifiedLoginForm, FacilityRequestForm, VehicleRequestForm, MayorsClearanceForm, MarriageApplicationForm

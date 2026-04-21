@@ -1,6 +1,6 @@
 from flask import render_template, redirect, url_for, flash, request, current_app, session
 from flask_login import login_user, logout_user, current_user
-from werkzeug.urls import url_parse
+from urllib.parse import urlsplit
 from app.auth import bp
 from app.models import User, Citizen
 from app.forms import LoginForm, ForgotPasswordForm, ResetCodeForm, ResetPasswordForm, UnifiedLoginForm
@@ -53,7 +53,7 @@ def login():
                 citizen.save()
                 
                 next_page = request.args.get('next')
-                if not next_page or url_parse(next_page).netloc != '':
+                if not next_page or urlsplit(next_page).netloc != '':
                     next_page = url_for('chatbot.chat_page')
                 
                 flash(f'Welcome back, {citizen.get_full_name()}!', 'success')
@@ -71,7 +71,7 @@ def login():
                 user.save()
                 
                 next_page = request.args.get('next')
-                if not next_page or url_parse(next_page).netloc != '':
+                if not next_page or urlsplit(next_page).netloc != '':
                     # Route to appropriate dashboard based on role
                     if user.role == 'system_admin':
                         next_page = url_for('system_admin.dashboard')
