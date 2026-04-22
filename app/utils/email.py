@@ -3,9 +3,43 @@ from flask_mail import Message
 from app import mail
 import os
 
+def _send_message_via_configured_smtp(msg):
+    """Send EmailMessage via SMTP using app config."""
+    import smtplib
+
+    sender = current_app.config.get('MAIL_USERNAME')
+    password = current_app.config.get('MAIL_PASSWORD')
+    if not sender or not password:
+        current_app.logger.error(
+            "Mail not configured: set MAIL_USERNAME and MAIL_PASSWORD."
+        )
+        return False
+
+    smtp_host = current_app.config.get('MAIL_SERVER', 'smtp.zoho.com')
+    smtp_port = int(current_app.config.get('MAIL_PORT', 587))
+    use_tls = current_app.config.get('MAIL_USE_TLS', True)
+
+    try:
+        if use_tls:
+            # STARTTLS flow (recommended for port 587)
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=30) as server:
+                server.ehlo()
+                server.starttls()
+                server.ehlo()
+                server.login(sender, password)
+                server.send_message(msg)
+        else:
+            # SSL flow (typically port 465)
+            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=30) as server:
+                server.login(sender, password)
+                server.send_message(msg)
+        return True
+    except Exception as e:
+        current_app.logger.error(f"SMTP send failed: {e}")
+        return False
+
 def send_password_reset_email(email, code, user_type='admin'):
     """Send password reset code to user or citizen. Uses Zoho SMTP when configured (same as confirmation code)."""
-    import smtplib
     from email.message import EmailMessage
     from smtplib import SMTPAuthenticationError, SMTPException
 
@@ -62,12 +96,11 @@ Municipality of Nagcarlan Administration Team"""
         msg["To"] = email
         msg.set_content(body)
 
-        current_app.logger.info(f"Sending password reset email to {msg['To']} via Zoho Mail")
-        with smtplib.SMTP_SSL("smtp.zoho.com", 465, timeout=30) as server:
-            server.login(sender, password)
-            server.send_message(msg)
-        current_app.logger.info("Password reset email sent successfully")
-        return True
+        current_app.logger.info(f"Sending password reset email to {msg['To']} via configured SMTP")
+        sent = _send_message_via_configured_smtp(msg)
+        if sent:
+            current_app.logger.info("Password reset email sent successfully")
+        return sent
 
     except SMTPAuthenticationError as e:
         current_app.logger.error(f"Password reset email: Zoho auth failed. Use App Password. {e}")
@@ -203,7 +236,6 @@ def send_email_verification_email(citizen, token):
 
 def send_confirmation_code_email(citizen, code):
     """Send confirmation code email to citizen via Zoho Mail using direct SMTP_SSL"""
-    import smtplib
     from email.message import EmailMessage
     from smtplib import SMTPAuthenticationError, SMTPException
     
@@ -248,16 +280,14 @@ Nagcarlan Municipality Portal Team"""
         
         msg.set_content(email_body)
         
-        # Send email using Zoho Mail SMTP_SSL
+        # Send email using configured SMTP settings
         try:
-            current_app.logger.info("Connecting to smtp.zoho.com:465...")
-            with smtplib.SMTP_SSL("smtp.zoho.com", 465, timeout=30) as server:
-                current_app.logger.info("Connected. Attempting login...")
-                server.login(sender, password)
-                current_app.logger.info("Login successful. Sending message...")
-                server.send_message(msg)
+            current_app.logger.info("Connecting via configured SMTP settings...")
+            sent = _send_message_via_configured_smtp(msg)
+            if sent:
                 current_app.logger.info(f"Confirmation code email sent successfully to {recipient}")
                 return True
+            return False
         except SMTPAuthenticationError as auth_error:
             error_msg = f"Zoho Mail authentication failed. Please check your email and password. Error: {str(auth_error)}"
             current_app.logger.error(error_msg)
@@ -281,7 +311,6 @@ Nagcarlan Municipality Portal Team"""
 
 def send_mho_service_alert_email(mho_staff, request_type, citizen_name, details, request_id):
     """Send email notification to MHO staff about approved service requests using Zoho Mail"""
-    import smtplib
     from email.message import EmailMessage
     
     try:
@@ -341,13 +370,10 @@ Nagcarlan Municipality Portal"""
         msg["To"] = recipient
         msg.set_content(body)
         
-        # Send email using Zoho Mail SMTP_SSL
-        with smtplib.SMTP_SSL("smtp.zoho.com", 465) as server:
-            server.login(sender, password)
-            server.send_message(msg)
-        
-        current_app.logger.info(f"MHO service alert email sent successfully to {recipient}")
-        return True
+        sent = _send_message_via_configured_smtp(msg)
+        if sent:
+            current_app.logger.info(f"MHO service alert email sent successfully to {recipient}")
+        return sent
         
     except Exception as e:
         error_msg = f"Failed to send MHO service alert email to {mho_staff.email}: {str(e)}"
