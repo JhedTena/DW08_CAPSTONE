@@ -10,17 +10,31 @@ def _resolve_database_url():
     """
     # Preferred explicit URL.
     database_url = (os.environ.get('DATABASE_URL') or '').strip()
+    # Ignore unresolved template literals accidentally pasted as plain text.
+    if database_url.startswith('${'):
+        database_url = ''
     if database_url:
         return database_url
 
     # Railway split vars fallback.
-    host = os.environ.get('MYSQLHOST')
-    port = os.environ.get('MYSQLPORT')
-    user = os.environ.get('MYSQLUSER')
-    password = os.environ.get('MYSQLPASSWORD', '')
-    database = os.environ.get('MYSQLDATABASE')
+    host = os.environ.get('MYSQLHOST') or os.environ.get('MYSQL_HOST') or os.environ.get('PGHOST')
+    port = os.environ.get('MYSQLPORT') or os.environ.get('MYSQL_PORT')
+    user = os.environ.get('MYSQLUSER') or os.environ.get('MYSQL_USER')
+    password = (
+        os.environ.get('MYSQLPASSWORD')
+        or os.environ.get('MYSQL_PASSWORD')
+        or os.environ.get('MYSQL_ROOT_PASSWORD')
+        or ''
+    )
+    database = os.environ.get('MYSQLDATABASE') or os.environ.get('MYSQL_DATABASE')
     if host and port and user and database:
         return f"mysql+pymysql://{user}:{password}@{host}:{port}/{database}"
+
+    # Railway private host shorthand fallback when split vars are partial.
+    # Common default DB name in Railway MySQL plugin is "railway".
+    if (user and password) and (database or os.environ.get('MYSQL_DATABASE')):
+        db_name = database or os.environ.get('MYSQL_DATABASE')
+        return f"mysql+pymysql://{user}:{password}@mysql.railway.internal:3306/{db_name}"
 
     # Railway URL aliases fallback.
     mysql_url = (
@@ -28,6 +42,8 @@ def _resolve_database_url():
         or os.environ.get('MYSQL_URL')
         or os.environ.get('MYSQL_PUBLIC_URL')
     )
+    if mysql_url and mysql_url.startswith('${'):
+        mysql_url = ''
     if mysql_url:
         return mysql_url
 
@@ -107,9 +123,12 @@ class ProductionConfig(Config):
         if not (
             os.environ.get('DATABASE_URL')
             or os.environ.get('MYSQLHOST')
+            or os.environ.get('MYSQL_HOST')
             or os.environ.get('MYSQL_PRIVATE_URL')
             or os.environ.get('MYSQL_URL')
             or os.environ.get('MYSQL_PUBLIC_URL')
+            or os.environ.get('MYSQLUSER')
+            or os.environ.get('MYSQL_USER')
         ):
             raise ValueError(
                 "Database config must be set in production (DATABASE_URL or MYSQL* vars)."
