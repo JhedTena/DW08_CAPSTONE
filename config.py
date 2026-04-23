@@ -13,6 +13,21 @@ def _resolve_database_url():
     # Ignore unresolved template literals accidentally pasted as plain text.
     if database_url.startswith('${'):
         database_url = ''
+    # Ignore placeholder-like URLs (e.g., "...@MYSQLHOST:MYSQLPORT/...").
+    placeholder_tokens = (
+        'MYSQLHOST',
+        'MYSQLPORT',
+        'MYSQLUSER',
+        'MYSQLPASSWORD',
+        'MYSQLDATABASE',
+        'MYSQL_HOST',
+        'MYSQL_PORT',
+        'MYSQL_USER',
+        'MYSQL_PASSWORD',
+        'MYSQL_DATABASE',
+    )
+    if database_url and any(token in database_url for token in placeholder_tokens):
+        database_url = ''
     if database_url:
         return database_url
 
