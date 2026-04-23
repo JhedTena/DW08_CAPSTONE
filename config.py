@@ -1,73 +1,50 @@
 import os
 from dotenv import load_dotenv
-from sqlalchemy.engine.url import make_url
 
 load_dotenv()
 
 
 def _resolve_database_url():
     """
-    Resolve a SQLAlchemy-compatible DB URL from Railway/local env vars.
-    Handles common deployment mistakes (quoted values, mysql:// driver).
+    Resolve DB URL from environment without silently forcing localhost on Railway.
     """
-    # Prefer explicit SQLAlchemy URL first, then Railway-provided aliases.
-    raw = (
-        os.environ.get('DATABASE_URL')
-        or os.environ.get('MYSQL_PRIVATE_URL')
-        or os.environ.get('MYSQL_URL')
-        or os.environ.get('MYSQL_PUBLIC_URL')
-        or ''
-    ).strip()
+    # Preferred explicit URL.
+    database_url = (os.environ.get('DATABASE_URL') or '').strip()
+    if database_url:
+        return database_url
 
-    # Remove accidental wrapping quotes from env values.
-    if raw.startswith(("'", '"')) and raw.endswith(("'", '"')) and len(raw) >= 2:
-        raw = raw[1:-1].strip()
-
-    # Ignore unresolved template literals accidentally pasted as plain text.
-    if raw.startswith('${{') or raw.startswith('${'):
-        raw = ''
-
-    if raw:
-        # SQLAlchemy + PyMySQL driver for MySQL.
-        if raw.startswith('mysql://'):
-            raw = 'mysql+pymysql://' + raw[len('mysql://'):]
-        elif raw.startswith('mysql+pymysql://'):
-            pass
-        elif raw.startswith('mysql:'):
-            # Normalize odd mysql: URI forms.
-            raw = raw.replace('mysql:', 'mysql+pymysql:', 1)
-
-        # If someone pasted host:port/db only, build proper URL from parts.
-        if '://' not in raw and '/' in raw:
-            # Expected pattern host:port/database
-            maybe_user = os.environ.get('MYSQLUSER') or 'root'
-            maybe_pass = os.environ.get('MYSQLPASSWORD') or ''
-            raw = f"mysql+pymysql://{maybe_user}:{maybe_pass}@{raw}"
-
-        # Validate URL; if invalid, try split env vars.
-        try:
-            make_url(raw)
-            return raw
-        except Exception:
-            pass
-
-    # Build URL from split Railway vars when available.
+    # Railway split vars fallback.
     host = os.environ.get('MYSQLHOST')
     port = os.environ.get('MYSQLPORT')
     user = os.environ.get('MYSQLUSER')
-    password = os.environ.get('MYSQLPASSWORD')
+    password = os.environ.get('MYSQLPASSWORD', '')
     database = os.environ.get('MYSQLDATABASE')
     if host and port and user and database:
-        built = f"mysql+pymysql://{user}:{password or ''}@{host}:{port}/{database}"
-        try:
-            make_url(built)
-            return built
-        except Exception:
-            pass
+        return f"mysql+pymysql://{user}:{password}@{host}:{port}/{database}"
 
-    # Final local fallback for development.
+    # Railway URL aliases fallback.
+    mysql_url = (
+        os.environ.get('MYSQL_PRIVATE_URL')
+        or os.environ.get('MYSQL_URL')
+        or os.environ.get('MYSQL_PUBLIC_URL')
+    )
+    if mysql_url:
+        return mysql_url
+
+    # In Railway/cloud, fail fast instead of trying localhost.
+    is_railway = bool(
+        os.environ.get('RAILWAY_ENVIRONMENT')
+        or os.environ.get('RAILWAY_PROJECT_ID')
+        or os.environ.get('RAILWAY_SERVICE_ID')
+    )
+    if is_railway:
+        raise ValueError(
+            "No database connection variables found. "
+            "Set DATABASE_URL or Railway MYSQL* variables."
+        )
+
+    # Local development fallback only.
     return 'mysql+pymysql://root:@localhost/dw08_capstone_db'
-
 
 class Config:
     # SECRET_KEY must be set via environment in production; dev fallback only
@@ -129,12 +106,13 @@ class ProductionConfig(Config):
             )
         if not (
             os.environ.get('DATABASE_URL')
+            or os.environ.get('MYSQLHOST')
             or os.environ.get('MYSQL_PRIVATE_URL')
             or os.environ.get('MYSQL_URL')
             or os.environ.get('MYSQL_PUBLIC_URL')
         ):
             raise ValueError(
-                "A database URL must be set in production (DATABASE_URL or MYSQL_*_URL)."
+                "Database config must be set in production (DATABASE_URL or MYSQL* vars)."
             )
         if not os.environ.get('BASE_URL') or os.environ.get('BASE_URL', '').startswith('http://localhost'):
             raise ValueError("BASE_URL must be set in production to your public HTTPS URL.")
