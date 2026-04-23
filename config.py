@@ -3,13 +3,50 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
+def _resolve_database_url():
+    """
+    Resolve a SQLAlchemy-compatible DB URL from Railway/local env vars.
+    Handles common deployment mistakes (quoted values, mysql:// driver).
+    """
+    # Prefer explicit SQLAlchemy URL first, then Railway-provided aliases.
+    raw = (
+        os.environ.get('DATABASE_URL')
+        or os.environ.get('MYSQL_PRIVATE_URL')
+        or os.environ.get('MYSQL_URL')
+        or os.environ.get('MYSQL_PUBLIC_URL')
+        or ''
+    ).strip()
+
+    # Remove accidental wrapping quotes from env values.
+    if raw.startswith(("'", '"')) and raw.endswith(("'", '"')) and len(raw) >= 2:
+        raw = raw[1:-1].strip()
+
+    # Ignore unresolved template literals accidentally pasted as plain text.
+    if raw.startswith('${{') or raw.startswith('${'):
+        raw = ''
+
+    if raw:
+        # SQLAlchemy + PyMySQL driver for MySQL.
+        if raw.startswith('mysql://'):
+            raw = 'mysql+pymysql://' + raw[len('mysql://'):]
+        elif raw.startswith('mysql+pymysql://'):
+            pass
+        elif raw.startswith('mysql:'):
+            # Normalize odd mysql: URI forms.
+            raw = raw.replace('mysql:', 'mysql+pymysql:', 1)
+        return raw
+
+    # Final local fallback for development.
+    return 'mysql+pymysql://root:@localhost/dw08_capstone_db'
+
+
 class Config:
     # SECRET_KEY must be set via environment in production; dev fallback only
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'your-secret-key-here-change-in-production'
     
     # Database configuration for MySQL (XAMPP)
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
-        'mysql+pymysql://root:@localhost/dw08_capstone_db'
+    SQLALCHEMY_DATABASE_URI = _resolve_database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
     # Mail configuration for password reset (no hardcoded credentials)
@@ -50,7 +87,7 @@ class ProductionConfig(Config):
     
     # Production: require environment variables; no fallbacks to default secrets
     SECRET_KEY = os.environ.get('SECRET_KEY')
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL')
+    SQLALCHEMY_DATABASE_URI = _resolve_database_url()
     BASE_URL = os.environ.get('BASE_URL')
     
     # Validate required env when this config is used (see create_app)
@@ -62,8 +99,15 @@ class ProductionConfig(Config):
                 "SECRET_KEY must be set in production to a long random string. "
                 "Do not use the default value."
             )
-        if not os.environ.get('DATABASE_URL'):
-            raise ValueError("DATABASE_URL must be set in production.")
+        if not (
+            os.environ.get('DATABASE_URL')
+            or os.environ.get('MYSQL_PRIVATE_URL')
+            or os.environ.get('MYSQL_URL')
+            or os.environ.get('MYSQL_PUBLIC_URL')
+        ):
+            raise ValueError(
+                "A database URL must be set in production (DATABASE_URL or MYSQL_*_URL)."
+            )
         if not os.environ.get('BASE_URL') or os.environ.get('BASE_URL', '').startswith('http://localhost'):
             raise ValueError("BASE_URL must be set in production to your public HTTPS URL.")
         if os.environ.get('GPT_SERVICE_ENABLED', 'true').lower() in ['true', 'on', '1']:
