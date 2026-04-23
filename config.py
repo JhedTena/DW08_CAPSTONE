@@ -1,5 +1,6 @@
 import os
 from dotenv import load_dotenv
+from sqlalchemy.engine.url import make_url
 
 load_dotenv()
 
@@ -35,7 +36,34 @@ def _resolve_database_url():
         elif raw.startswith('mysql:'):
             # Normalize odd mysql: URI forms.
             raw = raw.replace('mysql:', 'mysql+pymysql:', 1)
-        return raw
+
+        # If someone pasted host:port/db only, build proper URL from parts.
+        if '://' not in raw and '/' in raw:
+            # Expected pattern host:port/database
+            maybe_user = os.environ.get('MYSQLUSER') or 'root'
+            maybe_pass = os.environ.get('MYSQLPASSWORD') or ''
+            raw = f"mysql+pymysql://{maybe_user}:{maybe_pass}@{raw}"
+
+        # Validate URL; if invalid, try split env vars.
+        try:
+            make_url(raw)
+            return raw
+        except Exception:
+            pass
+
+    # Build URL from split Railway vars when available.
+    host = os.environ.get('MYSQLHOST')
+    port = os.environ.get('MYSQLPORT')
+    user = os.environ.get('MYSQLUSER')
+    password = os.environ.get('MYSQLPASSWORD')
+    database = os.environ.get('MYSQLDATABASE')
+    if host and port and user and database:
+        built = f"mysql+pymysql://{user}:{password or ''}@{host}:{port}/{database}"
+        try:
+            make_url(built)
+            return built
+        except Exception:
+            pass
 
     # Final local fallback for development.
     return 'mysql+pymysql://root:@localhost/dw08_capstone_db'
