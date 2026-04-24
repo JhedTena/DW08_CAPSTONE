@@ -18,13 +18,16 @@ def _send_message_via_configured_smtp(msg):
     smtp_host = (current_app.config.get('MAIL_SERVER') or 'smtp.zoho.com').strip()
     smtp_port = int(current_app.config.get('MAIL_PORT', 587))
     use_tls = current_app.config.get('MAIL_USE_TLS', True)
-    timeout = int(current_app.config.get('MAIL_TIMEOUT', 30))
+    # Keep SMTP attempts short so web requests do not hit Gunicorn worker timeout.
+    timeout = int(current_app.config.get('MAIL_TIMEOUT', 8))
+    max_attempts = int(current_app.config.get('MAIL_MAX_ATTEMPTS', 1))
 
     attempts = [(smtp_port, bool(use_tls))]
     if smtp_port != 587:
         attempts.append((587, True))
     if smtp_port != 465:
         attempts.append((465, False))
+    attempts = attempts[:max(1, max_attempts)]
 
     last_error = None
     for port, tls_mode in attempts:
