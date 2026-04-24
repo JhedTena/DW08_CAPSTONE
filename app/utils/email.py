@@ -7,36 +7,48 @@ def _send_message_via_configured_smtp(msg):
     """Send EmailMessage via SMTP using app config."""
     import smtplib
 
-    sender = current_app.config.get('MAIL_USERNAME')
-    password = current_app.config.get('MAIL_PASSWORD')
+    sender = (current_app.config.get('MAIL_USERNAME') or '').strip()
+    password = (current_app.config.get('MAIL_PASSWORD') or '').strip()
     if not sender or not password:
         current_app.logger.error(
             "Mail not configured: set MAIL_USERNAME and MAIL_PASSWORD."
         )
         return False
 
-    smtp_host = current_app.config.get('MAIL_SERVER', 'smtp.zoho.com')
+    smtp_host = (current_app.config.get('MAIL_SERVER') or 'smtp.zoho.com').strip()
     smtp_port = int(current_app.config.get('MAIL_PORT', 587))
     use_tls = current_app.config.get('MAIL_USE_TLS', True)
+    timeout = int(current_app.config.get('MAIL_TIMEOUT', 30))
 
-    try:
-        if use_tls:
-            # STARTTLS flow (recommended for port 587)
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=30) as server:
-                server.ehlo()
-                server.starttls()
-                server.ehlo()
-                server.login(sender, password)
-                server.send_message(msg)
-        else:
-            # SSL flow (typically port 465)
-            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=30) as server:
-                server.login(sender, password)
-                server.send_message(msg)
-        return True
-    except Exception as e:
-        current_app.logger.error(f"SMTP send failed: {e}")
-        return False
+    attempts = [(smtp_port, bool(use_tls))]
+    if smtp_port != 587:
+        attempts.append((587, True))
+    if smtp_port != 465:
+        attempts.append((465, False))
+
+    last_error = None
+    for port, tls_mode in attempts:
+        try:
+            if tls_mode:
+                with smtplib.SMTP(smtp_host, port, timeout=timeout) as server:
+                    server.ehlo()
+                    server.starttls()
+                    server.ehlo()
+                    server.login(sender, password)
+                    server.send_message(msg)
+            else:
+                with smtplib.SMTP_SSL(smtp_host, port, timeout=timeout) as server:
+                    server.login(sender, password)
+                    server.send_message(msg)
+            return True
+        except Exception as e:
+            last_error = e
+            current_app.logger.warning(
+                f"SMTP attempt failed host={smtp_host} port={port} tls={tls_mode}: {e}"
+            )
+
+    current_app.logger.error(f"SMTP send failed after all attempts: {last_error}")
+    return False
 
 def send_password_reset_email(email, code, user_type='admin'):
     """Send password reset code to user or citizen. Uses Zoho SMTP when configured (same as confirmation code)."""

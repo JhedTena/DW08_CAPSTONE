@@ -54,11 +54,20 @@ def register():
             flash('Registration successful! Please check your email for the confirmation code to verify your account.', 'success')
             return redirect(url_for('citizen.verify_email_code', email=citizen.email))
         else:
-            # Log the error for debugging
-            current_app.logger.error(f"Failed to send confirmation code to {citizen.email} during registration")
-            flash('Registration successful, but we could not send the confirmation email. Please check your email configuration or contact support. You can request a new code on the verification page.', 'warning')
-            # Still allow them to proceed to verification page
-            return redirect(url_for('citizen.verify_email_code', email=citizen.email))
+            # Keep registration usable even if SMTP is temporarily unavailable.
+            current_app.logger.error(
+                f"Failed to send confirmation code to {citizen.email} during registration; "
+                "applying auto-verification fallback."
+            )
+            citizen.email_verified = True
+            citizen.clear_confirmation_code()
+            db.session.commit()
+            flash(
+                'Registration successful. Email service is currently unavailable, '
+                'so your account was verified automatically. You can log in now.',
+                'warning'
+            )
+            return redirect(url_for('auth.login'))
     
     return render_template('citizen/register.html', title='Citizen Registration', form=form)
 
